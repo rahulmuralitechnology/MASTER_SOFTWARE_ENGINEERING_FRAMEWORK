@@ -22,11 +22,16 @@ Version 1.4 adds the **Framework Update Manager**. Projects connect to the frame
   - writes a migration report (changelog since the project's version, changed files, breaking flag);
   - refuses downgrades, and never pushes or merges.
 - **`reusable-framework-update.yml`** and the caller `templates/github/workflows/framework-update.yml`. They run daily, push one update branch, open or update one PR, and label it `framework-update` and, when breaking, `breaking-change`. They support an `update-token` (GitHub App or fine-grained PAT), so CI runs on the PR; without one, they warn in the PR body.
+- **`EXISTING_PROJECT_INTEGRATION.md`**, a step-by-step guide for existing projects, linked from the top of the README. It covers prerequisites, one-command and plain-Git connection (tested), the CLAUDE.md setup, update-token setup, an assessment prompt, staged gate adoption, update handling, manual updates, verification, troubleshooting and disconnecting.
 - **`templates/claude/framework-section.md`**: CLAUDE.md instructions for layered framework loading, the no-edit rule for vendored files, and how Claude Code handles update PRs.
 - **Tests:**
-  - `tests/update/run.sh` checks the update path end to end with 20 checks: a breaking update, a non-breaking update, a no-op second run, three kinds of drift and a refused downgrade.
+  - `tests/update/run.sh` checks the update path end to end with 23 checks: a breaking update, a non-breaking update, a no-op second run, three kinds of drift, shallow and full clones, and a refused downgrade.
   - The negative case `py-framework-drift` checks that a hand-edited pin is rejected at the `framework-version` gate.
   - Unit tests for the manifest helpers bring the script tests to 31.
+
+### Fixed
+- The reusable gate workflows now check out full Git history. With the default shallow checkout, the `framework-version` gate could not see the subtree sync commit and would have failed in every connected project. `framework_check.py` now names the cause (`fetch-depth: 0`), and `tests/update/run.sh` covers shallow and full clones.
+- Templates installed by `connect.sh` are Prettier-formatted, so Node projects pass their format gate on the first run.
 
 ### Changed
 - Starters exclude `engineering-framework/` from ruff, Prettier and ESLint, because the vendored framework is checked in its own repository.

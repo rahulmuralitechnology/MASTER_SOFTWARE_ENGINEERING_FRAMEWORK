@@ -4,11 +4,15 @@
 
 This is a reusable, ISO-aligned engineering framework for Claude Code. It covers requirements, architecture, development, secure SDLC, QA, DevOps, operations, compliance and maintenance. Version 1.1 made the framework **measurable and enforceable**. Version 1.2 made it **executable**. Version 1.3 makes the evidence **trustworthy and the adoption tested**: gate reports are parsed rather than just checked to exist, evidence bundles are Sigstore-signed and verified, and every push scaffolds fresh Python, Node and Java projects and runs their gates. It also checks that deliberately broken projects are rejected.
 
+
+> **Connecting an existing project?** Start with **[EXISTING_PROJECT_INTEGRATION.md](EXISTING_PROJECT_INTEGRATION.md)**. It is a step-by-step guide covering copy-and-paste commands, Claude Code setup, automatic update pull requests, the assessment prompt, update handling and troubleshooting.
+
 ## Repository contents
 
 | File / folder | Purpose |
 |---|---|
 | `MASTER_SOFTWARE_ENGINEERING_FRAMEWORK.md` | The full framework (Sections 0–45). Use it as the detailed reference. |
+| `EXISTING_PROJECT_INTEGRATION.md` | How to connect an existing project to the framework and keep it updated. |
 | `EXISTING_SOFTWARE_PROJECT.md` | Detailed audit-and-adoption procedure for existing or partially built projects. Applied automatically by Section 0. |
 | `STANDARDS_REGISTER.md` | Edition, status and verification date for each referenced standard. |
 | `templates/CLAUDE.md` | Concise project instruction file to generate for each project. |
@@ -70,7 +74,7 @@ git clone https://github.com/rahulmuralitechnology/MASTER_SOFTWARE_ENGINEERING_F
 framework/scripts/connect.sh path/to/existing-project --stack python   # or node / java / none
 ```
 
-This vendors the framework at one exact commit into `engineering-framework/` (Git subtree), records it in `.engineering-framework.json`, pins CI to the same commit, and adds the CLAUDE.md framework section. A daily `framework-update` workflow then opens a pull request whenever the framework's `production` branch moves. The pull request contains a migration report and is labelled `breaking-change` for major versions, and it is never auto-merged. Add a `FRAMEWORK_UPDATE_TOKEN` secret (GitHub App or fine-grained PAT) so CI runs on those pull requests. See Section 45.1–45.2 and `templates/github/README.md`.
+This vendors the framework at one exact commit into `engineering-framework/` (Git subtree), records it in `.engineering-framework.json`, pins CI to the same commit, and adds the CLAUDE.md framework section. A daily `framework-update` workflow then opens a pull request whenever the framework's `production` branch moves. The pull request contains a migration report and is labelled `breaking-change` for major versions, and it is never auto-merged. Add a `FRAMEWORK_UPDATE_TOKEN` secret (GitHub App or fine-grained PAT) so CI runs on those pull requests. Full walkthrough: [EXISTING_PROJECT_INTEGRATION.md](EXISTING_PROJECT_INTEGRATION.md).
 
 ## Start a new project in one command
 

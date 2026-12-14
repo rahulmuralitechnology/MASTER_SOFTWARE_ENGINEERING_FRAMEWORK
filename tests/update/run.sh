@@ -88,7 +88,8 @@ git -C "$proj" checkout -q -- engineering-framework/VERSION
 echo "=== shallow clones (CI default) must fail with a clear fix"
 git clone -q --depth 1 "file://$proj" "$work/shallow" 2>/dev/null
 expect "shallow clone is rejected"           "! python3 '$work/shallow/engineering-framework/scripts/framework_check.py' --root '$work/shallow' >/dev/null 2>&1"
-expect "error message says fetch-depth: 0"   "python3 '$work/shallow/engineering-framework/scripts/framework_check.py' --root '$work/shallow' 2>&1 | grep -q 'fetch-depth: 0'"
+shallow_msg="$(python3 "$work/shallow/engineering-framework/scripts/framework_check.py" --root "$work/shallow" 2>&1 || true)"
+expect "error message says fetch-depth: 0"   '[[ "$shallow_msg" == *"fetch-depth: 0"* ]]'
 git clone -q "file://$proj" "$work/full" 2>/dev/null
 expect "full clone passes"                   "python3 '$work/full/engineering-framework/scripts/framework_check.py' --root '$work/full' >/dev/null"
 
