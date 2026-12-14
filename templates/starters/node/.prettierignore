@@ -1,6 +1,5 @@
 reports/
 node_modules/
 evidence-out/
-# Vendored framework files copied in by scripts/adopt.sh
-scripts/
-.github/
+# Vendored framework (Git subtree), checked in its own repository
+engineering-framework/

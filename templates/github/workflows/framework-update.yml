@@ -1,0 +1,26 @@
+# Checks daily for a newer Master Software Engineering Framework and opens ONE update pull request.
+# scripts/connect.sh installs this file pinned to the framework commit the project uses; the
+# update itself repins it, so never edit the SHA by hand.
+#
+# Required secret FRAMEWORK_UPDATE_TOKEN: a GitHub App installation token or fine-grained PAT for
+# THIS repository only, with contents: write, pull-requests: write and workflows: write.
+# Without it the PR is still opened, but CI will not start on it automatically.
+name: framework-update
+
+on:
+  schedule:
+    - cron: "17 2 * * *" # daily, off the hour
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  update:
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    uses: rahulmuralitechnology/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK/.github/workflows/reusable-framework-update.yml@<FRAMEWORK_COMMIT_SHA>
+    secrets:
+      update-token: ${{ secrets.FRAMEWORK_UPDATE_TOKEN }}

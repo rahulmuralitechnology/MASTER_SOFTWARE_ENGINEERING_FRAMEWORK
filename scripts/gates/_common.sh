@@ -29,3 +29,10 @@ traceability_gate() {
   python3 "$FRAMEWORK_SCRIPTS/traceability.py" --requirements "$reqs" --junit reports/junit.xml \
     "${args[@]}" --out-md reports/traceability.md --out-json reports/traceability.json --strict
 }
+
+# Framework version gate: only in projects connected with scripts/connect.sh (they have a manifest).
+framework_version_gate() {
+  if [ -f .engineering-framework.json ]; then
+    gate framework-version python3 "$FRAMEWORK_SCRIPTS/framework_check.py" --root .
+  fi
+}

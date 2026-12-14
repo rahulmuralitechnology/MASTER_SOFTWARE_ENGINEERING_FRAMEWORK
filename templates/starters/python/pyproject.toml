@@ -16,8 +16,8 @@ where = ["src"]
 line-length = 100
 target-version = "py312"
 src = ["src", "tests"]
-# Framework scripts copied in by scripts/adopt.sh are vendored; they are checked in the framework repo.
-extend-exclude = ["scripts/traceability.py", "scripts/evidence_bundle.py"]
+# The vendored framework (Git subtree) is checked in its own repository, not against this project.
+extend-exclude = ["engineering-framework"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "S", "N", "SIM"]

@@ -15,6 +15,7 @@ GRYPE_FAIL_ON="${GRYPE_FAIL_ON:-high}"
 rm -rf reports && mkdir -p reports
 MVN=(mvn -B -ntp -q)
 
+framework_version_gate
 # Download dependencies and plugins first, retrying only this network step (never a check).
 resolve() {
   local attempt

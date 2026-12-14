@@ -1,0 +1,108 @@
+# Reusable Framework Update Manager — Master Software Engineering Framework v1.4 (Section 45.2).
+# Called on a schedule from each consuming project (templates/github/workflows/framework-update.yml).
+# It runs the project's vendored scripts/framework_update.py on a fresh branch. That script fetches
+# the framework track branch and merges it into the subtree at one exact commit, repins the
+# manifest and reusable workflows to that commit, and writes a migration report. This workflow
+# then pushes the branch and opens or updates ONE pull request.
+# It never merges. Breaking updates get the "breaking-change" label.
+#
+# Token: pull requests opened with the default GITHUB_TOKEN do NOT trigger other workflows, so CI
+# would not run on the update PR. Pass a GitHub App installation token or a fine-grained PAT
+# (contents: write, pull-requests: write, workflows: write on this repository only) as the
+# update-token secret. Without it the PR is still opened, with a warning that CI must be started
+# manually. Changes to .github/workflows also require a token with the workflows permission.
+name: reusable-framework-update
+
+on:
+  workflow_call:
+    inputs:
+      manifest-dir:
+        description: Directory containing .engineering-framework.json (repository root)
+        type: string
+        default: .
+      update-branch:
+        type: string
+        default: automation/framework-update
+    secrets:
+      update-token:
+        required: false
+    outputs:
+      updated:
+        value: ${{ jobs.update.outputs.updated }}
+      new-version:
+        value: ${{ jobs.update.outputs.new-version }}
+
+permissions:
+  contents: read
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write # create the framework-update / breaking-change labels
+    outputs:
+      updated: ${{ steps.update.outputs.updated }}
+      new-version: ${{ steps.update.outputs.new_version }}
+    defaults:
+      run:
+        working-directory: ${{ inputs.manifest-dir }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.update-token || github.token }}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Prepare update branch
+        run: |
+          git config user.name "framework-update[bot]"
+          git config user.email "framework-update@users.noreply.github.com"
+          git switch -C "${{ inputs.update-branch }}"
+      - name: Check for a newer framework and apply it to the subtree
+        id: update
+        run: |
+          prefix="$(python3 -c 'import json;print(json.load(open(".engineering-framework.json"))["prefix"])')"
+          python3 "$prefix/scripts/framework_update.py" --root . --report "$RUNNER_TEMP/framework-update-report.md"
+      - name: Verify consistency after the update
+        if: steps.update.outputs.updated == 'true'
+        run: |
+          prefix="$(python3 -c 'import json;print(json.load(open(".engineering-framework.json"))["prefix"])')"
+          python3 "$prefix/scripts/framework_check.py" --root .
+      - name: Push branch and open or update the pull request
+        if: steps.update.outputs.updated == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.update-token || github.token }}
+          HAS_UPDATE_TOKEN: ${{ secrets.update-token != '' }}
+          BRANCH: ${{ inputs.update-branch }}
+          OLD: ${{ steps.update.outputs.old_version }}
+          NEW: ${{ steps.update.outputs.new_version }}
+          BREAKING: ${{ steps.update.outputs.breaking }}
+        run: |
+          body="$RUNNER_TEMP/framework-update-report.md"
+          if [ "$HAS_UPDATE_TOKEN" != "true" ]; then
+            { echo; echo "> **Warning:** opened with the default GITHUB_TOKEN, so CI did not start automatically."
+              echo "> Run CI manually (workflow_dispatch) before merging, and configure the update-token secret."; } >> "$body"
+          fi
+          git push --force origin "HEAD:refs/heads/$BRANCH"
+          gh label create framework-update --color 0e8a16 --description "Framework version update" --force >/dev/null
+          labels="framework-update"
+          if [ "$BREAKING" = "true" ]; then
+            gh label create breaking-change --color b60205 --description "Requires migration and maintainer approval" --force >/dev/null
+            labels="$labels,breaking-change"
+          fi
+          title="chore(framework): update engineering framework $OLD → $NEW"
+          [ "$BREAKING" = "true" ] && title="$title (BREAKING)"
+          number="$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')"
+          if [ -n "$number" ]; then
+            gh pr edit "$number" --title "$title" --body-file "$body" --add-label "$labels"
+          else
+            gh pr create --head "$BRANCH" --title "$title" --body-file "$body" --label "$labels"
+          fi
+          cat "$body" >> "$GITHUB_STEP_SUMMARY"
+      - name: Up to date
+        if: steps.update.outputs.updated != 'true'
+        run: echo "Framework already at the latest commit of its track branch." >> "$GITHUB_STEP_SUMMARY"

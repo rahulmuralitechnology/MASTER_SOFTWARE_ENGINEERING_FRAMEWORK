@@ -11,6 +11,7 @@ MIN_COVERAGE="${MIN_COVERAGE:-90}"
 AUDIT_LEVEL="${AUDIT_LEVEL:-high}"
 rm -rf reports && mkdir -p reports
 
+framework_version_gate
 gate install npm ci --no-audit --no-fund
 gate format npm run format:check
 gate lint npm run lint
