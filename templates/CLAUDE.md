@@ -1,6 +1,6 @@
 # CLAUDE.md — <PROJECT NAME>
 
-> Generated from the Master Software Engineering Framework v1.2 (Section 44). Keep this file short (about 100–200 lines). Detailed rules live in `docs/framework/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK.md`.
+> Generated from the Master Software Engineering Framework v1.3 (Section 44). Keep this file short (about 100–200 lines). Detailed rules live in `docs/framework/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK.md`.
 
 ## Project
 

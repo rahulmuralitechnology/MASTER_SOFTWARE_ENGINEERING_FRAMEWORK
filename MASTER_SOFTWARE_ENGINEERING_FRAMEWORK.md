@@ -1,9 +1,9 @@
 # UNIVERSAL SOFTWARE ENGINEERING MASTER PROMPT
 ## Claude Code – Complete ISO-Aligned Software Development, Secure SDLC, QA, DevOps & Governance Framework
 
-**VERSION:** 1.2  
+**VERSION:** 1.3  
 **RELEASE DATE:** 2026-12-14  
-**CHANGES:** See CHANGELOG.md. Version 1.2 makes the framework executable and verifiable. It adds CI templates that this repository runs on its own sample services, scripts that generate traceability and evidence, a fully verified standards register, and new rules for accessibility conformance evidence, API compatibility, migration rehearsal, monitoring SBOMs after release, flaky-test recovery and AI evaluation thresholds. Version 1.1 added automatic project-state detection, evidence-based enforcement, risk-based execution, Definitions of Done, measurable KPIs, AI/LLM engineering, data and multi-tenant governance, operational resilience, supply-chain evidence, exception management and a standards register, while preserving the Version 1.0 structure.  
+**CHANGES:** See CHANGELOG.md. Version 1.3 parses gate reports instead of checking that they exist, signs evidence bundles with Sigstore attestations, adds Java, starter projects, adoption tests and negative tests. Version 1.2 made the framework executable and verifiable. It adds CI templates that this repository runs on its own sample services, scripts that generate traceability and evidence, a fully verified standards register, and new rules for accessibility conformance evidence, API compatibility, migration rehearsal, monitoring SBOMs after release, flaky-test recovery and AI evaluation thresholds. Version 1.1 added automatic project-state detection, evidence-based enforcement, risk-based execution, Definitions of Done, measurable KPIs, AI/LLM engineering, data and multi-tenant governance, operational resilience, supply-chain evidence, exception management and a standards register, while preserving the Version 1.0 structure.  
 **FRAMEWORK TYPE:** Universal, Reusable, Project-Level Engineering Framework  
 **EXECUTION ENVIRONMENT:** Claude Code  
 **APPLICABILITY:** Web Applications, Mobile Applications, Desktop Software, Enterprise Systems, SaaS, APIs, Microservices, ERP, CRM, Cloud Applications, Embedded Software and AI-Based Applications.
@@ -1634,13 +1634,20 @@ Use stable identifiers and carry them through the lifecycle:
 
 A requirement with no linked passing test is reported as **not verified**, not as complete.
 
-Reference implementation: `scripts/traceability.py` builds the matrix from any test runner's JUnit XML. It links tests through requirement IDs in test names or a `requirements` JUnit property, and links gate-verified requirements through `--evidence ID=PATH`. With `--strict` it fails the build when any requirement is unverified, failed or unknown.
+Reference implementation: `scripts/traceability.py` builds the matrix from any test runner's JUnit XML and from **parsed** gate reports (`--evidence ID=KIND:PATH[:PARAM]`; coverage, Bandit, pip-audit, npm audit and SARIF). It gives each requirement one of four outcomes:
+
+- **GATE-VERIFIED:** the linked tests or parsed gates passed.
+- **EVIDENCE LINKED:** only unparsed files are linked.
+- **FAILED:** any linked test or gate failed. A passing test never masks a failing one.
+- **NO EVIDENCE:** nothing is linked.
+
+A missing or malformed report fails its gate. GATE-VERIFIED is evidence for one run, not proof of correctness, so reviewers still judge whether the linked checks really exercise the requirement.
 
 ## 27.4 Evidence store
 
 Keep evidence in `docs/evidence/` (or link to the CI system's retained artifacts) organized by release or gate. Never fabricate, back-date or edit evidence after the fact.
 
-Reference implementation: `scripts/evidence_bundle.py` writes a `manifest.json` with the commit SHA, CI run URL, tool versions and a SHA-256 hash of each evidence file, so reviewers can detect later edits.
+Reference implementation: `scripts/evidence_bundle.py` writes `manifest.json` (file hashes, tool versions, run metadata) and `evidence-bundle.zip`. The reusable workflows sign the zip with a GitHub artifact attestation (Sigstore, SLSA provenance) and verify it with `gh attestation verify`. The attestation binds the bundle to the repository, workflow and commit. The triggering account (`github.actor`) is recorded only as unverified metadata, because an attestation does not prove a person's identity.
 
 ---
 
@@ -1780,7 +1787,9 @@ This repository ships gates that run, not only describe:
 - `.github/workflows/framework-ci.yml`, which runs those gates on every push to `production` against `examples/python-service` and `examples/node-service`.
 - `templates/github/workflows/` caller workflows and `templates/github/README.md`, which describe the project conventions the gates expect.
 
-Copy or call these for Python and Node projects. For other stacks, follow the same order of gates (see `templates/github/README.md`).
+v1.3 adds `reusable-java-quality-gates.yml` and puts the gates in `scripts/gates/<stack>.sh`, so CI and local runs execute identical steps. `scripts/adopt.sh <python|node|java> <dir>` scaffolds a new project from `templates/starters/`. CI runs that scaffold on every push as an adoption test. It also runs `tests/negative/run.sh`, which checks that deliberately broken projects are rejected at the expected gate.
+
+Copy or call these for Python, Node and Java projects. For other stacks, follow the same order of gates (see `templates/github/README.md`).
 
 ## 30.5 License policy enforcement
 

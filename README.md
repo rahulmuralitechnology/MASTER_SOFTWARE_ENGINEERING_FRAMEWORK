@@ -1,8 +1,8 @@
 # Master Software Engineering Framework for Claude Code
 
-**Version 1.2** · [Changelog](CHANGELOG.md) · [Standards register](STANDARDS_REGISTER.md) · [![framework-ci](https://github.com/rahulmuralitechnology/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK/actions/workflows/framework-ci.yml/badge.svg?branch=production)](https://github.com/rahulmuralitechnology/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK/actions/workflows/framework-ci.yml)
+**Version 1.3** · [Changelog](CHANGELOG.md) · [Standards register](STANDARDS_REGISTER.md) · [![framework-ci](https://github.com/rahulmuralitechnology/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK/actions/workflows/framework-ci.yml/badge.svg?branch=production)](https://github.com/rahulmuralitechnology/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK/actions/workflows/framework-ci.yml)
 
-This is a reusable, ISO-aligned engineering framework for Claude Code. It covers requirements, architecture, development, secure SDLC, QA, DevOps, operations, compliance and maintenance. Version 1.1 made the framework **measurable and enforceable**. Version 1.2 makes it **executable and verifiable**: this repository's own CI runs the CI templates against two sample services on every push, scripts generate the traceability matrix and a hashed evidence bundle, and every ISO/IEC/IEEE entry in the standards register is verified with a direct link.
+This is a reusable, ISO-aligned engineering framework for Claude Code. It covers requirements, architecture, development, secure SDLC, QA, DevOps, operations, compliance and maintenance. Version 1.1 made the framework **measurable and enforceable**. Version 1.2 made it **executable**. Version 1.3 makes the evidence **trustworthy and the adoption tested**: gate reports are parsed rather than just checked to exist, evidence bundles are Sigstore-signed and verified, and every push scaffolds fresh Python, Node and Java projects and runs their gates. It also checks that deliberately broken projects are rejected.
 
 ## Repository contents
 
@@ -14,8 +14,10 @@ This is a reusable, ISO-aligned engineering framework for Claude Code. It covers
 | `templates/CLAUDE.md` | Concise project instruction file to generate for each project. |
 | `templates/skills/` | Starter Claude Code skills for feature delivery, audits, security review, release readiness and AI evaluation. |
 | `.github/workflows/` | Reusable quality-gate workflows (Python, Node, secret scan) and this repository's own CI. |
-| `examples/` | Python and Node sample services that the CI runs, as proof that the gates work. |
-| `scripts/` | `traceability.py` (traceability matrix built from JUnit XML) and `evidence_bundle.py` (hashed evidence manifest). |
+| `examples/` | Python, Node and Java sample services that the CI runs, as proof that the gates work. |
+| `templates/starters/` | Minimal starter projects per stack, scaffolded by `scripts/adopt.sh`. |
+| `tests/` | Unit tests for the scripts, and negative tests that deliberately broken projects must fail. |
+| `scripts/` | `gates/<stack>.sh` (the gates), `adopt.sh` (scaffold a new project), `traceability.py` (parsed-evidence traceability gate), `evidence_bundle.py` (manifest and zip for signing). |
 | `templates/github/` | Caller workflows to copy, the conventions the gates expect, and the pull request template. |
 | `templates/governance/` | Exception record template. |
 | `CHANGELOG.md` | Version history. |
@@ -60,6 +62,23 @@ Fix the payment processing issue.
 ```
 
 Claude classifies each change (C1–C5) and runs the mandatory checks for that class. It then reports evidence against the matching Definition of Done.
+
+## Start a new project in one command
+
+```bash
+framework/scripts/adopt.sh python my-service   # or node / java
+cd my-service && INSTALL=1 scripts/gates/python.sh .
+```
+
+See `templates/github/README.md` for the gate order, evidence kinds, signing and conventions.
+
+## What changed in 1.3 (summary)
+
+- **Parsed traceability.** Coverage, Bandit, pip-audit, npm audit and SARIF reports are read and checked against thresholds. Each requirement gets one of four outcomes: GATE-VERIFIED, EVIDENCE LINKED, FAILED or NO EVIDENCE. Failed tests or gates can never produce a pass.
+- **Signed evidence.** The bundle (manifest, hashes, run metadata, zip) is attested with `actions/attest` (Sigstore) and verified with `gh attestation verify` in CI. `github.actor` is recorded as unverified metadata only.
+- **Java** reusable workflow and sample (Maven, JUnit 5, JaCoCo, SpotBugs and FindSecBugs, CycloneDX, Grype).
+- **Adoption and negative tests.** `scripts/adopt.sh` scaffolds clean projects that CI runs on every push. Six deliberately broken projects must be rejected at the named gate.
+- **Standards register.** All fifteen industry frameworks now have dated verification records. The check found OWASP LLM Top 10 2026, CWE 5.0 and NIST's draft AI RMF 2.0.
 
 ## What changed in 1.2 (summary)
 

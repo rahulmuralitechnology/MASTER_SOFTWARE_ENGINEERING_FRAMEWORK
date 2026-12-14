@@ -2,6 +2,35 @@
 
 All notable changes to this framework are documented here. This project follows [Semantic Versioning](https://semver.org/).
 
+## [1.3.0] – 2026-12-14
+
+Version 1.3 strengthens the evidence and tests adoption. The master framework gets short cross-references only (Sections 27.3, 27.4 and 30.4).
+
+### Added
+- **Traceability v2** (`scripts/traceability.py`):
+  - It parses gate reports instead of checking that they exist: `cobertura`, `lcov` and `jacoco` coverage against a threshold; `bandit`, `pip-audit` and `npm-audit` findings against a level; `sarif` results against a level. `file` evidence is existence-only.
+  - It gives each requirement one of four outcomes: GATE-VERIFIED, EVIDENCE LINKED, FAILED or NO EVIDENCE. A failed test or gate always yields FAILED. Missing or malformed reports fail.
+  - `--require-gate` also rejects EVIDENCE LINKED.
+  - Its documentation states that GATE-VERIFIED is evidence, not proof of correctness.
+- **Evidence bundle v2** (`scripts/evidence_bundle.py`): writes a manifest with file hashes, tool versions and run metadata (repository, workflow ref, run ID and attempt, commit, ref, event) plus a deterministic `evidence-bundle.zip`. `github.actor` and `triggering_actor` are stored under `unverified_metadata`, with a note that they are not verified human identities.
+- **Signed evidence:** each reusable workflow attests the zip with `actions/attest` v4.2.2 (pinned SHA; Sigstore-signed SLSA provenance), verifies it with `gh attestation verify` in the same job, and saves the verification result.
+- **Gate scripts** `scripts/gates/{python,node,java}.sh`: the reusable workflows call them, so CI and local runs are identical. Each failure names its gate (`GATE FAILED: <name>`).
+- **Java:** `reusable-java-quality-gates.yml` and `examples/java-service`, using Spotless/google-java-format, JUnit 5 with display-name IDs, JaCoCo, SpotBugs + FindSecBugs (SARIF), CycloneDX and Grype (SARIF).
+- **Starters and adoption:** `templates/starters/{python,node,java}` and `scripts/adopt.sh`, which scaffolds a fresh Git repository with the starter, the framework scripts and a caller workflow. The CI adoption job runs that project's gates for all three stacks.
+- **Negative tests** (`tests/negative/run.sh`): six deliberately broken projects (Python: failing test, low coverage, SAST finding with lint suppressed, untraced requirement; Node: failing test, untraced requirement). Each must be rejected at the named gate.
+- **Unit tests** for both scripts (`tests/scripts/`, 27 tests).
+- `templates/github/workflows/java-ci.yml`. Caller templates now grant the attestation permissions and expose `min-coverage` and `attest`.
+
+### Changed
+- In the Python gates, SAST now runs before tests, so static findings are reported first. Coverage is a separate gate.
+- **Standards register:** the ten remaining industry frameworks are verified, with a dated note of what each source stated. Found OWASP Top 10 for LLM Applications 2026, CWE 5.0 (Schema 8.0), NIST draft AI RMF 2.0 (2026-12-09; 1.0 remains final), and SAMM listed as 2.2.0 on the OWASP project page. Also recorded MASVS 2.1.0, API Security Top 10 2023, SPDX 3.0, CVSS 4.0, DORA's five metrics and SemVer 2.0.0.
+- `templates/github/README.md` was rewritten to cover the gate order, evidence kinds, signing and conventions.
+
+### Known limitations
+- Attestations prove which repository, workflow and commit produced a bundle, not who the person was.
+- Private repositories need a GitHub plan that supports attestations; otherwise set `attest: false`.
+- Starters and CI templates cover Python, Node and Java only.
+
 ## [1.2.0] – 2026-12-14
 
 Version 1.2 makes the framework **executable and verifiable**. No new top-level sections were added; new rules are subsections of existing sections.

@@ -1,50 +1,101 @@
-# CI templates (framework Section 30)
+# CI gates, evidence and adoption (framework Section 30)
 
-These templates are **executed, not just described**. This repository's own CI (`.github/workflows/framework-ci.yml`) runs the same reusable workflows against `examples/python-service` and `examples/node-service` on every push to `production`.
+These gates are **executed, not just described**. On every push, this repository's CI (`.github/workflows/framework-ci.yml`) does the following:
+
+1. Runs the reusable gates on `examples/python-service`, `examples/node-service` and `examples/java-service`, then signs and verifies each evidence bundle.
+2. Scaffolds a brand-new project per stack with `scripts/adopt.sh` and runs that project's own gates. This is the adoption test.
+3. Runs `tests/negative/run.sh`. Deliberately broken projects (a failing test, low coverage, a SAST finding, an untraced requirement) must be rejected at the named gate.
+4. Unit-tests the traceability and evidence scripts.
+
+## Quick start for a new project
+
+```bash
+git clone https://github.com/rahulmuralitechnology/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK framework
+framework/scripts/adopt.sh python my-service    # or node / java
+cd my-service && INSTALL=1 scripts/gates/python.sh .
+```
+
+Then pin `<FRAMEWORK_COMMIT_SHA>` in `.github/workflows/ci.yml` and push.
 
 ## Files
 
 | File | Purpose |
 |---|---|
-| `../../.github/workflows/reusable-python-quality-gates.yml` | Python gates: format, lint, types, tests with coverage, Bandit, pip-audit, CycloneDX SBOM, traceability, evidence bundle |
-| `../../.github/workflows/reusable-node-quality-gates.yml` | Node gates: format, lint, types, tests with coverage, npm audit, CycloneDX SBOM, traceability, evidence bundle |
-| `../../.github/workflows/reusable-secret-scan.yml` | Gitleaks over full Git history |
-| `workflows/python-ci.yml`, `workflows/node-ci.yml` | Caller workflows to copy into a project |
-| `pull_request_template.md` | PR template with change class, checks and Definition of Done |
+| `scripts/gates/python.sh`, `node.sh`, `java.sh` | The gates, in order. The first failure stops the run with `GATE FAILED: <name>`. |
+| `.github/workflows/reusable-{python,node,java}-quality-gates.yml` | Runs the gate script, then builds, attests and verifies the evidence bundle and uploads it. |
+| `.github/workflows/reusable-secret-scan.yml` | Gitleaks over the full Git history. |
+| `templates/github/workflows/{python,node,java}-ci.yml` | Caller workflows; `adopt.sh` copies the matching one. |
+| `templates/starters/{python,node,java}` | Minimal conforming projects that `adopt.sh` scaffolds from. |
+| `scripts/traceability.py` | Traceability gate based on parsed evidence (see below). |
+| `scripts/evidence_bundle.py` | Writes the manifest, hashes, run metadata and zip. |
 
-Every third-party action is pinned to a full commit SHA, with the release tag in a comment. Update pins deliberately: check the release notes, then replace the SHA and the comment together.
+Every third-party action is pinned to a full commit SHA, with its release tag in a comment.
 
-## Project conventions the gates expect
+## Gate order per stack
 
-**Python**
-- `pyproject.toml` configures ruff, mypy (`files`), pytest and coverage (`[tool.coverage.report] fail_under`).
-- `requirements-dev.txt` pins ruff, mypy, pytest, pytest-cov, bandit, pip-audit and cyclonedx-bom.
-- Source code is in `src/`. Tests use `@pytest.mark.req("FR-001")` with the `conftest.py` hook from `examples/python-service/tests/`.
+| Stack | Gates |
+|---|---|
+| Python | install (optional) → format (ruff) → lint (ruff) → types (mypy) → SAST (Bandit) → tests (pytest) → coverage → dependencies (pip-audit) → SBOM (CycloneDX) → traceability |
+| Node | install (npm ci) → format → lint → types → tests (+coverage) → dependencies (npm audit) → SBOM (npm sbom) → traceability |
+| Java | format (Spotless/google-java-format) → build and tests (Maven, JUnit 5) → coverage (JaCoCo) → SAST (SpotBugs + FindSecBugs) → SBOM (CycloneDX) → dependencies (Grype on the SBOM) → traceability |
 
-**Node.js**
-- A `package-lock.json` is committed.
-- npm scripts are defined for `format:check`, `lint`, `typecheck` and `test`. The `test` script must enforce coverage and write `reports/junit.xml` and `reports/lcov.info`.
-- npm scripts `audit` (writes `reports/npm-audit.json`) and `sbom` (writes `reports/sbom.cdx.json`) are also defined.
-- Test titles contain requirement IDs, for example `[FR-001] ...`.
+## What the traceability gate checks
 
-**Both**
-- `docs/requirements.md` has a table whose first column holds requirement IDs.
-- `gate-evidence` links requirements verified by gates rather than tests (coverage, scans) to the report each gate produced. Each pair is checked only after its gate has passed, because a failed gate stops the job first.
+`traceability.py --strict` reads `docs/requirements.md` and the JUnit XML, and **parses** each gate report:
 
-## Evidence produced per run
+| Evidence kind | Passes only if |
+|---|---|
+| `cobertura`, `lcov`, `jacoco` | Line coverage ≥ the threshold. |
+| `bandit` | No finding at or above the level (default MEDIUM). |
+| `pip-audit` | No dependency has a known vulnerability. |
+| `npm-audit` | No vulnerability at or above the level (default high). |
+| `sarif` | No result at or above the level (default error). |
+| `file` | Never passes on its own. It only produces EVIDENCE LINKED. |
 
-The run produces the following artifact: `reports/` (JUnit, coverage, scan results, SBOM, traceability matrix) and `evidence-out/manifest.json`. The manifest records the commit SHA, CI run URL, tool versions, and a SHA-256 hash of every file. These artifacts are kept for 90 days, and the traceability matrix is also written to the job summary.
+Each requirement gets one outcome:
+
+- **GATE-VERIFIED:** linked tests or parsed gates passed.
+- **EVIDENCE LINKED:** only unparsed files are linked.
+- **FAILED:** a linked test or gate failed.
+- **NO EVIDENCE:** nothing is linked.
+
+The gate fails on FAILED, NO EVIDENCE or IDs that are referenced but not defined. Add `--require-gate` to also reject EVIDENCE LINKED. A missing or malformed report fails its gate.
+
+**GATE-VERIFIED is evidence for one run, not proof of correctness.** Reviewers still judge whether the linked checks really exercise the requirement.
+
+## Signed evidence
+
+Each reusable workflow produces `evidence-out/evidence-bundle.zip`, containing the reports and `manifest.json`. It then does two things:
+
+1. **Attests** the zip with `actions/attest` (Sigstore-signed SLSA build provenance), which needs `id-token: write` and `attestations: write`.
+2. **Verifies** it in the same job with `gh attestation verify`, and saves the result as `attestation-verification.json`.
+
+To verify a downloaded bundle yourself:
+
+```bash
+gh attestation verify evidence-bundle.zip --repo <owner>/<repo>
+```
+
+The attestation proves which repository, workflow and commit produced the bundle. `manifest.json` also records `github.actor` under `unverified_metadata`, because it is the account the CI platform reports, not a verified human identity. Private repositories need a GitHub plan that supports attestations for them. Otherwise set `attest: false`, and the bundle is still hashed but unsigned.
+
+## Project conventions
+
+- **All stacks:** `docs/requirements.md` has a table with requirement IDs in the first column. `NFR-001` is the coverage requirement and `SEC-001` the security requirement; override them with `COVERAGE_REQ` and `SECURITY_REQ`.
+- **Python:**
+  - `pyproject.toml` configures ruff, mypy (`files`), pytest and coverage.
+  - `requirements-dev.txt` pins the tools.
+  - Source code is in `src/`.
+  - Tests use `@pytest.mark.req("FR-001")` with the starter's `conftest.py`.
+- **Node:**
+  - `package-lock.json` is committed.
+  - npm scripts are defined for `format:check`, `lint`, `typecheck` and `test`. The `test` script writes `reports/junit.xml` and `reports/lcov.info`.
+  - npm scripts `audit` and `sbom` are also defined.
+  - Test titles contain `[FR-001]`.
+- **Java:**
+  - Maven, configured like `templates/starters/java/pom.xml`.
+  - `@DisplayName("[FR-001] ...")` on tests, with Surefire set to use display names in its XML.
+  - Grype is provided via `GRYPE`. Locally, `ALLOW_SKIP_SCA=1` skips that gate with a loud warning; never use it in CI.
 
 ## Other stacks
 
-For Java, .NET, Go or other stacks, follow the same pattern in this order:
-1. Locked install.
-2. Format, lint and type checks.
-3. Tests that write JUnit XML and enforce coverage.
-4. SAST.
-5. Dependency scan.
-6. CycloneDX SBOM.
-7. `scripts/traceability.py --strict`.
-8. `scripts/evidence_bundle.py`.
-
-The two scripts depend only on Python and JUnit XML, so they work with any stack.
+Write `scripts/gates/<stack>.sh` with the same order: install, then static checks and SAST, then tests and coverage, then dependency scan, SBOM and `traceability.py --strict`. Then add a starter and a negative case.
