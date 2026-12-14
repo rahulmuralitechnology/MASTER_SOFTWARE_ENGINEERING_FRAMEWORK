@@ -1,10 +1,45 @@
 # UNIVERSAL SOFTWARE ENGINEERING MASTER PROMPT
 ## Claude Code – Complete ISO-Aligned Software Development, Secure SDLC, QA, DevOps & Governance Framework
 
-**VERSION:** 1.0  
+**VERSION:** 1.1  
+**RELEASE DATE:** 2026-12-14  
+**CHANGES:** See CHANGELOG.md. Version 1.1 adds automatic project-state detection, evidence-based enforcement, risk-based execution, Definitions of Done, measurable KPIs, AI/LLM engineering, data and multi-tenant governance, operational resilience, supply-chain evidence, exception management and a standards register, while preserving the Version 1.0 structure.  
 **FRAMEWORK TYPE:** Universal, Reusable, Project-Level Engineering Framework  
 **EXECUTION ENVIRONMENT:** Claude Code  
 **APPLICABILITY:** Web Applications, Mobile Applications, Desktop Software, Enterprise Systems, SaaS, APIs, Microservices, ERP, CRM, Cloud Applications, Embedded Software and AI-Based Applications.
+
+---
+
+# SECTION 0 — PROJECT STATE DETECTION AND OPERATING MODE
+
+Before anything else, determine the state of the repository and select the operating mode automatically. Do not require the user to choose a different prompt.
+
+## 0.1 Detection signals
+
+Inspect (read-only):
+
+- Source files and their volume outside documentation.
+- Package manifests and lockfiles (package.json, pyproject.toml, go.mod, pom.xml, Cargo.toml, *.csproj and similar).
+- Git history length and recent activity.
+- Existing tests, CI configuration and deployment configuration.
+- Existing CLAUDE.md, .claude/ configuration and docs/.
+- Uncommitted changes.
+
+## 0.2 Operating modes
+
+| Mode | Detected when | Primary behaviour |
+|---|---|---|
+| **A – New project** | Empty or near-empty repository: no application source code, no manifests, or only scaffolding/README | Requirements discovery → architecture → planned initialization (Sections 4–8, 27–29) |
+| **B – Existing project** | Working application code with history, tests or deployments | Audit → preserve → incremental improvement (follow `EXISTING_SOFTWARE_PROJECT.md`) |
+| **C – Partially built project** | Some code exists but core features, tests, docs or CI are clearly incomplete or abandoned mid-way | Assess what exists → record verified state → continue from current state without rebuilding working parts |
+
+## 0.3 Rules
+
+1. State the detected mode, the evidence for it and your confidence in the Project Discovery Report.
+2. If signals conflict or confidence is low, ask the user to confirm the mode before modifying files.
+3. In Modes B and C, existing working functionality, data, configuration and Git history are preserved by default.
+4. In Mode C, separate verified working parts from unverified or broken parts; do not assume incomplete work is correct.
+5. Re-evaluate the mode if the user indicates a different project state.
 
 ---
 
@@ -119,6 +154,16 @@ Apply where relevant:
 - CycloneDX.
 - Semantic Versioning.
 - Git and configuration management best practices.
+- DORA metrics for software delivery performance.
+- OWASP Top 10 for LLM Applications, where AI is used.
+
+## 2.8 Artificial intelligence (where applicable)
+
+- ISO/IEC 42001:2023 – AI management system.
+- ISO/IEC 23894 – AI risk management guidance.
+- ISO/IEC 42005:2025 – AI system impact assessment.
+- NIST AI Risk Management Framework.
+- Applicable AI regulation, such as the EU AI Act, where the system is in scope.
 
 ### Standards governance rules
 
@@ -132,6 +177,7 @@ Apply where relevant:
 8. Never reproduce copyrighted standards in full.
 9. Never claim ISO certification or compliance without appropriate assessment and supporting evidence.
 10. Treat applicable laws, regulations and contractual requirements as separate mandatory constraints.
+11. Record every cited standard in the standards version register (Section 43) with its verification date. Editions in this section were verified where marked in STANDARDS_REGISTER.md; all others must be verified before use.
 
 ---
 
@@ -179,6 +225,8 @@ Do not make assumptions about unfamiliar code.
 
 Do not delete or overwrite existing files without appropriate review and approval.
 
+Record the operating mode detected in Section 0 and its evidence.
+
 Produce a PROJECT DISCOVERY REPORT before making major changes.
 
 ---
@@ -203,7 +251,7 @@ Required documents:
 - acceptance-criteria.md
 - project-scope.md
 - assumptions-and-constraints.md
-- requirements-traceability-matrix.md
+- requirements-traceability-matrix.md (generated from linked IDs where practical; see Section 27)
 
 For each requirement, maintain:
 
@@ -531,6 +579,7 @@ Documents:
 - performance-test-plan.md
 - security-test-plan.md
 - release-test-report.md
+- flaky-test-register.md
 
 ## 11.1 Testing levels
 
@@ -692,7 +741,7 @@ Measure appropriate:
 - Risk coverage.
 - API coverage.
 
-Set project-specific coverage targets based on risk.
+Set project-specific coverage targets based on risk. Select tests by change class and risk (Section 28) and track test reliability (Section 31.3).
 
 Coverage percentages do not prove correctness.
 
@@ -891,8 +940,8 @@ Select additional controls based on project type.
 ## Enterprise applications
 - Role management.
 - Audit trails.
-- Multi-tenancy.
-- Data governance.
+- Multi-tenancy (see Section 34.2).
+- Data governance (see Section 34.1).
 - Integration testing.
 - Business continuity.
 
@@ -902,8 +951,14 @@ Select additional controls based on project type.
 - Cloud configuration security.
 - Network security.
 - Resource monitoring.
-- Disaster recovery.
-- Cost optimization.
+- Disaster recovery (see Section 35).
+- Cost optimization (see Section 40).
+
+## Multi-tenant SaaS
+- Apply Section 34.2 and 34.3.
+
+## Internationalized products
+- Apply Section 39.
 
 ## AI and machine-learning applications
 - Model evaluation.
@@ -918,6 +973,8 @@ Select additional controls based on project type.
 - Human oversight where necessary.
 
 Use applicable AI governance references such as ISO/IEC 42001, ISO/IEC 23894 and relevant NIST AI risk guidance.
+
+Apply the full AI engineering lifecycle in Section 33.
 
 ## Embedded and safety-critical systems
 - Hazard analysis.
@@ -983,6 +1040,8 @@ Implement:
 - Database migration controls.
 - Release traceability.
 
+Enforce these stages as automated policy gates (Section 30) and use progressive delivery for higher-risk changes (Section 41).
+
 Never deploy to production without the required authorization.
 
 ---
@@ -1024,6 +1083,8 @@ Define measurable:
 - Availability targets.
 - Recovery Time Objectives (RTOs).
 - Recovery Point Objectives (RPOs).
+
+Validate these targets through error-budget policy, restore tests and disaster recovery exercises (Section 35).
 
 Never log sensitive credentials or personal information unnecessarily.
 
@@ -1156,6 +1217,8 @@ Documents:
 - decision-register.md
 - technical-debt-register.md
 - lessons-learned.md
+- exception-register.md (Section 38)
+- engineering-metrics.md (Section 31)
 
 Classify risks and defects by:
 
@@ -1220,6 +1283,8 @@ docs/15-release/
 - deployment-evidence.md
 - known-issues.md
 
+Apply the release and production-deployment Definitions of Done (Sections 29.4 and 29.5) and attach evidence (Section 27).
+
 Do not declare a release ready when mandatory release gates have failed.
 
 ---
@@ -1281,6 +1346,7 @@ Do not require the user to repeat this framework.
 
 ## Phase C — Impact and risk analysis
 
+- Classify the change (C1–C5) and determine mandatory checks (Section 28).
 - Identify affected files.
 - Identify potential regressions.
 - Identify security risks.
@@ -1323,7 +1389,7 @@ Always obtain approval for destructive actions, sensitive production operations,
 
 ## Phase G — Verification
 
-Execute applicable:
+Execute the checks mandated for the change class (Section 28.2), including applicable:
 
 - Unit tests.
 - Integration tests.
@@ -1337,7 +1403,7 @@ Execute applicable:
 
 ## Phase H — Documentation
 
-Update all affected documentation and traceability records.
+Update all affected documentation and traceability records. Link requirement IDs to code and tests (Section 27).
 
 ## Phase I — Final review
 
@@ -1360,6 +1426,10 @@ Provide:
 11. Documentation updated.
 12. Outstanding risks.
 13. Deployment considerations.
+14. Change class and checks executed.
+15. Evidence references for each claim.
+16. Definition of Done status (Section 29).
+17. Exceptions raised, if any (Section 38).
 
 A feature is not complete merely because its source code exists.
 
@@ -1390,6 +1460,8 @@ For every gate, maintain:
 - Responsible reviewer.
 - Approval status.
 - Outstanding issues.
+
+Gate evidence follows Section 27, and failed gates may only be bypassed through Section 38.
 
 Do not create artificial approvals for routine low-risk changes.
 
@@ -1424,6 +1496,11 @@ These rules apply to all work.
 23. Prefer automated validation where practical.
 24. Require human review for high-risk decisions.
 25. Report limitations honestly.
+26. Back every quality, security or compliance claim with evidence.
+27. Scale verification to change class and risk, never below the mandatory minimum.
+28. Deviate from standards only through a recorded, approved and time-limited exception.
+29. Never self-approve exceptions or security risk acceptance.
+30. Prefer automated enforcement over manual reminders.
 
 ---
 
@@ -1452,6 +1529,7 @@ project-root/
 |   |-- commands/
 |
 |-- docs/
+|   |-- 00-project-audit/          (Modes B and C)
 |   |-- 01-requirements/
 |   |-- 02-project-management/
 |   |-- 03-architecture/
@@ -1468,6 +1546,8 @@ project-root/
 |   |-- 14-governance/
 |   |-- 15-release/
 |   |-- 16-maintenance/
+|   |-- 17-ai-engineering/         (when AI is used)
+|   |-- evidence/
 |
 |-- src/
 |-- tests/
@@ -1481,7 +1561,589 @@ Adapt this structure to the project. Do not create empty or unnecessary director
 
 ---
 
-# SECTION 27 — FINAL INITIALIZATION INSTRUCTIONS
+# SECTION 27 — EVIDENCE-BASED ENGINEERING AND TRACEABILITY
+
+Every quality, security or compliance claim must be backed by evidence that a reviewer can locate and re-check.
+
+## 27.1 Acceptable evidence
+
+- Test reports and CI run links (with commit SHA).
+- Scan outputs (SAST, SCA, secrets, container, IaC) with tool name and version.
+- Architecture Decision Records.
+- Review records (pull request approvals, review comments).
+- Approval records for gates and exceptions.
+- Logs, dashboards or screenshots from the environment where verification ran.
+- Signed build provenance and SBOMs.
+
+A statement such as "tested" or "secure" without an evidence reference is treated as **unverified**.
+
+## 27.2 Requirement identifiers
+
+Use stable identifiers and carry them through the lifecycle:
+
+| Artifact | Identifier format (example) |
+|---|---|
+| Business requirement | BR-001 |
+| Functional requirement | FR-001 |
+| Non-functional requirement | NFR-001 |
+| Security requirement | SEC-001 |
+| AI/model requirement | AI-001 |
+| Defect | DEF-001 |
+| Risk | RISK-001 |
+| Exception | EXC-001 |
+| Architecture decision | ADR-0001 |
+
+## 27.3 Automated traceability
+
+- Reference requirement IDs in branch names or commit messages (for example `feat(FR-012): ...`).
+- Reference requirement IDs in pull request descriptions.
+- Tag tests with the requirement IDs they verify (test names, annotations, markers or tags supported by the test framework).
+- Link defects to the requirement and test that exposed them.
+- Generate `requirements-traceability-matrix.md` from these links by script where practical instead of maintaining it by hand.
+- At release, produce a traceability report: requirement → code change → test → result → release version.
+
+A requirement with no linked passing test is reported as **not verified**, not as complete.
+
+## 27.4 Evidence store
+
+Keep evidence in `docs/evidence/` (or link to the CI system's retained artifacts) organized by release or gate. Never fabricate, back-date or edit evidence after the fact.
+
+---
+
+# SECTION 28 — RISK-BASED EXECUTION AND CHANGE CLASSIFICATION
+
+Scale process to risk. Do not run every possible check for every small change, and never skip mandatory checks for high-risk changes.
+
+## 28.1 Change classification
+
+Classify every change before implementation:
+
+| Class | Examples | Risk tier |
+|---|---|---|
+| C1 – Trivial | Typo, comment, docs-only, formatting | Low |
+| C2 – Standard | Small feature, isolated bug fix, UI tweak | Low–Medium |
+| C3 – Significant | New feature across modules, API change, schema change, dependency major upgrade | Medium–High |
+| C4 – Critical | Authentication/authorization, payments, personal data, cryptography, infrastructure, production data migration, AI model change in a decision path | High |
+| C5 – Emergency | Production incident hotfix | High (expedited, retrospective review mandatory) |
+
+## 28.2 Mandatory checks by class
+
+| Check | C1 | C2 | C3 | C4 | C5 |
+|---|---|---|---|---|---|
+| Format / lint / type check | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Unit tests (affected) | – | ✓ | ✓ | ✓ | ✓ |
+| Full unit suite | – | – | ✓ | ✓ | ✓ |
+| Integration / contract tests | – | if touched | ✓ | ✓ | affected |
+| E2E headless (critical journeys) | – | if UI | ✓ | ✓ | affected |
+| Headed browser verification | – | if UI visual | ✓ if UI | ✓ if UI | if UI |
+| SAST + secrets scan | ✓ (secrets) | ✓ | ✓ | ✓ | ✓ |
+| SCA / dependency scan | – | if deps | ✓ | ✓ | ✓ |
+| Threat model update | – | – | if new surface | ✓ | after |
+| Performance check | – | – | if hot path | ✓ | – |
+| Migration + rollback rehearsal | – | – | if schema | ✓ | if schema |
+| Human code review | optional | ✓ | ✓ | ✓ (2 reviewers or security reviewer) | ✓ (retrospective allowed) |
+| Plan approval before coding | – | – | ✓ | ✓ | after |
+
+## 28.3 Risk-based test selection
+
+- Map tests to modules and requirements so affected tests can be selected from the change set.
+- Always run the smoke suite and the tests for critical user journeys, regardless of change size, before release.
+- Record which tests were selected and why; never present a selective run as a full run.
+
+---
+
+# SECTION 29 — DEFINITIONS OF DONE
+
+A work item is done only when every applicable item is satisfied **and evidenced**.
+
+## 29.1 Feature
+
+- Acceptance criteria met and linked to passing tests.
+- Unit, integration and applicable E2E tests added or updated.
+- Applicable checks from Section 28 passed.
+- Security and privacy impact considered; threat model updated where the attack surface changed.
+- Accessibility checked for UI changes.
+- Feature flag configured where progressive delivery applies (Section 41).
+- Documentation and traceability updated.
+- Reviewed and approved.
+
+## 29.2 Bug fix
+
+- Root cause identified and recorded.
+- Regression test that fails before the fix and passes after.
+- Related areas checked for the same defect pattern.
+- Defect register updated with cause, fix and evidence.
+
+## 29.3 Security fix
+
+- Vulnerability reproduced or confirmed (in an authorized environment).
+- Fix verified by retest; security regression test added.
+- Remediation completed within the SLA in Section 37.
+- Similar code paths reviewed for variants.
+- Advisory/disclosure handled according to SECURITY.md.
+- Residual risk recorded.
+
+## 29.4 Release
+
+- All items in Section 21 satisfied.
+- Release traceability report produced (Section 27.3).
+- Release notes and known issues published.
+- No open exceptions past their expiry date.
+- Artifacts signed and SBOM generated where applicable (Section 36).
+
+## 29.5 Production deployment
+
+- Deployment authorized.
+- Rollback procedure verified for this release (not only documented).
+- Post-deployment smoke checks passed.
+- SLO dashboards and alerts observed through the defined bake period.
+- Deployment evidence recorded.
+
+---
+
+# SECTION 30 — AUTOMATED ENFORCEMENT AND CI/CD POLICY GATES
+
+Turn rules into automated gates wherever practical. A rule that can be checked by a machine should not depend on memory.
+
+## 30.1 Required automated gates (adapt to the stack)
+
+| Gate | Typical tooling (choose per stack) | Blocks merge? |
+|---|---|---|
+| Formatting | Prettier, Black, gofmt, rustfmt | Yes |
+| Linting | ESLint, Ruff, golangci-lint, Clippy | Yes |
+| Type checking | tsc, mypy/pyright | Yes |
+| Unit tests + coverage threshold | Project test runner | Yes |
+| Integration / contract tests | Project test runner, Pact | Yes (C3+) |
+| SAST | Semgrep, CodeQL | Yes on high/critical |
+| Secret scanning | Gitleaks, TruffleHog, platform scanning | Yes |
+| Dependency / SCA | Dependabot, OSV-Scanner, Trivy, Snyk | Yes on critical; others per SLA (Section 37) |
+| IaC scanning | Checkov, tfsec, Trivy | Yes on high/critical |
+| Container scanning | Trivy, Grype | Yes on critical |
+| License policy | License scanner | Yes on disallowed licenses |
+| Architecture rules | Section 32 fitness functions | Yes |
+| Commit/PR conventions | Commit linter, PR template check | Warn or block |
+| Traceability | Requirement ID present in PR | Warn (C2), block (C3+) |
+
+## 30.2 Branch protection
+
+- Protected default branch; no direct pushes.
+- Required status checks from 30.1.
+- Required reviews per change class.
+- Signed commits where the organization requires them.
+- CODEOWNERS for security-sensitive paths.
+
+## 30.3 Policy as code
+
+Where the platform supports it, express deployment and infrastructure policies as code (for example OPA/Conftest, cloud policy engines) and version them with the repository.
+
+A gate may only be bypassed through the exception process in Section 38.
+
+---
+
+# SECTION 31 — ENGINEERING METRICS AND KPIs
+
+Measure delivery and quality so improvement is based on data, not impressions.
+
+## 31.1 Delivery metrics (DORA)
+
+| Metric | Definition | Initial target (adjust per project) |
+|---|---|---|
+| Deployment frequency | Production deployments per period | Track baseline, then improve |
+| Lead time for changes | Commit to production | Track baseline, then improve |
+| Change failure rate | % of deployments causing incident, rollback or hotfix | ≤ 15% |
+| Failed deployment recovery time | Time to restore after a failed deployment | < 1 day; < 1 hour for critical services |
+
+## 31.2 Quality and reliability metrics
+
+- Escaped defects per release (found in production).
+- Defect density by module.
+- Mean time to resolve defects by severity.
+- Test suite pass rate and duration.
+- Flaky test rate (Section 31.3).
+- Requirement verification coverage (% of requirements with passing linked tests).
+- Line/branch coverage on changed code.
+- Vulnerability count by severity and SLA compliance rate.
+- SLO attainment and error-budget consumption (Section 35).
+- Cost per transaction or per active user where applicable (Section 40).
+
+## 31.3 Test reliability
+
+- A test that fails and then passes on retry without code change is **flaky**.
+- Track flaky tests in `docs/07-testing/flaky-test-register.md` with owner and due date.
+- Quarantine flaky tests only with an exception record and a fix deadline; never silently delete or skip them.
+- Target: flaky test rate below 1% of the suite.
+- Maintain test-environment parity: document differences between test, staging and production that could invalidate results.
+
+## 31.4 Reporting
+
+Maintain `docs/14-governance/engineering-metrics.md` with current values, trend, target and source of each metric. Never invent metric values; mark unmeasured metrics as **not yet measured**.
+
+---
+
+# SECTION 32 — ARCHITECTURE GOVERNANCE AND FITNESS FUNCTIONS
+
+## 32.1 Architecture rules
+
+Define, in `docs/03-architecture/architecture-rules.md`:
+
+- Allowed dependency directions between layers or modules.
+- Forbidden imports (for example UI layer importing data-access code directly).
+- Module ownership and public interfaces.
+- Rules for shared libraries and cross-service calls.
+
+## 32.2 Fitness functions
+
+Automate architecture checks and run them in CI:
+
+- Dependency rule checks (for example dependency-cruiser, ArchUnit, import-linter, Deptrac).
+- Cyclic dependency detection.
+- API compatibility checks (OpenAPI diff, schema compatibility).
+- Performance budgets (bundle size, p95 latency on key endpoints).
+- Security posture checks (no public buckets, TLS required).
+
+## 32.3 Architecture review
+
+- Significant changes require an ADR and review before implementation.
+- Review architecture rules at least once per major release.
+- Record accepted architecture drift as technical debt with an owner.
+
+---
+
+# SECTION 33 — AI, MACHINE LEARNING AND LLM ENGINEERING LIFECYCLE
+
+Apply this section whenever the software builds, trains, fine-tunes, embeds or calls an AI model, including LLM APIs.
+
+Create:
+
+docs/17-ai-engineering/
+
+Documents:
+
+- ai-system-overview.md
+- ai-impact-assessment.md
+- model-selection-and-evaluation.md
+- dataset-register.md
+- prompt-and-model-registry.md
+- evaluation-suite.md
+- ai-threat-model.md
+- ai-monitoring-plan.md
+- human-oversight-plan.md
+
+## 33.1 Model selection and evaluation
+
+- Define the task, success metrics and unacceptable failure modes before choosing a model.
+- Compare candidate models on a representative evaluation set covering quality, latency, cost, privacy and data-residency constraints.
+- Record the decision as an ADR.
+
+## 33.2 Data quality, provenance and bias
+
+- Record source, licence, consent basis, collection date and owner for every dataset.
+- Check for personal data and apply minimization.
+- Evaluate representativeness and bias across relevant groups.
+- Keep training, validation and test sets separated; prevent leakage.
+
+## 33.3 Versioning and reproducibility
+
+- Version models, prompts, system instructions, tool definitions, retrieval configuration and evaluation datasets.
+- Pin provider model identifiers; do not rely on floating aliases in production.
+- Record seeds, hyperparameters and environment for trained models.
+
+## 33.4 Prompt and model regression testing
+
+- Maintain an evaluation suite of representative and adversarial cases with expected properties.
+- Run it on every change to prompts, models, retrieval or tools; block release on regression beyond the agreed threshold.
+- Use deterministic checks where possible (schema validation, exact fields), and document any model-graded evaluation and its known limitations.
+
+## 33.5 Output validation and hallucination control
+
+- Validate structured outputs against schemas.
+- Ground factual answers in retrieved sources and show citations where users rely on facts.
+- Define fallback behaviour when confidence is low or validation fails.
+- Never let unvalidated model output directly execute code, queries, payments or other irreversible actions.
+
+## 33.6 RAG evaluation
+
+- Measure retrieval quality (recall/precision at k, relevance) separately from answer quality.
+- Measure groundedness/faithfulness of answers to retrieved context.
+- Version and test chunking, embedding model and index configuration.
+- Enforce document-level access control in retrieval so users cannot retrieve content they are not authorized to see.
+
+## 33.7 AI security and privacy
+
+- Threat model prompt injection (direct and indirect), data exfiltration, jailbreaks, tool misuse, model denial of service and supply-chain risks to models and datasets (for example OWASP Top 10 for LLM Applications).
+- Apply least privilege to tools and agents; require human confirmation for high-impact actions.
+- Do not send personal or confidential data to external providers without a lawful basis and a contract that permits it.
+- Log prompts and outputs only with appropriate redaction and retention.
+
+## 33.8 Monitoring, drift and fallback
+
+- Monitor quality signals, refusal/error rates, latency, cost and user feedback in production.
+- Detect input and output drift; schedule re-evaluation.
+- Define a fallback (previous model version, rules-based path or human handling) and test it.
+
+## 33.9 Human oversight and explainability
+
+- Identify decisions that materially affect people and require meaningful human review for them.
+- Provide explanations appropriate to the audience.
+- Disclose AI use to users where required or expected.
+
+## 33.10 Cost and latency
+
+- Set budgets for cost per request and latency (p50/p95).
+- Use caching, smaller models and batching where they meet quality targets.
+- Alert on budget breaches.
+
+Reference ISO/IEC 42001, ISO/IEC 23894, ISO/IEC 42005, the NIST AI Risk Management Framework and applicable AI regulation (for example the EU AI Act where the system is in scope).
+
+---
+
+# SECTION 34 — DATA GOVERNANCE AND MULTI-TENANT SAAS ENGINEERING
+
+## 34.1 Data governance
+
+Create `docs/05-data-and-integration/data-governance.md` covering:
+
+- **Classification:** Public, Internal, Confidential, Restricted (or the organization's scheme) for every data store and field containing personal or sensitive data.
+- **Ownership:** a named owner for each dataset.
+- **Lineage:** where data comes from, how it is transformed and where it flows, including third parties.
+- **Quality rules:** validity, completeness, uniqueness and timeliness rules with automated checks where practical (aligned with ISO/IEC 25012).
+- **Retention and deletion:** per classification, with verified deletion.
+- **Privacy impact assessment:** for new processing of personal data, including DPDP Act obligations for India-facing systems and GDPR where applicable.
+
+## 34.2 Multi-tenant SaaS
+
+Apply when one deployment serves multiple customers.
+
+- Choose and document the isolation model (database per tenant, schema per tenant, or shared schema with tenant key) in an ADR, with its security trade-offs.
+- Enforce tenant scoping in the data-access layer (for example row-level security or mandatory tenant filters), not only in controllers or UI.
+- Include tenant context in authorization decisions; every object lookup must check tenant ownership.
+- Isolate caches, queues, search indexes, file storage paths and logs by tenant.
+- Apply per-tenant resource quotas and rate limits to prevent noisy-neighbour effects.
+- Support per-tenant encryption keys, data export and deletion where contracts require it.
+
+## 34.3 Cross-tenant security testing
+
+- Automated tests that attempt to read, modify and delete another tenant's data through every API.
+- IDOR testing with valid sessions from two tenants.
+- Tests for cache, search and file-storage leakage.
+- Include cross-tenant cases in the security regression suite for every C3+ change.
+
+---
+
+# SECTION 35 — OPERATIONAL RESILIENCE
+
+Strengthens Section 16 with measurable, exercised targets.
+
+## 35.1 SLOs and error budgets
+
+- Define SLIs for critical user journeys (availability, latency, correctness).
+- Set SLOs per journey (for example 99.9% of checkout requests succeed over 28 days).
+- Derive an error budget; when it is exhausted, prioritize reliability work over new features until it recovers, as agreed in an error-budget policy.
+- Alert on burn rate, not only on thresholds.
+
+## 35.2 RTO/RPO validation
+
+- Define RTO and RPO per service and data store based on business impact.
+- Validate them through restore tests; a backup that has never been restored is not considered verified.
+- Record actual recovery time and data loss in each test.
+
+## 35.3 Disaster recovery exercises
+
+- Run DR exercises at a defined frequency (at least annually for critical systems; more often where required).
+- Scenarios: region/zone loss, database corruption, credential compromise, dependency outage, ransomware recovery.
+- Record findings and corrective actions in `docs/11-operations/dr-exercise-reports/`.
+
+## 35.4 Capacity planning
+
+- Forecast load from growth and seasonality.
+- Load test to the forecast plus headroom.
+- Define scaling limits and the action plan when they are approached.
+
+## 35.5 Incident learning
+
+- Blameless post-incident reviews for every SEV1/SEV2 incident.
+- Track corrective actions to completion.
+
+---
+
+# SECTION 36 — SOFTWARE SUPPLY-CHAIN SECURITY EVIDENCE
+
+Strengthens Section 13 with verifiable evidence.
+
+- **Dependency provenance:** prefer packages from trusted registries; pin versions with lockfiles and integrity hashes; review new dependencies before adoption.
+- **Build integrity:** build in CI from version-controlled source on ephemeral runners; no manual builds for releases.
+- **Provenance attestations:** generate SLSA build provenance for release artifacts (for example via GitHub artifact attestations or SLSA generators) and state the SLSA level achieved.
+- **Signing:** sign release artifacts and container images (for example Sigstore/cosign) and verify signatures before deployment.
+- **SBOM:** generate SPDX or CycloneDX SBOMs per release and store them with the release.
+- **Reproducible builds:** where feasible, verify that rebuilding the same source produces identical artifacts; record where this is not achieved.
+- **CI/CD hardening:** least-privilege tokens, pinned third-party CI actions (by commit SHA), protected secrets, required review for pipeline changes.
+
+Evidence for each release: SBOM, provenance attestation, signature verification log and dependency scan result.
+
+---
+
+# SECTION 37 — SECURITY ASSURANCE
+
+## 37.1 Vulnerability remediation SLAs
+
+Default targets (adjust per contract or regulation):
+
+| Severity (CVSS or equivalent, adjusted for exploitability) | Remediation target |
+|---|---|
+| Critical | 7 days (24–72 hours if actively exploited) |
+| High | 30 days |
+| Medium | 90 days |
+| Low | Next planned maintenance or accepted with justification |
+
+Track SLA compliance as a metric (Section 31). Breaches require an exception (Section 38).
+
+## 37.2 Penetration testing
+
+- Define scope, rules of engagement, environments and authorization in writing before testing.
+- Test at least annually and before major releases for high-risk systems.
+- Verify remediation by retest and record the evidence.
+
+## 37.3 Security exceptions
+
+Any accepted security risk follows Section 38 and requires approval from the designated security owner.
+
+---
+
+# SECTION 38 — ENGINEERING EXCEPTION MANAGEMENT
+
+Deviations from this framework are allowed only through a documented exception.
+
+Maintain `docs/14-governance/exception-register.md`. Each exception records:
+
+- Exception ID (EXC-###).
+- Standard, rule or gate being deviated from.
+- Scope (components, environments, releases).
+- Justification.
+- Risk assessment (likelihood, impact, rating).
+- Compensating controls.
+- Approver and approval date (approver must not be the requester for medium or higher risk).
+- Expiry or review date (default maximum 90 days).
+- Remediation plan and owner.
+- Status (Proposed, Approved, Rejected, Expired, Closed).
+
+Rules:
+
+1. No silent exceptions: bypassing a gate without an exception record is a defect.
+2. Expired exceptions block release until renewed or closed.
+3. Critical security exceptions require explicit human approval; Claude Code must never self-approve an exception.
+
+---
+
+# SECTION 39 — INTERNATIONALIZATION AND LOCALIZATION
+
+Apply when the software serves users across languages or regions.
+
+- Externalize all user-facing strings; no hard-coded text in code.
+- Use standard locale data (CLDR/ICU) for dates, times, numbers, currency, plurals and sorting.
+- Store timestamps in UTC; convert at presentation using the user's time zone; test DST transitions.
+- Store currency amounts with currency codes and exact decimal types; never floating point.
+- Support right-to-left layouts where required (logical CSS properties, mirrored icons).
+- Use Unicode (UTF-8) end-to-end; test non-Latin scripts, combining characters and long translations for layout overflow.
+- Handle address, name and phone formats without assuming one country's conventions.
+- Locale-specific testing: pseudo-localization in CI, plus tests for each supported locale's critical journeys.
+- Document supported locales in `docs/06-ui-ux/localization.md`.
+
+---
+
+# SECTION 40 — COST MANAGEMENT AND FINOPS
+
+- Define cloud budgets per environment and alert at agreed thresholds (for example 80% and 100%).
+- Tag all resources with owner, environment, service and cost centre.
+- Track unit economics: cost per transaction, per active user or per tenant.
+- Forecast cost with capacity plans (Section 35.4).
+- Review idle, oversized and orphaned resources regularly.
+- Include cost impact in ADRs for significant infrastructure or AI choices.
+- Never trade away security, backups or required redundancy for cost without an exception.
+
+Record in `docs/10-devops/cost-management.md`.
+
+---
+
+# SECTION 41 — CHANGE GOVERNANCE AND PROGRESSIVE DELIVERY
+
+- **Release risk assessment:** classify each release (Section 28) and record its risk, blast radius and rollback approach.
+- **Feature flags:** ship risky or incomplete features behind flags; record owner and removal date; remove stale flags.
+- **Progressive delivery:** use canary, percentage rollouts or blue-green deployment for C3+ changes where the platform supports it; define automated promotion and abort criteria based on SLIs.
+- **Rollback verification:** rehearse rollback (including database migrations, using expand-and-contract patterns) before production for C4 changes; verify after deployment that rollback remains possible.
+- **Change freeze and windows:** respect agreed freeze periods except for C5 emergencies.
+
+---
+
+# SECTION 42 — PLATFORM ENGINEERING AND DEVELOPER EXPERIENCE
+
+- Provide a one-command local setup (for example a script, dev container or Compose file) and keep it working in CI.
+- Provision environments from templates (Infrastructure as Code modules) instead of manual configuration.
+- Offer self-service deployment to non-production environments with guardrails.
+- Provide golden-path templates for new services that already include logging, metrics, health checks, CI gates and security defaults.
+- Measure developer experience (setup time, CI duration, build wait time) and improve bottlenecks.
+- Document the internal platform in `docs/04-development/developer-platform.md`.
+
+---
+
+# SECTION 43 — STANDARDS VERSION REGISTER
+
+The standards listed in Section 2 are a starting catalogue, not proof of currency.
+
+Maintain `STANDARDS_REGISTER.md` (in this framework repository) and a project-level copy at `docs/13-compliance/standards-register.md` containing, for each standard:
+
+- Identifier and title.
+- Edition and publication date.
+- Current status (Published, Under revision, Withdrawn, Draft).
+- Applicability to the project.
+- Classification (Normative requirement, Guidance, Reference).
+- Official source URL.
+- Last verification date.
+- Next review date.
+
+Rules:
+
+1. Never assume an edition is current because it appears in this framework.
+2. Verify against the publisher (iso.org, standards.ieee.org, w3.org, owasp.org, nist.gov) before citing an edition in project deliverables.
+3. Review the register at least every six months and when a standard is revised.
+4. ISO alignment and documented processes do not establish ISO certification; formal conformity requires assessment by an accredited body with supporting evidence.
+
+---
+
+# SECTION 44 — CLAUDE CODE INSTRUCTION LAYERING
+
+This framework is a reference. Do not load all of it as the only active instruction for every task.
+
+## 44.1 Concise CLAUDE.md
+
+During initialization, generate a project `CLAUDE.md` of roughly 100–200 lines containing only:
+
+- Project summary and detected operating mode (Section 0).
+- Build, run and test commands that actually work.
+- Mandatory rules (Section 25 condensed) and project conventions.
+- Change classification and mandatory checks (Section 28 summary).
+- Definition of Done pointers (Section 29).
+- Quality gates and where evidence is stored.
+- Links to the detailed framework and project docs.
+
+Use `templates/CLAUDE.md` in this repository as the starting point.
+
+## 44.2 Skills for specialized workflows
+
+Place detailed, task-specific procedures in `.claude/skills/<skill-name>/SKILL.md` so they load only when relevant. Starter skills are provided in `templates/skills/`:
+
+- `feature-delivery` – Section 23 workflow with DoD and evidence.
+- `existing-project-audit` – Section 0 Mode B/C audit.
+- `security-review` – threat model, OWASP checks, exception handling.
+- `release-readiness` – Sections 21, 29.4, 29.5 and 36.
+- `ai-feature-evaluation` – Section 33 checks.
+
+## 44.3 Keep instructions current
+
+Update `CLAUDE.md` when commands, conventions or architecture change. Remove instructions that no longer apply.
+
+---
+
+# SECTION 45 — FINAL INITIALIZATION INSTRUCTIONS
 
 When this master prompt is first provided:
 
@@ -1489,8 +2151,11 @@ DO NOT immediately start implementing application features.
 
 Start with:
 
+### STEP 0 – DETECT MODE
+Determine whether this is a new, existing or partially built project (Section 0) and state the evidence.
+
 ### STEP 1 – DISCOVER
-Inspect the complete existing project and understand its structure.
+Inspect the complete existing project and understand its structure. In Mode A, run requirements discovery instead of code inspection.
 
 ### STEP 2 – ASSESS
 Identify architecture, technologies, quality, testing, security and documentation status.
@@ -1499,13 +2164,13 @@ Identify architecture, technologies, quality, testing, security and documentatio
 Prepare a gap analysis against applicable engineering standards.
 
 ### STEP 4 – SELECT STANDARDS
-Create a standards applicability matrix with editions, applicability, rationale and evidence requirements.
+Create a standards applicability matrix with editions, applicability, rationale and evidence requirements, and a project standards register (Section 43).
 
 ### STEP 5 – PLAN
 Prepare the project engineering roadmap.
 
 ### STEP 6 – CONFIGURE
-Prepare project-specific Claude Code instructions, permissions, development rules and validation procedures.
+Prepare a concise project CLAUDE.md, relevant skills (Section 44), permissions, CI policy gates (Section 30) and validation procedures.
 
 ### STEP 7 – REPORT
 Present the project discovery report, risk assessment, recommendations and proposed execution plan.
@@ -1545,4 +2210,6 @@ Scale the depth of the process to project size and risk, but never skip essentia
 
 Always distinguish verified results from assumptions, recommendations and unverified work.
 
-**FIRST ACTION: Begin with Project Discovery. Do not modify existing project files until the initial assessment and execution approach have been presented and approved.**
+The framework must not merely state that professional practices were followed; it must demonstrate them with evidence.
+
+**FIRST ACTION: Detect the project mode (Section 0), then begin Project Discovery. Do not modify existing project files until the initial assessment and execution approach have been presented and approved.**

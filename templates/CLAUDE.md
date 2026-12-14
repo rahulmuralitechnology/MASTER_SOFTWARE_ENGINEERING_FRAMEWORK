@@ -1,0 +1,77 @@
+# CLAUDE.md — <PROJECT NAME>
+
+> Generated from the Master Software Engineering Framework v1.1 (Section 44). Keep this file short (about 100–200 lines). Detailed rules live in `docs/framework/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK.md`.
+
+## Project
+
+- **Purpose:** <one or two sentences>
+- **Operating mode:** <A – New | B – Existing | C – Partially built> (detected <date>; evidence: <short>)
+- **Stack:** <languages, frameworks, database, hosting>
+- **Critical user journeys:** <list 3–6>
+
+## Commands (verified working)
+
+```
+# install
+<command>
+# run locally
+<command>
+# unit tests
+<command>
+# integration / e2e (headless)
+<command>
+# e2e (headed)
+<command>
+# lint / format / type check
+<command>
+# security scans
+<command>
+```
+
+## Mandatory rules
+
+1. Understand and inspect before modifying. Preserve existing functionality.
+2. Classify every change C1–C5 and run the mandatory checks for its class (framework Section 28.2).
+3. Back every quality, security or compliance claim with evidence (test output, scan output, CI link). Never invent results.
+4. Never delete, skip or weaken tests to make a build pass. Never suppress security findings.
+5. Never commit secrets. Use `.env.example` for configuration keys.
+6. Reference requirement IDs (FR-/NFR-/SEC-/AI-) in commits, PRs and test names.
+7. Ask for approval before C3+ implementation, destructive actions, schema migrations, dependency major upgrades and anything touching production.
+8. Deviations from these rules require an exception record (`docs/14-governance/exception-register.md`). Never self-approve exceptions.
+9. Do not force-push, rewrite history or delete branches without approval.
+10. Update documentation and traceability with every significant change.
+
+## Change classes (summary)
+
+| Class | Meaning | Minimum before merge |
+|---|---|---|
+| C1 | Docs, typo, formatting | Lint, secrets scan |
+| C2 | Small isolated change | + affected unit tests, SAST, review |
+| C3 | Cross-module, API or schema change | + full unit, integration, E2E, SCA, approved plan |
+| C4 | Auth, payments, personal data, infra, AI in decision path | + threat model, perf check, rollback rehearsal, 2 reviewers/security reviewer |
+| C5 | Production hotfix | Expedited checks, retrospective review mandatory |
+
+## Definition of Done
+
+Use framework Section 29 for: feature · bug fix · security fix · release · production deployment.
+
+## Conventions
+
+- Branches: <convention>
+- Commits: <Conventional Commits with requirement ID, e.g. `feat(FR-012): ...`>
+- Code style: <link or summary>
+- Architecture rules: `docs/03-architecture/architecture-rules.md`
+
+## Where things live
+
+- Requirements & traceability: `docs/01-requirements/`
+- Architecture & ADRs: `docs/03-architecture/`
+- Test strategy & results: `docs/07-testing/`
+- Security: `docs/08-security/`
+- Evidence: `docs/evidence/`
+- Exceptions, risks, metrics: `docs/14-governance/`
+- Standards register: `docs/13-compliance/standards-register.md`
+
+## Skills
+
+Specialized workflows are in `.claude/skills/`: `feature-delivery`, `existing-project-audit`, `security-review`, `release-readiness`, `ai-feature-evaluation`.
