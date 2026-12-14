@@ -14,7 +14,8 @@ Framework repository: https://github.com/rahulmuralitechnology/MASTER_SOFTWARE_E
 Branch to use: production
 
 1. Detect the situation, and tell me what you found before changing anything:
-   - NEW: the current folder is empty, or contains nothing but a README or .gitignore.
+   - NEW: the current folder is empty, or holds only .git, README, LICENSE, .gitignore or
+     .gitattributes (for example a fresh clone of a new GitHub repository).
    - EXISTING: the folder contains application code.
    - ALREADY CONNECTED: .engineering-framework.json or engineering-framework/ exists. If so, do
      not reconnect. Run engineering-framework/scripts/framework_check.py, report the result,
@@ -23,10 +24,13 @@ Branch to use: production
    NEW project with no files to go on, ask me which stack to use.
 
 2. Prepare safely:
-   - If this is not a Git repository, run `git init -b main`.
    - If the working tree has uncommitted changes, stop and ask me whether to commit or stash
      them. Never discard my work.
-   - Create a branch: chore/connect-engineering-framework.
+   - EXISTING project: if it is not a Git repository, run `git init -b main`, show me what
+     would be committed, and make an initial commit only after I agree. Then create the branch
+     chore/connect-engineering-framework.
+   - NEW project: nothing to prepare; adopt.sh creates the repository if needed and keeps any
+     README, LICENSE or .gitignore that is already there.
    - Check that `git subtree -h` works and that python3 is available. If either is missing,
      tell me what to install and stop.
 
@@ -35,9 +39,7 @@ Branch to use: production
 
 4. Connect:
    - NEW project with a supported stack (python, node or java): run
-     <framework-clone>/scripts/adopt.sh <stack> <this-folder>. It needs the folder to be empty.
-     If only a README or .gitignore is present, move them aside first and restore them
-     afterwards in a separate commit.
+     <framework-clone>/scripts/adopt.sh <stack> <this-folder>.
    - EXISTING project, or a stack with no starter: run
      <framework-clone>/scripts/connect.sh <this-folder> --stack none
      Use --stack none for existing projects even if the stack is supported. The CI gates come

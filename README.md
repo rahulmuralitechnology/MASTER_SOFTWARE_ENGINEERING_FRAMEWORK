@@ -5,6 +5,8 @@
 This is a reusable, ISO-aligned engineering framework for Claude Code. It covers requirements, architecture, development, secure SDLC, QA, DevOps, operations, compliance and maintenance. Version 1.1 made the framework **measurable and enforceable**. Version 1.2 made it **executable**. Version 1.3 makes the evidence **trustworthy and the adoption tested**: gate reports are parsed rather than just checked to exist, evidence bundles are Sigstore-signed and verified, and every push scaffolds fresh Python, Node and Java projects and runs their gates. It also checks that deliberately broken projects are rejected.
 
 
+> **Easiest: let Claude Code do it.** Paste the prompt from **[CLAUDE_CODE_SETUP_PROMPT.md](CLAUDE_CODE_SETUP_PROMPT.md)** into Claude Code in any project folder, new or existing. Claude detects the situation, connects the framework, verifies it and runs the assessment, and asks before pushing or changing code.
+>
 > **Connecting an existing project?** Start with **[EXISTING_PROJECT_INTEGRATION.md](EXISTING_PROJECT_INTEGRATION.md)**. It is a step-by-step guide covering copy-and-paste commands, Claude Code setup, automatic update pull requests, the assessment prompt, update handling and troubleshooting.
 
 ## Repository contents
@@ -12,6 +14,7 @@ This is a reusable, ISO-aligned engineering framework for Claude Code. It covers
 | File / folder | Purpose |
 |---|---|
 | `MASTER_SOFTWARE_ENGINEERING_FRAMEWORK.md` | The full framework (Sections 0–45). Use it as the detailed reference. |
+| `CLAUDE_CODE_SETUP_PROMPT.md` | One prompt that makes Claude Code connect and set up any project, new or existing. |
 | `EXISTING_PROJECT_INTEGRATION.md` | How to connect an existing project to the framework and keep it updated. |
 | `EXISTING_SOFTWARE_PROJECT.md` | Detailed audit-and-adoption procedure for existing or partially built projects. Applied automatically by Section 0. |
 | `STANDARDS_REGISTER.md` | Edition, status and verification date for each referenced standard. |

@@ -2,6 +2,21 @@
 
 All notable changes to this framework are documented here. This project follows [Semantic Versioning](https://semver.org/).
 
+## [1.4.1] – 2026-12-14
+
+### Added
+- **`CLAUDE_CODE_SETUP_PROMPT.md`**, linked first in the README. It is one prompt to paste into Claude Code in any folder. Claude:
+  - detects NEW, EXISTING or ALREADY CONNECTED and the stack;
+  - prepares Git safely;
+  - connects the framework with `adopt.sh` or `connect.sh` (or the manual steps where bash is unavailable);
+  - verifies the result and reports;
+  - then runs the assessment or discovery and waits for approval.
+
+  It never pushes, merges or changes application code without asking.
+
+### Changed
+- `scripts/adopt.sh` also accepts a fresh repository that holds only `.git`, README, LICENSE, `.gitignore` or `.gitattributes`, such as an empty clone of a new GitHub repository. Existing files are kept and the starter's `.gitignore` lines are appended. Folders with other content are refused, with a pointer to `connect.sh`.
+
 ## [1.4.0] – 2026-12-14
 
 Version 1.4 adds the **Framework Update Manager**. Projects connect to the framework once, then receive new versions as reviewed, CI-tested pull requests. The master framework gets Section 45.1–45.2 only.
