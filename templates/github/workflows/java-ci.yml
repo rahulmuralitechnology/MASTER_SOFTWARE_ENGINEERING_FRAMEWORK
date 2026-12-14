@@ -33,7 +33,7 @@ jobs:
     with:
       app-dir: .
       requirements-file: docs/requirements.md
-      min-coverage: "90"
-      java-version: "21"
+      min-coverage: '90'
+      java-version: '21'
       framework-scripts-dir: scripts
       attest: true

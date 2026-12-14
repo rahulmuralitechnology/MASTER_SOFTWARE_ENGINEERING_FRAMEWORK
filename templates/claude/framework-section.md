@@ -1,4 +1,5 @@
 <!-- BEGIN engineering-framework (added by scripts/connect.sh; keep this block short) -->
+
 ## Engineering framework
 
 This project follows the Master Software Engineering Framework, vendored at `engineering-framework/` (Git subtree). Its exact version is recorded in `.engineering-framework.json`.
@@ -26,4 +27,5 @@ The update workflow opens these pull requests. They change only the vendored fra
 3. Apply the project changes on the same branch, keeping our business logic, configuration and architecture intact. Anything that cannot be applied safely goes in the report as an open item.
 4. Run all gates locally (`engineering-framework/scripts/gates/<stack>.sh .`) and make sure CI passes.
 5. Report what changed, what was verified and what remains. For breaking changes, a maintainer must approve; never merge them yourself.
+
 <!-- END engineering-framework -->

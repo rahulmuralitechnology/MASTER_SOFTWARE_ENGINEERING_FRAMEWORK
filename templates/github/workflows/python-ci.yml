@@ -33,7 +33,7 @@ jobs:
     with:
       app-dir: .
       requirements-file: docs/requirements.md
-      min-coverage: "90"
+      min-coverage: '90'
       source-dir: src
       framework-scripts-dir: scripts
       attest: true

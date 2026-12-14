@@ -43,13 +43,13 @@
 
 ## Change classes (summary)
 
-| Class | Meaning | Minimum before merge |
-|---|---|---|
-| C1 | Docs, typo, formatting | Lint, secrets scan |
-| C2 | Small isolated change | + affected unit tests, SAST, review |
-| C3 | Cross-module, API or schema change | + full unit, integration, E2E, SCA, approved plan |
-| C4 | Auth, payments, personal data, infra, AI in decision path | + threat model, perf check, rollback rehearsal, 2 reviewers/security reviewer |
-| C5 | Production hotfix | Expedited checks, retrospective review mandatory |
+| Class | Meaning                                                   | Minimum before merge                                                          |
+| ----- | --------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| C1    | Docs, typo, formatting                                    | Lint, secrets scan                                                            |
+| C2    | Small isolated change                                     | + affected unit tests, SAST, review                                           |
+| C3    | Cross-module, API or schema change                        | + full unit, integration, E2E, SCA, approved plan                             |
+| C4    | Auth, payments, personal data, infra, AI in decision path | + threat model, perf check, rollback rehearsal, 2 reviewers/security reviewer |
+| C5    | Production hotfix                                         | Expedited checks, retrospective review mandatory                              |
 
 ## Definition of Done
 

@@ -9,7 +9,7 @@ name: framework-update
 
 on:
   schedule:
-    - cron: "17 2 * * *" # daily, off the hour
+    - cron: '17 2 * * *' # daily, off the hour
   workflow_dispatch:
 
 permissions:

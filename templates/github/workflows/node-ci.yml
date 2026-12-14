@@ -33,7 +33,7 @@ jobs:
     with:
       app-dir: .
       requirements-file: docs/requirements.md
-      min-coverage: "90"
-      node-version: "22"
+      min-coverage: '90'
+      node-version: '22'
       framework-scripts-dir: scripts
       attest: true
