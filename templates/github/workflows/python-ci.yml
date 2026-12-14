@@ -1,18 +1,18 @@
-# Caller workflow for a Python project. Copy to .github/workflows/ci.yml in your project.
+# Caller workflow for a Python project. scripts/adopt.sh copies this to .github/workflows/ci.yml.
 #
-# Option A (shown): call the framework's reusable workflows, pinned to a full framework commit SHA.
-#   Also copy scripts/traceability.py and scripts/evidence_bundle.py into your repo's scripts/.
-# Option B: copy the three reusable-*.yml files from this framework's .github/workflows/ and
-#   scripts/ into your repo, and change each `uses:` to ./.github/workflows/<file>.yml.
-#
-# Replace `production` with your default branch and <FRAMEWORK_COMMIT_SHA> with a 40-character SHA.
+# Before pushing:
+#   1. Replace <FRAMEWORK_COMMIT_SHA> with a full 40-character commit SHA of the framework repository.
+#   2. Replace "main" with your default branch if it differs.
+# The project must contain scripts/ from the framework (scripts/adopt.sh copies it).
+# Private repositories: artifact attestations need a GitHub plan that supports them for private
+# repositories; otherwise set attest: false and keep the evidence bundle unsigned.
 name: ci
 
 on:
   push:
-    branches: [production]
+    branches: [main]
   pull_request:
-    branches: [production]
+    branches: [main]
 
 permissions:
   contents: read
@@ -25,10 +25,15 @@ jobs:
     uses: rahulmuralitechnology/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK/.github/workflows/reusable-secret-scan.yml@<FRAMEWORK_COMMIT_SHA>
 
   quality-gates:
+    permissions:
+      contents: read
+      id-token: write # signs the evidence bundle (Sigstore)
+      attestations: write
     uses: rahulmuralitechnology/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK/.github/workflows/reusable-python-quality-gates.yml@<FRAMEWORK_COMMIT_SHA>
     with:
       app-dir: .
-      source-dir: src
       requirements-file: docs/requirements.md
-      gate-evidence: NFR-001=reports/coverage.xml SEC-001=reports/pip-audit.json SEC-001=reports/bandit.json
+      min-coverage: "90"
+      source-dir: src
       framework-scripts-dir: scripts
+      attest: true

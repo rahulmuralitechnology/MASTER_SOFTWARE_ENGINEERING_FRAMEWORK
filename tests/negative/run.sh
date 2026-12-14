@@ -1,0 +1,101 @@
+#!/usr/bin/env bash
+# Negative tests: each case scaffolds a clean starter, breaks it in one specific way, runs the
+# gates and asserts that they REJECT the project at the expected gate (framework Section 30.4).
+#   tests/negative/run.sh <case>     run one case
+#   tests/negative/run.sh all-python | all-node
+# Python cases need the starter's pinned tools installed; Node cases need npm.
+set -euo pipefail
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+
+py_append() { printf '%s\n' "$2" >> "$1"; }
+
+setup_case() {  # $1 = case -> echoes "stack expected-gate"
+  local dir="$2"
+  case "$1" in
+    py-failing-test)
+      "$root/scripts/adopt.sh" python "$dir" >/dev/null
+      py_append "$dir/tests/test_greeting.py" '
+
+@pytest.mark.req("FR-001")
+def test_deliberately_wrong() -> None:
+    assert greet("Asha") == "Hi, Asha!"'
+      echo "python tests" ;;
+    py-low-coverage)
+      "$root/scripts/adopt.sh" python "$dir" >/dev/null
+      py_append "$dir/src/app/greeting.py" '
+
+def untested(values: list[int]) -> int:
+    """Deliberately untested code to push coverage below the threshold."""
+    total = 0
+    for value in values:
+        if value > 10:
+            total += value * 2
+        elif value > 5:
+            total += value
+        else:
+            total -= 1
+    if total > 100:
+        total = 100
+    return total'
+      echo "python coverage" ;;
+    py-sast-finding)
+      "$root/scripts/adopt.sh" python "$dir" >/dev/null
+      cat > "$dir/src/app/unsafe.py" <<'PY'
+"""Deliberately unsafe code: lint is silenced, so only the SAST gate can catch it."""
+
+import subprocess  # noqa: S404
+
+
+def run(command: str) -> int:
+    """Run a shell command (command injection risk)."""
+    return subprocess.call(command, shell=True)  # noqa: S602
+PY
+      echo "python sast" ;;
+    py-untraced-requirement)
+      "$root/scripts/adopt.sh" python "$dir" >/dev/null
+      echo '| FR-003 | Deliberately untested requirement. | Automated test |' >> "$dir/docs/requirements.md"
+      echo "python traceability" ;;
+    node-failing-test)
+      "$root/scripts/adopt.sh" node "$dir" >/dev/null
+      cat >> "$dir/test/greeting.test.js" <<'JS'
+
+test('[FR-001] deliberately wrong expectation', () => {
+  assert.equal(greet('Asha'), 'Hi, Asha!');
+});
+JS
+      echo "node tests" ;;
+    node-untraced-requirement)
+      "$root/scripts/adopt.sh" node "$dir" >/dev/null
+      echo '| FR-003 | Deliberately untested requirement. | Automated test |' >> "$dir/docs/requirements.md"
+      # Keep the format gate green so the traceability gate is the one that must reject.
+      (cd "$dir" && npm ci --no-audit --no-fund -s >/dev/null && npx prettier -w docs/requirements.md >/dev/null)
+      echo "node traceability" ;;
+    *) echo "unknown case $1" >&2; exit 2 ;;
+  esac
+}
+
+run_case() {
+  local name="$1" dir log stack expected
+  dir="$(mktemp -d)/$name"; log="$(mktemp)"
+  read -r stack expected < <(setup_case "$name" "$dir")
+  echo "=== $name: expecting gate '$expected' to reject the project"
+  if INSTALL=$([ "$stack" = python ] && echo 1 || echo 0) "$dir/scripts/gates/$stack.sh" "$dir" >"$log" 2>&1; then
+    echo "FAIL: gates passed a deliberately broken project ($name)"; tail -30 "$log"; return 1
+  fi
+  if grep -q "GATE FAILED: ${expected} " "$log"; then
+    echo "OK: rejected at gate '$expected'"
+  else
+    echo "FAIL: rejected, but not at gate '$expected':"; grep -E "GATE (FAILED|PASSED)" "$log" || tail -30 "$log"
+    return 1
+  fi
+}
+
+case "${1:?usage: run.sh <case>|all-python|all-node}" in
+  all-python) cases=(py-failing-test py-low-coverage py-sast-finding py-untraced-requirement) ;;
+  all-node) cases=(node-failing-test node-untraced-requirement) ;;
+  *) cases=("$1") ;;
+esac
+failures=0
+for c in "${cases[@]}"; do run_case "$c" || failures=$((failures + 1)); done
+echo "Negative tests: ${#cases[@]} run, $failures failed"
+[ "$failures" -eq 0 ]

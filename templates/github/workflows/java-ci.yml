@@ -1,0 +1,39 @@
+# Caller workflow for a Java (Maven) project. scripts/adopt.sh copies this to .github/workflows/ci.yml.
+#
+# Before pushing:
+#   1. Replace <FRAMEWORK_COMMIT_SHA> with a full 40-character commit SHA of the framework repository.
+#   2. Replace "main" with your default branch if it differs.
+# The project must contain scripts/ from the framework (scripts/adopt.sh copies it).
+# Private repositories: artifact attestations need a GitHub plan that supports them for private
+# repositories; otherwise set attest: false and keep the evidence bundle unsigned.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  secret-scan:
+    permissions:
+      contents: read
+      pull-requests: read
+    uses: rahulmuralitechnology/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK/.github/workflows/reusable-secret-scan.yml@<FRAMEWORK_COMMIT_SHA>
+
+  quality-gates:
+    permissions:
+      contents: read
+      id-token: write # signs the evidence bundle (Sigstore)
+      attestations: write
+    uses: rahulmuralitechnology/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK/.github/workflows/reusable-java-quality-gates.yml@<FRAMEWORK_COMMIT_SHA>
+    with:
+      app-dir: .
+      requirements-file: docs/requirements.md
+      min-coverage: "90"
+      java-version: "21"
+      framework-scripts-dir: scripts
+      attest: true

@@ -1,37 +1,38 @@
-# Reusable Python quality gates — Master Software Engineering Framework v1.2 (Sections 27, 28, 30, 36).
-# Executed by this repository's own CI against examples/python-service.
-# Project conventions expected (see templates/github/README.md):
-#   pyproject.toml with ruff, mypy, pytest and coverage (fail_under) configuration
-#   requirements-dev.txt with pinned tooling (ruff, mypy, pytest, pytest-cov, bandit, pip-audit, cyclonedx-bom)
-#   tests marked @pytest.mark.req("FR-001") with the conftest.py hook from the sample
-#   docs/requirements.md with requirement IDs in the first table column
+# Reusable Python quality gates — Master Software Engineering Framework v1.3 (Sections 27, 28, 30, 36).
+# The gates themselves live in scripts/gates/python.sh, so CI and local runs are identical.
+# Callers must grant: contents: read, id-token: write, attestations: write.
 name: reusable-python-quality-gates
 
 on:
   workflow_call:
     inputs:
       app-dir:
-        description: Directory containing pyproject.toml
+        description: Project directory
         type: string
         default: .
+      requirements-file:
+        description: Requirements table, relative to app-dir
+        type: string
+        default: docs/requirements.md
+      min-coverage:
+        description: Minimum line coverage percentage
+        type: string
+        default: "90"
+      framework-scripts-dir:
+        description: Path from the repository root to the framework scripts/ folder
+        type: string
+        default: scripts
+      attest:
+        description: Sign the evidence bundle with a GitHub artifact attestation and verify it
+        type: boolean
+        default: true
       python-version:
         type: string
         default: "3.13"
       source-dir:
-        description: Source directory scanned by Bandit (relative to app-dir)
+        description: Source directory scanned by Bandit, relative to app-dir
         type: string
         default: src
-      requirements-file:
-        type: string
-        default: docs/requirements.md
-      gate-evidence:
-        description: Space-separated ID=PATH pairs for requirements verified by CI gates
-        type: string
-        default: ""
-      framework-scripts-dir:
-        description: Path (from repo root) to traceability.py and evidence_bundle.py
-        type: string
-        default: scripts
 
 permissions:
   contents: read
@@ -40,6 +41,10 @@ jobs:
   python-gates:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write # Sigstore signing for the evidence attestation
+      attestations: write
     defaults:
       run:
         working-directory: ${{ inputs.app-dir }}
@@ -52,55 +57,54 @@ jobs:
           python-version: ${{ inputs.python-version }}
           cache: pip
           cache-dependency-path: ${{ inputs.app-dir }}/requirements-dev.txt
-      - name: Install pinned tooling and project
-        run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements-dev.txt
-          pip install -e .
-          mkdir -p reports
-      - name: Format check
-        run: ruff format --check .
-      - name: Lint
-        run: ruff check .
-      - name: Type check
-        run: mypy
-      - name: Tests with coverage gate
-        run: pytest --cov --cov-report=term --cov-report=xml:reports/coverage.xml --junitxml=reports/junit.xml
-      - name: SAST (Bandit, medium and above blocks)
-        run: bandit -ll -r "${{ inputs.source-dir }}" -f json -o reports/bandit.json
-      - name: Dependency vulnerability scan (pip-audit)
-        run: pip-audit --skip-editable --progress-spinner off -f json -o reports/pip-audit.json
-      - name: SBOM (CycloneDX)
-        run: cyclonedx-py environment --of JSON -o reports/sbom.cdx.json
-      - name: Traceability gate
+      - name: Quality gates
         env:
-          GATE_EVIDENCE: ${{ inputs.gate-evidence }}
-          REQS: ${{ inputs.requirements-file }}
+          INSTALL: "1"
+          SOURCE_DIR: ${{ inputs.source-dir }}
+          REQUIREMENTS: ${{ inputs.requirements-file }}
+          MIN_COVERAGE: ${{ inputs.min-coverage }}
           SCRIPTS: ${{ github.workspace }}/${{ inputs.framework-scripts-dir }}
-        run: |
-          args=()
-          for pair in $GATE_EVIDENCE; do args+=(--evidence "$pair"); done
-          python "$SCRIPTS/traceability.py" --requirements "$REQS" --junit reports/junit.xml \
-            "${args[@]}" --out-md reports/traceability.md --out-json reports/traceability.json --strict
-          cat reports/traceability.md >> "$GITHUB_STEP_SUMMARY"
-      - name: Evidence bundle
+        run: bash "$SCRIPTS/gates/python.sh" .
+      - name: Traceability summary
+        if: always()
+        run: if [ -f reports/traceability.md ]; then cat reports/traceability.md >> "$GITHUB_STEP_SUMMARY"; fi
+      - name: Evidence bundle (manifest, hashes, run metadata, zip)
+        id: bundle
         env:
           SCRIPTS: ${{ github.workspace }}/${{ inputs.framework-scripts-dir }}
         run: |
-          python "$SCRIPTS/evidence_bundle.py" --out evidence-out --name python-gates \
-            --tool "python=$(python --version | cut -d' ' -f2)" \
-            --tool "ruff=$(ruff --version | cut -d' ' -f2)" \
-            --tool "mypy=$(mypy --version | cut -d' ' -f2)" \
-            --tool "pytest=$(pytest --version | cut -d' ' -f2)" \
-            --tool "bandit=$(pip show bandit | awk '/^Version/{print $2}')" \
-            --tool "pip-audit=$(pip show pip-audit | awk '/^Version/{print $2}')" \
+          tools=(--tool "python=$(python3 --version | cut -d' ' -f2)"
+                 --tool "ruff=$(ruff --version | cut -d' ' -f2)"
+                 --tool "mypy=$(mypy --version | cut -d' ' -f2)"
+                 --tool "bandit=$(python3 -m pip show bandit | awk '/^Version/{print $2}')"
+                 --tool "pip-audit=$(python3 -m pip show pip-audit | awk '/^Version/{print $2}')")
+          python3 "$SCRIPTS/evidence_bundle.py" --out evidence-out --name python-gates "${tools[@]}" \
             reports/junit.xml reports/coverage.xml reports/bandit.json reports/pip-audit.json \
             reports/sbom.cdx.json reports/traceability.md reports/traceability.json
+      - name: Attest evidence bundle (Sigstore, SLSA provenance)
+        if: inputs.attest
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: ${{ inputs.app-dir }}/evidence-out/evidence-bundle.zip
+      - name: Verify attestation
+        if: inputs.attest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh attestation verify evidence-out/evidence-bundle.zip --repo "$GITHUB_REPOSITORY" \
+            --format json > evidence-out/attestation-verification.json
+          echo "Attestation verified for evidence-bundle.zip (repository $GITHUB_REPOSITORY)."
+          {
+            echo "### Evidence attestation"
+            echo "Verified with gh attestation verify for $GITHUB_REPOSITORY."
+            echo "The attestation proves the workflow, repository and commit that produced the bundle."
+            echo "It does not verify the identity of the person who triggered the run."
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Upload evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: evidence-python-${{ github.run_id }}
+          name: evidence-python-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             ${{ inputs.app-dir }}/reports/
             ${{ inputs.app-dir }}/evidence-out/
