@@ -1,0 +1,29 @@
+# Caller workflow for a Node.js project. Copy to .github/workflows/ci.yml in your project.
+# See python-ci.yml for the two adoption options.
+# Replace `production` with your default branch and <FRAMEWORK_COMMIT_SHA> with a 40-character SHA.
+name: ci
+
+on:
+  push:
+    branches: [production]
+  pull_request:
+    branches: [production]
+
+permissions:
+  contents: read
+
+jobs:
+  secret-scan:
+    permissions:
+      contents: read
+      pull-requests: read
+    uses: rahulmuralitechnology/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK/.github/workflows/reusable-secret-scan.yml@<FRAMEWORK_COMMIT_SHA>
+
+  quality-gates:
+    uses: rahulmuralitechnology/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK/.github/workflows/reusable-node-quality-gates.yml@<FRAMEWORK_COMMIT_SHA>
+    with:
+      app-dir: .
+      node-version: "22"
+      requirements-file: docs/requirements.md
+      gate-evidence: NFR-001=reports/lcov.info SEC-001=reports/npm-audit.json
+      framework-scripts-dir: scripts

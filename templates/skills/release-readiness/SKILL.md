@@ -16,16 +16,19 @@ Follows framework Sections 21, 27.3, 29.4, 29.5, 35, 36 and 41.
 **Technical**
 - [ ] CI green on the release commit; record the SHA and run link.
 - [ ] No open release-blocking defects.
-- [ ] Database migrations reviewed, and rollback or expand-contract rehearsed for C4.
+- [ ] Database migrations have a rehearsal record (framework Section 9.2) covering timing, data verification and a rehearsed rollback or restore.
+- [ ] No breaking API changes without a new major version, and contract and compatibility checks pass (Section 9.1).
 
 **Security & supply chain**
 - [ ] No unresolved critical vulnerabilities; highs fixed or covered by an approved exception.
 - [ ] SBOM generated (SPDX/CycloneDX).
 - [ ] Artifacts signed and provenance attestation produced; signature verified.
+- [ ] Release SBOM registered for monitoring after release (Section 36.1).
+- [ ] Traceability matrix generated with `--strict` and evidence manifest attached (Sections 27.3 and 27.4).
 
 **Quality**
 - [ ] Performance budgets met on key journeys.
-- [ ] Accessibility checked for UI changes.
+- [ ] Accessibility checked for UI changes, with automated checks and manual assistive-technology testing. Accessibility Conformance Report updated where required (Section 11.7.1).
 - [ ] Headed browser verification done for visual changes.
 
 **Operational**

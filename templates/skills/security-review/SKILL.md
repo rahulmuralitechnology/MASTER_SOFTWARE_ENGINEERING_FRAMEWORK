@@ -13,7 +13,7 @@ Follows framework Sections 12, 13, 34.3, 36, 37 and 38.
 2. **Threat model.** Apply STRIDE to the changed surface and update `docs/08-security/threat-model.md`.
 3. **Code review.** Check the OWASP Top 10 and API Top 10 classes that apply: injection, broken access control, IDOR, SSRF, XSS/CSRF, deserialization, file upload, business-logic abuse and race conditions. For AI features, also check prompt injection and tool misuse.
 4. **Tenancy.** If the system is multi-tenant, verify that tenant scoping happens in the data layer and run the cross-tenant tests.
-5. **Automated scans.** Run SAST, secrets, SCA, IaC and container scans. Record the tool, version and result.
+5. **Automated scans.** Run SAST, secrets, SCA, IaC and container scans, and the licence policy check. Record the tool, version and result. For vulnerabilities in shipped releases, check the SBOM monitoring results and any VEX statements (Section 36.1).
 6. **Secrets and config.** Confirm there are no secrets in code, logs or history, and that least-privilege credentials are used.
 7. **Findings.** For each finding, record severity, exploitability, impact, remediation and the SLA from Section 37.1.
 8. **Verify fixes.** Retest each fix, add a security regression test and record the evidence.

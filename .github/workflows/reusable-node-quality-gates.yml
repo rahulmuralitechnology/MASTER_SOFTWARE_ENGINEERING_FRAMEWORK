@@ -1,0 +1,95 @@
+# Reusable Node.js quality gates — Master Software Engineering Framework v1.2 (Sections 27, 28, 30, 36).
+# Executed by this repository's own CI against examples/node-service.
+# Project conventions expected (see templates/github/README.md): package-lock.json and npm scripts
+#   format:check, lint, typecheck, test (writes reports/junit.xml and reports/lcov.info and enforces
+#   coverage), audit (writes reports/npm-audit.json), sbom (writes reports/sbom.cdx.json);
+#   test titles contain requirement IDs such as "[FR-001] ..."; docs/requirements.md lists the IDs.
+name: reusable-node-quality-gates
+
+on:
+  workflow_call:
+    inputs:
+      app-dir:
+        type: string
+        default: .
+      node-version:
+        type: string
+        default: "22"
+      requirements-file:
+        type: string
+        default: docs/requirements.md
+      gate-evidence:
+        description: Space-separated ID=PATH pairs for requirements verified by CI gates
+        type: string
+        default: ""
+      framework-scripts-dir:
+        type: string
+        default: scripts
+
+permissions:
+  contents: read
+
+jobs:
+  node-gates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: ${{ inputs.app-dir }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ inputs.node-version }}
+          cache: npm
+          cache-dependency-path: ${{ inputs.app-dir }}/package-lock.json
+      - name: Install locked dependencies
+        run: |
+          npm ci
+          mkdir -p reports
+      - name: Format check
+        run: npm run format:check
+      - name: Lint
+        run: npm run lint
+      - name: Type check
+        run: npm run typecheck
+      - name: Tests with coverage gate
+        run: npm test
+      - name: Dependency vulnerability scan (npm audit, high and above blocks)
+        run: npm run audit
+      - name: SBOM (CycloneDX, runtime dependencies)
+        run: npm run sbom
+      - name: Traceability gate
+        env:
+          GATE_EVIDENCE: ${{ inputs.gate-evidence }}
+          REQS: ${{ inputs.requirements-file }}
+          SCRIPTS: ${{ github.workspace }}/${{ inputs.framework-scripts-dir }}
+        run: |
+          args=()
+          for pair in $GATE_EVIDENCE; do args+=(--evidence "$pair"); done
+          python "$SCRIPTS/traceability.py" --requirements "$REQS" --junit reports/junit.xml \
+            "${args[@]}" --out-md reports/traceability.md --out-json reports/traceability.json --strict
+          cat reports/traceability.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Evidence bundle
+        env:
+          SCRIPTS: ${{ github.workspace }}/${{ inputs.framework-scripts-dir }}
+        run: |
+          python "$SCRIPTS/evidence_bundle.py" --out evidence-out --name node-gates \
+            --tool "node=$(node --version)" --tool "npm=$(npm --version)" \
+            reports/junit.xml reports/lcov.info reports/npm-audit.json reports/sbom.cdx.json \
+            reports/traceability.md reports/traceability.json
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: evidence-node-${{ github.run_id }}
+          path: |
+            ${{ inputs.app-dir }}/reports/
+            ${{ inputs.app-dir }}/evidence-out/
+          if-no-files-found: warn
+          retention-days: 90

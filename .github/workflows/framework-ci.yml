@@ -1,0 +1,63 @@
+# This repository's own CI: proves the framework's templates and scripts actually run.
+name: framework-ci
+
+on:
+  push:
+    branches: [production]
+  pull_request:
+    branches: [production]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: framework-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  framework-scripts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Install pinned tooling
+        run: pip install -r examples/python-service/requirements-dev.txt
+      - name: Lint, type-check and scan framework scripts
+        run: |
+          ruff format --check scripts
+          ruff check scripts
+          mypy --strict scripts/traceability.py scripts/evidence_bundle.py
+          bandit -ll -r scripts
+      - name: Traceability gate must fail on an unverified requirement
+        run: |
+          printf '| ID | R |\n|---|---|\n| FR-001 | covered |\n| FR-002 | uncovered |\n' > /tmp/req.md
+          printf '<testsuite><testcase name="[FR-001] ok"/></testsuite>' > /tmp/junit.xml
+          if python scripts/traceability.py --requirements /tmp/req.md --junit /tmp/junit.xml --out-md /tmp/t.md --strict; then
+            echo "Expected the traceability gate to fail"; exit 1
+          fi
+
+  secret-scan:
+    permissions:
+      contents: read
+      pull-requests: read
+    uses: ./.github/workflows/reusable-secret-scan.yml
+
+  python-sample:
+    needs: framework-scripts
+    uses: ./.github/workflows/reusable-python-quality-gates.yml
+    with:
+      app-dir: examples/python-service
+      gate-evidence: NFR-001=reports/coverage.xml SEC-001=reports/pip-audit.json SEC-001=reports/bandit.json
+
+  node-sample:
+    needs: framework-scripts
+    uses: ./.github/workflows/reusable-node-quality-gates.yml
+    with:
+      app-dir: examples/node-service
+      gate-evidence: NFR-001=reports/lcov.info SEC-001=reports/npm-audit.json

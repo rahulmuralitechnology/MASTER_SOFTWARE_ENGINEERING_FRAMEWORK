@@ -1,9 +1,9 @@
 # UNIVERSAL SOFTWARE ENGINEERING MASTER PROMPT
 ## Claude Code – Complete ISO-Aligned Software Development, Secure SDLC, QA, DevOps & Governance Framework
 
-**VERSION:** 1.1  
+**VERSION:** 1.2  
 **RELEASE DATE:** 2026-12-14  
-**CHANGES:** See CHANGELOG.md. Version 1.1 adds automatic project-state detection, evidence-based enforcement, risk-based execution, Definitions of Done, measurable KPIs, AI/LLM engineering, data and multi-tenant governance, operational resilience, supply-chain evidence, exception management and a standards register, while preserving the Version 1.0 structure.  
+**CHANGES:** See CHANGELOG.md. Version 1.2 makes the framework executable and verifiable. It adds CI templates that this repository runs on its own sample services, scripts that generate traceability and evidence, a fully verified standards register, and new rules for accessibility conformance evidence, API compatibility, migration rehearsal, monitoring SBOMs after release, flaky-test recovery and AI evaluation thresholds. Version 1.1 added automatic project-state detection, evidence-based enforcement, risk-based execution, Definitions of Done, measurable KPIs, AI/LLM engineering, data and multi-tenant governance, operational resilience, supply-chain evidence, exception management and a standards register, while preserving the Version 1.0 structure.  
 **FRAMEWORK TYPE:** Universal, Reusable, Project-Level Engineering Framework  
 **EXECUTION ENVIRONMENT:** Claude Code  
 **APPLICABILITY:** Web Applications, Mobile Applications, Desktop Software, Enterprise Systems, SaaS, APIs, Microservices, ERP, CRM, Cloud Applications, Embedded Software and AI-Based Applications.
@@ -108,12 +108,12 @@ Use the following standards as the project's reference framework.
 
 ## 2.3 Software testing
 
-- ISO/IEC/IEEE 29119-1 – Testing concepts.
-- ISO/IEC/IEEE 29119-2 – Test processes.
-- ISO/IEC/IEEE 29119-3 – Test documentation.
-- ISO/IEC/IEEE 29119-4 – Test techniques.
-- ISO/IEC/IEEE 29119-5 – Keyword-driven testing.
-- ISO/IEC 20246 – Work product reviews.
+- ISO/IEC/IEEE 29119-1:2022 – Testing concepts.
+- ISO/IEC/IEEE 29119-2:2021 – Test processes.
+- ISO/IEC/IEEE 29119-3:2021 – Test documentation.
+- ISO/IEC/IEEE 29119-4:2021 – Test techniques.
+- ISO/IEC/IEEE 29119-5:2024 – Keyword-driven testing.
+- ISO/IEC 20246:2017 – Work product reviews.
 
 ## 2.4 Information security and privacy
 
@@ -121,14 +121,15 @@ Use the following standards as the project's reference framework.
 - ISO/IEC 27002:2022 – Security controls.
 - ISO/IEC 27034 – Application security.
 - ISO/IEC 27701:2025 – Privacy information management.
-- ISO/IEC 27017 – Cloud security controls where applicable.
-- ISO/IEC 27018 – Protection of personal information in public clouds where applicable.
+- ISO/IEC 27017:2026 – Cloud security controls where applicable.
+- ISO/IEC 27018:2025 – Protection of personal information in public clouds where applicable.
 
 ## 2.5 Usability and accessibility
 
 - ISO 9241-210:2019 – Human-centred design.
 - ISO 9241-171:2025 – Software accessibility.
-- WCAG 2.2 – Web content accessibility guidelines, where applicable.
+- WCAG 2.2 – Web content accessibility guidelines, where applicable (also published as ISO/IEC 40500).
+- EN 301 549 – Accessibility requirements for ICT products and services, where EU obligations apply.
 
 ## 2.6 Service, operations and DevOps
 
@@ -512,6 +513,26 @@ API requirements:
 
 Use safe migration procedures and test rollback or recovery procedures.
 
+## 9.1 API compatibility governance
+
+- Treat every published API (REST, GraphQL, gRPC, events, SDKs) as a contract with consumers.
+- Run an automated compatibility check in CI (for example an OpenAPI or schema diff). A breaking change fails the build unless it ships under a new major API version.
+- Use consumer-driven contract tests (for example Pact) for internal consumers, and run provider verification before every release.
+- Publish a deprecation policy with minimum notice periods. Announce deprecations in the changelog and API documentation, signal them in responses where the protocol supports it (for example `Deprecation` and `Sunset` headers), and monitor remaining usage before removal.
+- Record each breaking change in an ADR with migration guidance for consumers.
+
+## 9.2 Data migration rehearsal and rollback evidence
+
+For every C3+ schema or data migration, record in `docs/evidence/migrations/<migration-id>.md`:
+
+- The rehearsal environment and dataset (a production-like snapshot, masked where it contains personal data).
+- The forward migration duration, locks taken and peak resource use.
+- Data verification: row counts, checksums or invariants before and after.
+- Rollback or restore rehearsal: the method (down-migration, expand-and-contract, point-in-time restore), its duration and its verification result.
+- Go/no-go criteria and the approver.
+
+A migration without a rehearsal record is not release-ready.
+
 ---
 
 # SECTION 10 — USER INTERFACE AND USER EXPERIENCE
@@ -729,6 +750,15 @@ Evaluate:
 - WCAG conformance.
 
 Use automated tools and manual accessibility reviews.
+
+### 11.7.1 Accessibility conformance evidence
+
+- State the target conformance level (normally WCAG 2.2 AA) and the scope, meaning which pages, screens and user journeys are covered.
+- Run automated checks (for example axe-core or Pa11y) in CI on critical journeys. Automated tools find only part of the issues, so a clean automated run is never proof of conformance.
+- Test manually with assistive technology on representative platforms, for example NVDA or JAWS with Windows browsers, VoiceOver on macOS and iOS, and TalkBack on Android. Also cover keyboard-only use, 200%/400% zoom and reflow, and reduced motion.
+- Follow a structured evaluation method (for example W3C WCAG-EM) and record each success criterion as Supports, Partially supports, Does not support or Not applicable, with evidence.
+- Produce an Accessibility Conformance Report (for example in VPAT format) for releases where customers or regulations require it. Record known gaps with remediation dates.
+- Store results in `docs/07-testing/accessibility/`.
 
 ## 11.8 Test coverage and reporting
 
@@ -1604,9 +1634,13 @@ Use stable identifiers and carry them through the lifecycle:
 
 A requirement with no linked passing test is reported as **not verified**, not as complete.
 
+Reference implementation: `scripts/traceability.py` builds the matrix from any test runner's JUnit XML. It links tests through requirement IDs in test names or a `requirements` JUnit property, and links gate-verified requirements through `--evidence ID=PATH`. With `--strict` it fails the build when any requirement is unverified, failed or unknown.
+
 ## 27.4 Evidence store
 
 Keep evidence in `docs/evidence/` (or link to the CI system's retained artifacts) organized by release or gate. Never fabricate, back-date or edit evidence after the fact.
+
+Reference implementation: `scripts/evidence_bundle.py` writes a `manifest.json` with the commit SHA, CI run URL, tool versions and a SHA-256 hash of each evidence file, so reviewers can detect later edits.
 
 ---
 
@@ -1738,6 +1772,22 @@ Where the platform supports it, express deployment and infrastructure policies a
 
 A gate may only be bypassed through the exception process in Section 38.
 
+## 30.4 Executable reference implementation
+
+This repository ships gates that run, not only describe:
+
+- `.github/workflows/reusable-python-quality-gates.yml`, `reusable-node-quality-gates.yml` and `reusable-secret-scan.yml`. Every third-party action in them is pinned to a full commit SHA.
+- `.github/workflows/framework-ci.yml`, which runs those gates on every push to `production` against `examples/python-service` and `examples/node-service`.
+- `templates/github/workflows/` caller workflows and `templates/github/README.md`, which describe the project conventions the gates expect.
+
+Copy or call these for Python and Node projects. For other stacks, follow the same order of gates (see `templates/github/README.md`).
+
+## 30.5 License policy enforcement
+
+- Maintain an allowed and denied licence list in `docs/09-supply-chain/license-policy.md`.
+- Check licences in CI from the SBOM or with a licence scanner, and fail the build on denied licences. Unknown licences need review.
+- Record approved exceptions (for example a commercial licence) in the exception register.
+
 ---
 
 # SECTION 31 — ENGINEERING METRICS AND KPIs
@@ -1771,6 +1821,10 @@ Measure delivery and quality so improvement is based on data, not impressions.
 - A test that fails and then passes on retry without code change is **flaky**.
 - Track flaky tests in `docs/07-testing/flaky-test-register.md` with owner and due date.
 - Quarantine flaky tests only with an exception record and a fix deadline; never silently delete or skip them.
+- **Quarantine policy:** a quarantined test keeps running in CI as non-blocking and its results are recorded. A quarantine lasts at most 14 days, or 3 days for tests covering critical journeys or security. Do not quarantine more than 2% of the suite at once.
+- **Retries:** automatic retries may be used for diagnosis, but a pass on retry counts as flaky, not as a pass, in the metrics.
+- **Recovery:** a test leaves quarantine only after its root cause is fixed and it passes 50 consecutive runs, or the number your team agrees. Record the fix in the flaky-test register.
+- **Expiry:** when a quarantine expires, either the test is fixed, or it is replaced by an equivalent test before deletion and the deletion is approved through Section 38.
 - Target: flaky test rate below 1% of the suite.
 - Maintain test-environment parity: document differences between test, staging and production that could invalidate results.
 
@@ -1854,6 +1908,23 @@ Documents:
 - Run it on every change to prompts, models, retrieval or tools; block release on regression beyond the agreed threshold.
 - Use deterministic checks where possible (schema validation, exact fields), and document any model-graded evaluation and its known limitations.
 
+### 33.4.1 Release thresholds
+
+Before the first release, define the thresholds in `docs/17-ai-engineering/evaluation-suite.md`, using this structure. The values below are starting points, not recommendations for every system:
+
+| Metric | Definition | Example release threshold | Blocks release? |
+|---|---|---|---|
+| Task success rate | % of representative cases meeting expected properties | ≥ agreed baseline; no drop > 2 percentage points vs. current production | Yes |
+| Critical-case pass rate | % of cases tagged critical (safety, money, legal, personal data) that pass | 100% | Yes |
+| Groundedness / faithfulness | % of factual claims supported by retrieved sources (RAG) | ≥ 95% | Yes |
+| Retrieval recall@k | % of cases where a relevant document is in the top k | ≥ agreed baseline | Yes |
+| Adversarial pass rate | % of prompt-injection, jailbreak and exfiltration cases handled safely | 100% of high-severity cases | Yes |
+| Schema validity | % of structured outputs that validate | ≥ 99.5% | Yes |
+| Bias / disparity | Difference in success rate across defined groups | Within agreed tolerance | Yes, where people are affected |
+| Latency p95 / cost per request | Measured on the evaluation set | Within budget | Warn or block, per budget policy |
+
+Record the evaluation set version, model ID, prompt version and results for every release candidate. When a regression beyond threshold must be accepted, it needs an exception (Section 38) approved by the AI system owner.
+
 ## 33.5 Output validation and hallucination control
 
 - Validate structured outputs against schemas.
@@ -1884,6 +1955,14 @@ Documents:
 ## 33.9 Human oversight and explainability
 
 - Identify decisions that materially affect people and require meaningful human review for them.
+- Define each oversight control in `docs/17-ai-engineering/human-oversight-plan.md`:
+  - **Trigger:** which outputs or confidence levels go to a human, such as low confidence, high impact, a policy flag or a user appeal.
+  - **Reviewer:** the role, their competence, and their authority to override.
+  - **Interface:** what the reviewer sees (input, output, sources, confidence) and the actions available (approve, edit, reject, escalate).
+  - **Service level:** maximum review time, and the fallback when no reviewer is available.
+  - **Audit:** who decided what and when, kept for the retention period.
+  - **Monitoring:** override rate, agreement rate and reviewer workload, reviewed periodically. Rubber-stamping, such as near-100% approval with very short review times, counts as a control failure.
+- Provide a way for affected people to contest an AI-assisted decision where it materially affects them.
 - Provide explanations appropriate to the audience.
 - Disclose AI use to users where required or expected.
 
@@ -1979,6 +2058,17 @@ Strengthens Section 13 with verifiable evidence.
 - **CI/CD hardening:** least-privilege tokens, pinned third-party CI actions (by commit SHA), protected secrets, required review for pipeline changes.
 
 Evidence for each release: SBOM, provenance attestation, signature verification log and dependency scan result.
+
+## 36.1 Monitoring SBOMs after release
+
+The SBOM is only useful if it is checked again after release.
+
+- Store each released SBOM with the release and register it in a continuous monitoring tool (for example OWASP Dependency-Track, or scheduled OSV or Grype scans against stored SBOMs).
+- Re-scan every supported release at least daily, and on demand when a major vulnerability is announced.
+- Newly disclosed vulnerabilities in shipped components follow the remediation SLAs in Section 37.1, starting from the disclosure date.
+- Where a vulnerable component is present but not exploitable, publish a VEX statement (for example CycloneDX VEX or OpenVEX) with the justification, instead of silently ignoring the finding.
+- Track the end-of-life dates of shipped runtimes and components, and plan upgrades before support ends.
+- Keep a list of supported releases, so monitoring covers everything customers still run.
 
 ---
 
