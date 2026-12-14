@@ -131,6 +131,17 @@ def build_report(
     ]
     lines += [
         "",
+        "### Claude Code skills (.claude/skills)",
+        "",
+        "Installed and updated skills come from the new framework version. Customized skills are",
+        "kept as they are; compare them with the framework's templates/skills and merge by hand.",
+        "",
+        "```",
+        skills_log or "(none)",
+        "```",
+    ]
+    lines += [
+        "",
         "### Changed framework files",
         "",
         "```",
