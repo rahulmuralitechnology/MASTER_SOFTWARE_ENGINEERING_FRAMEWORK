@@ -127,6 +127,10 @@ jobs:
           cd "$RUNNER_TEMP/new-project"
           git log --oneline
           cat .engineering-framework.json
+          for skill in engineering-framework/templates/skills/*/; do
+            test -f ".claude/skills/$(basename "$skill")/SKILL.md" || { echo "missing skill $skill"; exit 1; }
+          done
+          echo "Claude Code skills installed: $(ls .claude/skills | tr '\n' ' ')"
           bash "engineering-framework/scripts/gates/${{ matrix.stack }}.sh" .
           cat reports/traceability.md >> "$GITHUB_STEP_SUMMARY"
 

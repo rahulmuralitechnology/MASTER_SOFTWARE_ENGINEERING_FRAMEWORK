@@ -1,6 +1,6 @@
 # Master Software Engineering Framework for Claude Code
 
-**Version 1.4.1** · [Changelog](CHANGELOG.md) · [Standards register](STANDARDS_REGISTER.md) · [![framework-ci](https://github.com/rahulmuralitechnology/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK/actions/workflows/framework-ci.yml/badge.svg?branch=production)](https://github.com/rahulmuralitechnology/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK/actions/workflows/framework-ci.yml)
+**Version 1.4.2** · [Changelog](CHANGELOG.md) · [Standards register](STANDARDS_REGISTER.md) · [![framework-ci](https://github.com/rahulmuralitechnology/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK/actions/workflows/framework-ci.yml/badge.svg?branch=production)](https://github.com/rahulmuralitechnology/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK/actions/workflows/framework-ci.yml)
 
 This is a reusable, ISO-aligned engineering framework for Claude Code. It covers requirements, architecture, development, secure SDLC, QA, DevOps, operations, compliance and maintenance. Version 1.1 made the framework **measurable and enforceable**. Version 1.2 made it **executable**. Version 1.3 makes the evidence **trustworthy and the adoption tested**: gate reports are parsed rather than just checked to exist, evidence bundles are Sigstore-signed and verified, and every push scaffolds fresh Python, Node and Java projects and runs their gates. It also checks that deliberately broken projects are rejected.
 
@@ -87,6 +87,10 @@ cd my-service && INSTALL=1 engineering-framework/scripts/gates/python.sh .
 ```
 
 See `templates/github/README.md` for the gate order, evidence kinds, signing and conventions.
+
+## What changed in 1.4.2 (summary)
+
+- **Claude Code skills are installed automatically.** Setup puts the five framework skills in `.claude/skills/`, and updates add new skills and refresh unmodified ones. Customized project skills are never overwritten.
 
 ## What changed in 1.4 (summary)
 

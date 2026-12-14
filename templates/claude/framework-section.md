@@ -10,6 +10,7 @@ This project follows the Master Software Engineering Framework, vendored at `eng
 - **New project, audit or major change:** the full framework, starting at Section 0.
 - **Standards questions:** `engineering-framework/STANDARDS_REGISTER.md`. Cite only editions marked Verified there.
 - **CI and evidence:** `engineering-framework/templates/github/README.md`.
+- **Skills:** `.claude/skills/` holds the step-by-step workflows (`feature-delivery`, `existing-project-audit`, `security-review`, `release-readiness`, `ai-feature-evaluation`). Use the matching skill for each task.
 
 ### Rules
 

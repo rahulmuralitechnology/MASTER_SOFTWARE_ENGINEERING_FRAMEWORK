@@ -15,6 +15,7 @@ For a **new** project, use `scripts/adopt.sh <python|node|java> <dir>` instead (
 | Version manifest | `.engineering-framework.json` | Records the framework version and commit the project uses |
 | `framework-version` gate | `engineering-framework/scripts/framework_check.py` | Fails if the manifest, subtree and CI pins disagree |
 | Claude Code instructions | `CLAUDE.md` (framework section appended) | Layered framework loading, no-edit rule, update handling |
+| Claude Code skills | `.claude/skills/` | Step-by-step workflows: `feature-delivery`, `existing-project-audit`, `security-review`, `release-readiness`, `ai-feature-evaluation` |
 | Update workflow | `.github/workflows/framework-update.yml` | Opens one reviewed pull request when the framework changes |
 | Project CI | Your workflows plus the reusable gates | Regression, quality and security checks, with signed evidence |
 
@@ -61,7 +62,8 @@ In one commit, `connect.sh`:
 1. vendors the framework at the current `production` commit into `engineering-framework/` (`git subtree add --squash`);
 2. writes `.engineering-framework.json`;
 3. installs `.github/workflows/framework-update.yml`, pinned to the same commit;
-4. appends the framework section to `CLAUDE.md`, or creates `CLAUDE.md` from the template if none exists. An existing `CLAUDE.md` is kept, and the section is added below it.
+4. appends the framework section to `CLAUDE.md`, or creates `CLAUDE.md` from the template if none exists. An existing `CLAUDE.md` is kept, and the section is added below it;
+5. installs the framework's Claude Code skills into `.claude/skills/`. A skill the project already has under the same name is **kept**, never overwritten, and a warning names it. Re-running the installer changes nothing.
 
 It then runs the `framework-version` check.
 
@@ -96,6 +98,7 @@ sed "s#<FRAMEWORK_COMMIT_SHA>#$FRAMEWORK_SHA#g" \
   > .github/workflows/framework-update.yml
 
 { echo; cat engineering-framework/templates/claude/framework-section.md; } >> CLAUDE.md
+python3 engineering-framework/scripts/install_skills.py --source engineering-framework/templates/skills
 
 git add -A
 git commit -m "chore(framework): connect engineering framework $FRAMEWORK_VERSION"
@@ -114,6 +117,18 @@ The appended section (from `templates/claude/framework-section.md`) tells Claude
 - **The rules.** The framework is the standard. Deviations need a recorded exception (Section 38). Files in `engineering-framework/` are never edited, and the framework version is never changed by hand. Gates and security controls are never weakened to make something pass.
 - **How to handle framework update pull requests** (see [Updates](#step-7--review-and-adopt-framework-updates)).
 
+The skills in `.claude/skills/` hold the step-by-step workflows that Claude Code loads when a task matches:
+
+| Skill | Used for |
+|---|---|
+| `feature-delivery` | Features, changes, bug fixes, refactoring. Change class, checks, evidence, Definition of Done. |
+| `existing-project-audit` | Assessments, gap analysis, baselines. |
+| `security-review` | Authentication, payments, personal data, infrastructure, and security fixes. |
+| `release-readiness` | Preparing a release or deployment. |
+| `ai-feature-evaluation` | Features that use AI or LLM models. |
+
+Edit them freely for your project. Updates never overwrite a skill you have changed; they report it in the update PR instead.
+
 Keep your project-specific instructions (build commands, conventions, architecture notes) above that section. Fill in the template's placeholders if `connect.sh` created `CLAUDE.md` for you.
 
 ---
@@ -123,7 +138,7 @@ Keep your project-specific instructions (build commands, conventions, architectu
 `.github/workflows/framework-update.yml` runs daily and on demand (**Actions → framework-update → Run workflow**). When the framework's `production` branch moves, it:
 
 1. merges the new framework commit into `engineering-framework/`;
-2. updates `.engineering-framework.json` and repins every framework workflow reference to that same commit, in one commit;
+2. updates `.engineering-framework.json` and repins every framework workflow reference to that same commit, in one commit. In the same commit it installs new framework skills and updates skills you never changed; skills you customized are kept and listed in the report;
 3. pushes the branch `automation/framework-update` and opens or updates **one** pull request with a migration report (changelog since your version, changed files, breaking-change flag);
 4. labels the PR `framework-update`, and `breaking-change` for a new major version or a "Breaking" changelog section.
 
@@ -246,6 +261,8 @@ Every reference must end in the commit from the manifest.
 | `git subtree: command not found` | Minimal Git install | Install the full Git package (on Debian/Ubuntu it is included in `git`; on some systems it is `git-subtree`) |
 | Format or lint gates complain about `engineering-framework/` | Your tool configs don't exclude it | Exclude `engineering-framework/` in ruff, Prettier, ESLint and similar tools (the starters show how) |
 | Updater: *refusing to downgrade* | The tracked branch points to an older version than the manifest | Check `track` in the manifest and the framework's `production` branch |
+| Setup or update says *WARNING customized .claude/skills/…* | Your project has its own version of that skill | Nothing is lost: compare it with `engineering-framework/templates/skills/<name>` and merge by hand if you want the framework's changes |
+| A skill is missing from `.claude/skills/` | Connected before v1.4.2, or deleted | Run `python3 engineering-framework/scripts/install_skills.py --source engineering-framework/templates/skills` and commit |
 | Merge conflicts in `engineering-framework/` during an update | Local edits to vendored files | Drop local edits to vendored files (take the framework's version), then propose the change upstream |
 
 ---

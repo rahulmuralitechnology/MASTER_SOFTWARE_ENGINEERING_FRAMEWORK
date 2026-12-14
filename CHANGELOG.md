@@ -2,6 +2,26 @@
 
 All notable changes to this framework are documented here. This project follows [Semantic Versioning](https://semver.org/).
 
+## [1.4.2] – 2026-12-14
+
+### Fixed
+- **Claude Code skills were never installed.** The `CLAUDE.md` written at setup referred to `.claude/skills/`, but `connect.sh` and `adopt.sh` did not install anything there. Setup now installs all five framework skills.
+
+### Added
+- **`scripts/install_skills.py`**, an idempotent installer. Each skill is reported as installed, unchanged, updated (only when the project's copy equals the previous framework version's) or customized (kept, with a warning). Customized skills are never overwritten.
+- `framework_update.py` runs the installer from the **newly merged** framework version, with the previous version's skills as reference. New skills arrive with updates, unmodified skills are refreshed, and the migration report lists every skill outcome.
+- Tests:
+  - 7 unit tests for the installer.
+  - The upgrade test now checks skills in new and existing projects: all installed; same-name and extra project skills kept; a warning shown; reruns change nothing; and, after an update, a new skill installed, an unmodified skill refreshed, a customized skill kept and the outcomes reported.
+  - The CI adoption job asserts that every framework skill is present.
+
+### Changed
+- Skill files are Prettier-formatted, so Node projects pass their format gate with the skills installed.
+- The setup prompt, integration guide, CLAUDE.md framework section and Section 44.2 describe the installed skills.
+
+### Migration (projects connected with 1.4.0 or 1.4.1)
+- Their vendored updater predates the installer, so the update PR to 1.4.2 does not install skills by itself. On that update PR, run `python3 engineering-framework/scripts/install_skills.py --source engineering-framework/templates/skills` and commit the result. Later updates handle skills automatically.
+
 ## [1.4.1] – 2026-12-14
 
 ### Added

@@ -101,6 +101,21 @@ echo "tampered" >> "$proj/engineering-framework/VERSION"
 expect "edited vendored VERSION is rejected" "! python3 '$proj/engineering-framework/scripts/framework_check.py' --root '$proj' >/dev/null 2>&1"
 git -C "$proj" checkout -q -- engineering-framework/VERSION
 
+echo "=== existing project that already has its own Claude Code skills"
+existing="$work/existing"
+mkdir -p "$existing/src" "$existing/.claude/skills/feature-delivery" "$existing/.claude/skills/our-skill"
+echo "def legacy(): return 1" > "$existing/src/app.py"
+echo "Our own feature-delivery process." > "$existing/.claude/skills/feature-delivery/SKILL.md"
+echo "Our team skill." > "$existing/.claude/skills/our-skill/SKILL.md"
+git -C "$existing" init -q -b main && git -C "$existing" add -A && git -C "$existing" commit -qm init
+"$root/scripts/connect.sh" "$existing" --stack none > "$work/connect.log" 2>&1 || { bad "connect failed"; cat "$work/connect.log"; }
+expect "own same-name skill kept"        'grep -qx "Our own feature-delivery process." "$existing/.claude/skills/feature-delivery/SKILL.md"'
+expect "own extra skill untouched"       'grep -qx "Our team skill." "$existing/.claude/skills/our-skill/SKILL.md"'
+expect "other framework skills installed" '[ -f "$existing/.claude/skills/security-review/SKILL.md" ] && [ -f "$existing/.claude/skills/release-readiness/SKILL.md" ]'
+expect "setup warned about the kept skill" 'grep -q "WARNING customized .claude/skills/feature-delivery" "$work/connect.log"'
+expect "re-running the installer changes nothing" '(cd "$existing" && python3 engineering-framework/scripts/install_skills.py --source engineering-framework/templates/skills >/dev/null) && [ -z "$(git -C "$existing" status --porcelain)" ]'
+expect "application code untouched"      'grep -qx "def legacy(): return 1" "$existing/src/app.py"'
+
 echo "=== shallow clones (CI default) must fail with a clear fix"
 git clone -q --depth 1 "file://$proj" "$work/shallow" 2>/dev/null
 expect "shallow clone is rejected"           "! python3 '$work/shallow/engineering-framework/scripts/framework_check.py' --root '$work/shallow' >/dev/null 2>&1"

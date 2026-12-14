@@ -56,13 +56,16 @@ Branch to use: production
    - git log --oneline -5 shows the connection commits.
    - Every MASTER_SOFTWARE_ENGINEERING_FRAMEWORK workflow reference in .github/workflows ends
      in the commit recorded in .engineering-framework.json.
+   - .claude/skills/ contains the framework skills (feature-delivery, existing-project-audit,
+     security-review, release-readiness, ai-feature-evaluation). If setup printed a WARNING that
+     a skill of ours with the same name was kept, show me the difference; do not overwrite it.
    - For a NEW project, also run engineering-framework/scripts/gates/<stack>.sh . (set
      INSTALL=1 for Python) and report each gate result.
    Delete the temporary framework clone when you are done.
 
 6. Report:
-   - The mode you detected, the framework version and commit, every file added, and the
-     verification results.
+   - The mode you detected, the framework version and commit, every file added (including the
+     installed skills), and the verification results.
    - Next steps for me:
      (a) push the branch and open a pull request. Ask me first; do not push on your own.
      (b) add the repository secret FRAMEWORK_UPDATE_TOKEN (GitHub App or fine-grained token for
