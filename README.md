@@ -1,4 +1,4 @@
-# ** How to install and use this framework**
+# **How to install and use this framework**
 
 I recommend this approach:
 
