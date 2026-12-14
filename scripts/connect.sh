@@ -8,7 +8,8 @@
 #   2. writes .engineering-framework.json recording that commit and its VERSION;
 #   3. adds .github/workflows/ci.yml for the stack (if absent) and framework-update.yml, both
 #      pinned to the same commit and pointing at <prefix>/scripts;
-#   4. adds the framework section to CLAUDE.md (creates CLAUDE.md from the template if absent).
+#   4. adds the framework section to CLAUDE.md (creates CLAUDE.md from the template if absent);
+#   5. installs the framework's Claude Code skills into .claude/skills/ (keeps customized ones).
 # Defaults: --source is this framework clone, --ref is its HEAD (must already be pushed),
 # --stack none. The manifest's update source is $FRAMEWORK_REPOSITORY or the GitHub URL below.
 set -euo pipefail
@@ -77,6 +78,10 @@ fi
 if ! grep -q "BEGIN engineering-framework" CLAUDE.md; then
   { echo; sed "s#engineering-framework/#$prefix/#g" "$section"; } >> CLAUDE.md
 fi
+
+# Claude Code skills (feature delivery, audit, security review, release readiness, AI evaluation).
+# Idempotent: existing project skills with the same name are kept, never overwritten.
+python3 "$prefix/scripts/install_skills.py" --project . --source "$prefix/templates/skills"
 
 git add -A
 git -c user.name="${GIT_AUTHOR_NAME:-framework-connect}" -c user.email="${GIT_AUTHOR_EMAIL:-connect@example.invalid}" \

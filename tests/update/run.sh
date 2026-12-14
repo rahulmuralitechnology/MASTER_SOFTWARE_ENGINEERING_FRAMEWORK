@@ -21,6 +21,13 @@ echo "=== scaffold a project at framework $(git -C "$root" rev-parse --short HEA
 "$root/scripts/adopt.sh" python "$proj" >/dev/null
 start_commit="$(manifest commit)"; start_version="$(manifest version)"
 expect "framework-version gate passes after connect" "python3 '$proj/engineering-framework/scripts/framework_check.py' --root '$proj' >/dev/null"
+for skill in "$root"/templates/skills/*/; do
+  name="$(basename "$skill")"
+  expect "skill installed: $name" "cmp -s '$skill/SKILL.md' '$proj/.claude/skills/$name/SKILL.md'"
+done
+# The project customizes one skill; an update must never overwrite it.
+echo "Project-specific rule: always run the smoke suite." >> "$proj/.claude/skills/security-review/SKILL.md"
+git -C "$proj" commit -qam "Customize security-review skill"
 
 echo "=== build a synthetic breaking release (next major)"
 git clone -q "$root" "$next"
@@ -30,6 +37,10 @@ echo "$v2" > "$next/VERSION"
 printf '# Changelog\n\n## [%s] – 2099-01-01\n\n### Breaking\n- Synthetic breaking change for the upgrade test.\n\n### Added\n- templates/NEW-IN-NEXT.md\n\n' "$v2" > "$work/head.md"
 tail -n +2 "$next/CHANGELOG.md" >> "$work/head.md" && mv "$work/head.md" "$next/CHANGELOG.md"
 echo "new file" > "$next/templates/NEW-IN-NEXT.md"
+echo "- Improved step added in $v2." >> "$next/templates/skills/feature-delivery/SKILL.md"
+echo "- Framework change to security review in $v2." >> "$next/templates/skills/security-review/SKILL.md"
+mkdir -p "$next/templates/skills/new-skill"
+printf -- '---\nname: new-skill\ndescription: Added in %s.\n---\n\n# New skill\n' "$v2" > "$next/templates/skills/new-skill/SKILL.md"
 git -C "$next" add -A && git -C "$next" commit -q -m "release $v2"
 v2_commit="$(git -C "$next" rev-parse HEAD)"
 
@@ -54,6 +65,11 @@ expect "report flags breaking"           'grep -q "Breaking change: \*\*YES" "$w
 expect "report includes changelog"       'grep -q "Synthetic breaking change" "$work/report.md"'
 expect "consistency gate passes"         "python3 '$proj/engineering-framework/scripts/framework_check.py' --root '$proj' >/dev/null"
 expect "application code untouched"      '[ -z "$(git -C "$proj" diff --name-only main -- src tests docs)" ]'
+expect "new skill installed"             '[ -f "$proj/.claude/skills/new-skill/SKILL.md" ]'
+expect "unmodified skill updated"        'cmp -s "$next/templates/skills/feature-delivery/SKILL.md" "$proj/.claude/skills/feature-delivery/SKILL.md"'
+expect "customized skill kept"           'grep -q "Project-specific rule" "$proj/.claude/skills/security-review/SKILL.md" && ! grep -q "Framework change to security review" "$proj/.claude/skills/security-review/SKILL.md"'
+expect "report lists skill outcomes"     'grep -q "installed   .claude/skills/new-skill" "$work/report.md" && grep -q "WARNING customized .claude/skills/security-review" "$work/report.md"'
+expect "skills committed with the pins"  '[ -z "$(git -C "$proj" status --porcelain)" ]'
 
 echo "=== second run is a no-op"
 : > "$work/out"; run_update || bad "updater failed on no-op"

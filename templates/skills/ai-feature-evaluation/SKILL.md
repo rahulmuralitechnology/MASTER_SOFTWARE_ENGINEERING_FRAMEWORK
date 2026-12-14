@@ -20,4 +20,5 @@ Follows framework Section 33.
 9. **Human oversight.** For decisions that affect people, check that each oversight control (trigger, reviewer, interface, service level, audit, monitoring) is defined and works (Section 33.9).
 
 ## Report
+
 Include the evaluation results table (before and after), regressions, security test results, cost and latency against budget, the fallback test result, and open risks.

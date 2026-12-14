@@ -19,6 +19,7 @@ Follows framework Section 0 (Modes B and C) and `EXISTING_SOFTWARE_PROJECT.md`.
 8. **Stop for approval** before changing application code.
 
 ## Never
+
 - Assume the code is poor because docs are missing.
 - Delete modules, reset history, replace the stack or rewrite the application without approval.
 - Blame existing failures on new changes.

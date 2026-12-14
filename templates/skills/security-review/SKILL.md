@@ -20,4 +20,5 @@ Follows framework Sections 12, 13, 34.3, 36, 37 and 38.
 9. **Residual risk.** Any accepted risk needs an exception record approved by the security owner. Never self-approve.
 
 ## Report
+
 Include the scope, threat model delta, scan results with evidence, findings table, fixes verified, open items with SLA dates, and exceptions.

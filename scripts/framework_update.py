@@ -7,7 +7,8 @@ Run in a consuming project's root, on a fresh update branch. It:
   2. stops if the project already uses that commit;
   3. merges the new framework into the subtree with `git subtree merge --squash`;
   4. updates `.engineering-framework.json` and repins every reusable-workflow reference to the
-     same commit, in one commit, so the three can never drift;
+     same commit, in one commit, so the three can never drift; installs skills that are new in
+     the framework version (customized project skills are kept);
   5. writes a migration report from the framework CHANGELOG (sections newer than the old
      version), the changed framework files, and a breaking-change flag (major version bump or
      a "Breaking" section).
@@ -21,7 +22,12 @@ from __future__ import annotations
 
 import argparse
 import os
+import shutil
+
+# Bandit: runs only the vendored framework's own installer with a fixed argv.
+import subprocess  # nosec B404
 import sys
+import tempfile
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -59,6 +65,33 @@ def repin_workflows(root: Path, workflow_repository: str, commit: str) -> list[s
     return changed
 
 
+def install_skills_from_new_version(root: Path, prefix: str, previous: Path) -> str:
+    """Run the NEWLY merged framework's skill installer, so new skills reach the project.
+
+    Uses the installer from the updated subtree (not this possibly older updater), and never
+    overwrites customized skills. Returns its output for the migration report.
+    """
+    installer = root / prefix / "scripts" / "install_skills.py"
+    source = root / prefix / "templates" / "skills"
+    if not installer.is_file() or not source.is_dir():
+        return "(this framework version has no skill installer)"
+    cmd = [
+        sys.executable,
+        str(installer),
+        "--project",
+        str(root),
+        "--source",
+        str(source),
+    ]
+    if previous.is_dir():
+        cmd += ["--previous", str(previous)]
+    # Bandit: fixed argv to the vendored framework's own script, no shell.
+    result = subprocess.run(cmd, check=False, capture_output=True, text=True)  # nosec B603
+    if result.returncode != 0:
+        raise FrameworkError(f"skill installation failed: {result.stderr.strip()}")
+    return result.stdout.strip()
+
+
 def build_report(
     *,
     root: Path,
@@ -70,6 +103,7 @@ def build_report(
     sections: list[tuple[str, str]],
     diffstat: str,
     repinned: list[str],
+    skills_log: str,
 ) -> str:
     lines = [
         f"## Framework update: {old['version']} → {new_version}",
@@ -137,6 +171,12 @@ def run(args: argparse.Namespace) -> int:
             f"refusing to downgrade framework {manifest['version']} → {new_version}"
         )
 
+    # Keep the PREVIOUS framework version's skills, so unmodified project skills can be updated.
+    previous_skills = Path(tempfile.mkdtemp(prefix="framework-skills-")) / "skills"
+    old_skills = root / prefix / "templates" / "skills"
+    if old_skills.is_dir():
+        shutil.copytree(old_skills, previous_skills)
+
     git(
         "subtree",
         "merge",
@@ -156,7 +196,10 @@ def run(args: argparse.Namespace) -> int:
     )
     save_manifest(manifest_path, manifest)
     repinned = repin_workflows(root, manifest["workflow_repository"], new_commit)
+    skills_log = install_skills_from_new_version(root, prefix, previous_skills)
     git("add", MANIFEST_NAME, *repinned, cwd=root)
+    if (root / ".claude" / "skills").is_dir():
+        git("add", ".claude/skills", cwd=root)
     git(
         "commit",
         "--quiet",
@@ -190,6 +233,7 @@ def run(args: argparse.Namespace) -> int:
         sections=sections,
         diffstat=diffstat,
         repinned=repinned,
+        skills_log=skills_log,
     )
     args.report.parent.mkdir(parents=True, exist_ok=True)
     args.report.write_text(report, encoding="utf-8")
