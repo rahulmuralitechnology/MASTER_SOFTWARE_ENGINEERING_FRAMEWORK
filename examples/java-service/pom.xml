@@ -120,9 +120,8 @@
         <version>3.12.0</version>
         <configuration>
           <java>
-            <googleJavaFormat>
-              <version>1.37.0</version>
-            </googleJavaFormat>
+            <!-- Spotless picks the google-java-format version it is tested with. -->
+            <googleJavaFormat/>
           </java>
         </configuration>
       </plugin>
