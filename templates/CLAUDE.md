@@ -1,6 +1,6 @@
 # CLAUDE.md — <PROJECT NAME>
 
-> Generated from the Master Software Engineering Framework v1.4 (Section 44). Keep this file short (about 100–200 lines). Detailed rules live in `docs/framework/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK.md`.
+> Generated from the Master Software Engineering Framework (version: see `.engineering-framework.json`; Section 44). Keep this file short (about 100–200 lines). Detailed rules live in `docs/framework/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK.md`.
 
 ## Project
 
@@ -8,8 +8,11 @@
 - **Operating mode:** <A – New | B – Existing | C – Partially built> (detected <date>; evidence: <short>)
 - **Stack:** <languages, frameworks, database, hosting>
 - **Critical user journeys:** <list 3–6>
+- **Facts last verified:** <date> at commit <short SHA> (re-verify after major changes)
 
-## Commands (verified working)
+## Commands
+
+Each command is marked `# verified <date>`, `# FAILS: <reason>` or `# not run: <reason>`.
 
 ```
 # install

@@ -19,7 +19,7 @@ Branch to use: production
    - EXISTING: the folder contains application code.
    - ALREADY CONNECTED: .engineering-framework.json or engineering-framework/ exists. If so, do
      not reconnect. Run engineering-framework/scripts/framework_check.py, report the result,
-     and skip to step 6.
+     and skip to step 6 (CLAUDE.md is still filled in or refreshed).
    Also detect the stack (Python, Node.js, Java/Maven or other) from the project files. For a
    NEW project with no files to go on, ask me which stack to use.
 
@@ -63,9 +63,42 @@ Branch to use: production
      INSTALL=1 for Python) and report each gate result.
    Delete the temporary framework clone when you are done.
 
-6. Report:
+6. Fill in CLAUDE.md from the codebase. Every value must come from evidence in this
+   repository, never from assumption:
+   - Sources: README and docs, package manifests and lockfiles (package.json scripts,
+     pyproject.toml, requirements*, pom.xml, build.gradle, go.mod, Cargo.toml, *.csproj),
+     Makefile/Taskfile/justfile, Dockerfile and compose files, .github/workflows and other CI
+     configs, linter and formatter configs (.editorconfig, ruff/eslint/prettier/checkstyle),
+     test folders, and `git log` / `git branch -a` for branch and commit conventions.
+   - Project: name, purpose (1–2 sentences), the operating mode and evidence from step 1,
+     stack (languages, frameworks, database, hosting), and 3–6 critical user journeys.
+     Mark anything inferred rather than stated as "(inferred: please confirm)".
+   - Commands: fill in each one from the real scripts. Run every command that is safe to run
+     locally (install, unit tests, lint, format check, type check, security scans) and mark it
+     `# verified <today>`, or `# FAILS: <short error>`. Do not run commands that deploy, migrate
+     or delete data, touch production, need secrets you don't have, or start long-running
+     services; mark those `# not run: <reason>`. Use `# none found` if a command does not exist.
+     For a NEW project, use engineering-framework/scripts/gates/<stack>.sh and the starter's
+     scripts.
+   - Conventions: the branch naming and commit message style actually used in git history
+     (state "none detectable" if there is no pattern), and the code style from the configs.
+   - Where things live: replace the default paths with the real locations in this repository.
+     Mark paths that don't exist yet as "(not yet created)".
+   - Facts last verified: today's date and the current commit SHA.
+   - In the framework section, replace `<stack>` with the real stack where it appears.
+   - Anything you cannot determine stays visible as `TODO(confirm): <question>`. Never guess,
+     and list every TODO for me at the end.
+   - If this project ALREADY HAD its own CLAUDE.md before setup, do not rewrite its content.
+     Show me the facts you would add or correct as a diff, and apply them only after I agree.
+   - Keep CLAUDE.md under about 200 lines. Finally, check that no template placeholder is left:
+     `grep -nE '<[A-Za-z][^>]*>' CLAUDE.md` must find only TODO(confirm) lines or real code.
+     If the project formats Markdown (for example with Prettier), format CLAUDE.md and confirm
+     the format check passes. Commit as "docs: fill CLAUDE.md from the codebase".
+
+7. Report:
    - The mode you detected, the framework version and commit, every file added (including the
-     installed skills), and the verification results.
+     installed skills), the verification results, the CLAUDE.md facts with their sources, and
+     every TODO(confirm) question.
    - Next steps for me:
      (a) push the branch and open a pull request. Ask me first; do not push on your own.
      (b) add the repository secret FRAMEWORK_UPDATE_TOKEN (GitHub App or fine-grained token for
@@ -74,7 +107,7 @@ Branch to use: production
      (c) if the project is not on GitHub, updates are manual with
          engineering-framework/scripts/framework_update.py.
 
-7. Then follow CLAUDE.md and the framework:
+8. Then follow CLAUDE.md and the framework:
    - EXISTING project: run the existing-project assessment (framework Section 0, Mode B or C;
      procedure in engineering-framework/EXISTING_SOFTWARE_PROJECT.md). Write the findings to
      docs/00-project-audit/ and propose a staged adoption plan.

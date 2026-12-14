@@ -129,7 +129,7 @@ The skills in `.claude/skills/` hold the step-by-step workflows that Claude Code
 
 Edit them freely for your project. Updates never overwrite a skill you have changed; they report it in the update PR instead.
 
-Keep your project-specific instructions (build commands, conventions, architecture notes) above that section. Fill in the template's placeholders if `connect.sh` created `CLAUDE.md` for you.
+Keep your project-specific instructions (build commands, conventions, architecture notes) above that section. If `connect.sh` created `CLAUDE.md` from the template, its placeholders (project, commands, conventions, paths) need real values. The [setup prompt](CLAUDE_CODE_SETUP_PROMPT.md) makes Claude Code fill them from the codebase: it runs safe commands to mark each one verified or failing, records the commit the facts were checked at, and leaves `TODO(confirm)` questions instead of guessing. If you connected by hand, ask Claude Code: *"Fill in CLAUDE.md from the codebase, following step 6 of engineering-framework/CLAUDE_CODE_SETUP_PROMPT.md."*
 
 ---
 
