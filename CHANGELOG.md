@@ -2,6 +2,41 @@
 
 All notable changes to this framework are documented here. This project follows [Semantic Versioning](https://semver.org/).
 
+## [1.4.0] – 2026-12-14
+
+Version 1.4 adds the **Framework Update Manager**. Projects connect to the framework once, then receive new versions as reviewed, CI-tested pull requests. The master framework gets Section 45.1–45.2 only.
+
+### Added
+- **`VERSION`** file. Framework releases follow Semantic Versioning, and CI checks that VERSION matches the newest CHANGELOG entry.
+- **`scripts/connect.sh`** connects an existing project. In one commit it:
+  - vendors the framework with `git subtree add --squash` at one exact commit into `engineering-framework/`;
+  - writes `.engineering-framework.json`;
+  - installs `ci.yml` (optional, per stack) and `framework-update.yml`, both pinned to that commit;
+  - adds the CLAUDE.md framework section.
+- **`scripts/adopt.sh`** now creates new projects the same way (starter, `git init`, then `connect.sh`) instead of copying scripts.
+- **`scripts/framework_check.py`** (`framework-version` gate, run first by every gate script in connected projects). It fails unless the manifest, the vendored `VERSION`, the last subtree sync commit and every reusable-workflow pin name the same version and commit.
+- **`scripts/framework_update.py`** does the following:
+  - fetches the track branch;
+  - merges the new commit into the subtree (`git subtree merge --squash`);
+  - repins the manifest and workflows in one commit;
+  - writes a migration report (changelog since the project's version, changed files, breaking flag);
+  - refuses downgrades, and never pushes or merges.
+- **`reusable-framework-update.yml`** and the caller `templates/github/workflows/framework-update.yml`. They run daily, push one update branch, open or update one PR, and label it `framework-update` and, when breaking, `breaking-change`. They support an `update-token` (GitHub App or fine-grained PAT), so CI runs on the PR; without one, they warn in the PR body.
+- **`templates/claude/framework-section.md`**: CLAUDE.md instructions for layered framework loading, the no-edit rule for vendored files, and how Claude Code handles update PRs.
+- **Tests:**
+  - `tests/update/run.sh` checks the update path end to end with 20 checks: a breaking update, a non-breaking update, a no-op second run, three kinds of drift and a refused downgrade.
+  - The negative case `py-framework-drift` checks that a hand-edited pin is rejected at the `framework-version` gate.
+  - Unit tests for the manifest helpers bring the script tests to 31.
+
+### Changed
+- Starters exclude `engineering-framework/` from ruff, Prettier and ESLint, because the vendored framework is checked in its own repository.
+- Caller CI templates point `framework-scripts-dir` at `engineering-framework/scripts` when installed by `connect.sh`.
+- The CI adoption, negative-test and update-test jobs use full Git history, because subtree needs it.
+
+### Notes
+- Pull requests opened with the default `GITHUB_TOKEN` do not trigger CI. Configure `FRAMEWORK_UPDATE_TOKEN` in each project.
+- Changing `.github/workflows` files from automation requires a token with the `workflows` permission.
+
 ## [1.3.0] – 2026-12-14
 
 Version 1.3 strengthens the evidence and tests adoption. The master framework gets short cross-references only (Sections 27.3, 27.4 and 30.4).

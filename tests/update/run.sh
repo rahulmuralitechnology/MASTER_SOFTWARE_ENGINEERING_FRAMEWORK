@@ -1,0 +1,95 @@
+#!/usr/bin/env bash
+# Upgrade test for the Framework Update Manager (framework Section 45.2).
+# 1. Scaffolds a project connected to THIS framework commit (scripts/adopt.sh).
+# 2. Builds a synthetic newer framework (a local clone with a breaking 2.0.0 release, then a
+#    non-breaking 2.1.0 release) and runs the project's own vendored updater against it.
+# 3. Asserts: subtree, manifest and workflow pins all move to the new commit together; the
+#    migration report and breaking flag are right; a second run is a no-op; drift is rejected.
+# Needs: git, python3. Runs entirely locally (no network, no GitHub).
+set -euo pipefail
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+work="$(mktemp -d)"
+proj="$work/project"; next="$work/framework-next"
+fails=0
+ok()   { echo "OK:   $*"; }
+bad()  { echo "FAIL: $*"; fails=$((fails + 1)); }
+expect() { if eval "$2"; then ok "$1"; else bad "$1"; fi; }
+manifest() { python3 -c "import json,sys;print(json.load(open('$proj/.engineering-framework.json'))['$1'])"; }
+export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@example.invalid GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@example.invalid
+
+echo "=== scaffold a project at framework $(git -C "$root" rev-parse --short HEAD)"
+"$root/scripts/adopt.sh" python "$proj" >/dev/null
+start_commit="$(manifest commit)"; start_version="$(manifest version)"
+expect "framework-version gate passes after connect" "python3 '$proj/engineering-framework/scripts/framework_check.py' --root '$proj' >/dev/null"
+
+echo "=== build a synthetic breaking release (next major)"
+git clone -q "$root" "$next"
+git -C "$next" checkout -q -B production "$start_commit"
+major="${start_version%%.*}"; v2="$((major + 1)).0.0"; v21="$((major + 1)).1.0"
+echo "$v2" > "$next/VERSION"
+printf '# Changelog\n\n## [%s] – 2099-01-01\n\n### Breaking\n- Synthetic breaking change for the upgrade test.\n\n### Added\n- templates/NEW-IN-NEXT.md\n\n' "$v2" > "$work/head.md"
+tail -n +2 "$next/CHANGELOG.md" >> "$work/head.md" && mv "$work/head.md" "$next/CHANGELOG.md"
+echo "new file" > "$next/templates/NEW-IN-NEXT.md"
+git -C "$next" add -A && git -C "$next" commit -q -m "release $v2"
+v2_commit="$(git -C "$next" rev-parse HEAD)"
+
+run_update() {
+  (cd "$proj" && git switch -q -C automation/framework-update \
+    && GITHUB_OUTPUT="$work/out" python3 engineering-framework/scripts/framework_update.py \
+         --root . --remote "$next" --ref production --report "$work/report.md" >"$work/log" 2>&1)
+}
+out() { grep "^$1=" "$work/out" | tail -1 | cut -d= -f2; }
+
+echo "=== update to $v2"
+: > "$work/out"
+if run_update; then ok "updater ran"; else bad "updater failed"; cat "$work/log"; fi
+expect "reports updated=true"            '[ "$(out updated)" = true ]'
+expect "flags breaking=true"             '[ "$(out breaking)" = true ]'
+expect "manifest commit is new commit"   '[ "$(manifest commit)" = "$v2_commit" ]'
+expect "manifest version is $v2"         '[ "$(manifest version)" = "$v2" ]'
+expect "subtree VERSION is $v2"          '[ "$(cat "$proj/engineering-framework/VERSION")" = "$v2" ]'
+expect "subtree has the new file"        '[ -f "$proj/engineering-framework/templates/NEW-IN-NEXT.md" ]'
+expect "all workflow pins moved"         '! grep -h "MASTER_SOFTWARE_ENGINEERING_FRAMEWORK/.github/workflows" "$proj"/.github/workflows/*.yml | grep -vq "@$v2_commit"'
+expect "report flags breaking"           'grep -q "Breaking change: \*\*YES" "$work/report.md"'
+expect "report includes changelog"       'grep -q "Synthetic breaking change" "$work/report.md"'
+expect "consistency gate passes"         "python3 '$proj/engineering-framework/scripts/framework_check.py' --root '$proj' >/dev/null"
+expect "application code untouched"      '[ -z "$(git -C "$proj" diff --name-only main -- src tests docs)" ]'
+
+echo "=== second run is a no-op"
+: > "$work/out"; run_update || bad "updater failed on no-op"
+expect "reports updated=false"           '[ "$(out updated)" = false ]'
+
+echo "=== non-breaking release $v21"
+echo "$v21" > "$next/VERSION"
+printf '# Changelog\n\n## [%s] – 2099-02-01\n\n### Added\n- Minor synthetic improvement.\n\n' "$v21" > "$work/head.md"
+tail -n +2 "$next/CHANGELOG.md" >> "$work/head.md" && mv "$work/head.md" "$next/CHANGELOG.md"
+git -C "$next" add -A && git -C "$next" commit -q -m "release $v21"
+: > "$work/out"; run_update || { bad "updater failed for $v21"; cat "$work/log"; }
+expect "minor update applied"            '[ "$(manifest version)" = "$v21" ]'
+expect "minor update not breaking"       '[ "$(out breaking)" = false ]'
+expect "consistency gate still passes"   "python3 '$proj/engineering-framework/scripts/framework_check.py' --root '$proj' >/dev/null"
+
+echo "=== drift must be rejected"
+cp "$proj/.github/workflows/ci.yml" "$work/ci.bak"
+sed -i "0,/@[0-9a-f]\{40\}/s//@$start_commit/" "$proj/.github/workflows/ci.yml"
+expect "hand-edited pin is rejected"     "! python3 '$proj/engineering-framework/scripts/framework_check.py' --root '$proj' >/dev/null 2>&1"
+cp "$work/ci.bak" "$proj/.github/workflows/ci.yml"
+cp "$proj/.engineering-framework.json" "$work/m.bak"
+python3 - "$proj/.engineering-framework.json" <<'PY'
+import json, sys
+p = sys.argv[1]; m = json.load(open(p)); m["version"] = "0.0.1"; json.dump(m, open(p, "w"))
+PY
+expect "edited manifest version is rejected" "! python3 '$proj/engineering-framework/scripts/framework_check.py' --root '$proj' >/dev/null 2>&1"
+cp "$work/m.bak" "$proj/.engineering-framework.json"
+echo "tampered" >> "$proj/engineering-framework/VERSION"
+expect "edited vendored VERSION is rejected" "! python3 '$proj/engineering-framework/scripts/framework_check.py' --root '$proj' >/dev/null 2>&1"
+git -C "$proj" checkout -q -- engineering-framework/VERSION
+
+echo "=== downgrade must be refused"
+git -C "$next" checkout -q -B production "$start_commit"
+(cd "$proj" && git commit -qam wip --allow-empty >/dev/null 2>&1 || true)
+: > "$work/out"
+if run_update; then bad "downgrade was not refused"; else ok "downgrade refused"; fi
+
+echo "Upgrade tests: $fails failure(s)"
+[ "$fails" -eq 0 ]

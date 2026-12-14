@@ -7,15 +7,36 @@ These gates are **executed, not just described**. On every push, this repository
 3. Runs `tests/negative/run.sh`. Deliberately broken projects (a failing test, low coverage, a SAST finding, an untraced requirement) must be rejected at the named gate.
 4. Unit-tests the traceability and evidence scripts.
 
-## Quick start for a new project
+## Quick start
 
 ```bash
 git clone https://github.com/rahulmuralitechnology/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK framework
-framework/scripts/adopt.sh python my-service    # or node / java
-cd my-service && INSTALL=1 scripts/gates/python.sh .
+framework/scripts/adopt.sh python my-service                      # new project from a starter
+framework/scripts/connect.sh path/to/project --stack python      # existing project
+cd my-service && INSTALL=1 engineering-framework/scripts/gates/python.sh .
 ```
 
-Then pin `<FRAMEWORK_COMMIT_SHA>` in `.github/workflows/ci.yml` and push.
+Both scripts pin everything to the framework commit you ran them from. That commit must be on GitHub, so run them from an up-to-date clone of `production`.
+
+## Framework updates (Section 45.2)
+
+| Piece | Role |
+|---|---|
+| `.engineering-framework.json` | Records the framework version and the exact commit the project uses. |
+| `engineering-framework/` | The vendored framework (Git subtree). Never edit it in the project. |
+| `framework-version` gate | Fails unless the manifest, the subtree and every workflow pin agree. |
+| `.github/workflows/framework-update.yml` | Runs daily (and on demand) and calls `reusable-framework-update.yml`. |
+
+When `production` moves, the update workflow merges the new commit into the subtree and repins the manifest and workflows in one commit. It then pushes `automation/framework-update` and opens or updates one PR, which contains the migration report and is labelled `framework-update`, plus `breaking-change` for major versions or "Breaking" changelog sections. **It never merges.** Claude Code applies the project-side migration on that branch, following the CLAUDE.md framework section.
+
+**Token setup (required for CI on update PRs).** Pull requests created with the default `GITHUB_TOKEN` do not trigger workflows. Create a GitHub App, or a fine-grained personal access token, scoped to the one project repository with:
+- Contents: read and write.
+- Pull requests: read and write.
+- Workflows: read and write, because the update repins workflow files.
+
+Store it as the repository secret `FRAMEWORK_UPDATE_TOKEN`. Without it the PR is still opened, with a warning that CI must be started manually.
+
+Releases of the framework follow Semantic Versioning. `VERSION` must match the newest CHANGELOG entry, and CI checks this.
 
 ## Files
 

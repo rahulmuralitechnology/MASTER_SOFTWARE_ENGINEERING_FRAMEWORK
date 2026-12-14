@@ -1,9 +1,9 @@
 # UNIVERSAL SOFTWARE ENGINEERING MASTER PROMPT
 ## Claude Code – Complete ISO-Aligned Software Development, Secure SDLC, QA, DevOps & Governance Framework
 
-**VERSION:** 1.3  
+**VERSION:** 1.4  
 **RELEASE DATE:** 2026-12-14  
-**CHANGES:** See CHANGELOG.md. Version 1.3 parses gate reports instead of checking that they exist, signs evidence bundles with Sigstore attestations, adds Java, starter projects, adoption tests and negative tests. Version 1.2 made the framework executable and verifiable. It adds CI templates that this repository runs on its own sample services, scripts that generate traceability and evidence, a fully verified standards register, and new rules for accessibility conformance evidence, API compatibility, migration rehearsal, monitoring SBOMs after release, flaky-test recovery and AI evaluation thresholds. Version 1.1 added automatic project-state detection, evidence-based enforcement, risk-based execution, Definitions of Done, measurable KPIs, AI/LLM engineering, data and multi-tenant governance, operational resilience, supply-chain evidence, exception management and a standards register, while preserving the Version 1.0 structure.  
+**CHANGES:** See CHANGELOG.md. Version 1.4 adds the Framework Update Manager: projects vendor the framework at one exact commit and receive updates only as reviewed pull requests (Section 45.1–45.2). Version 1.3 parses gate reports instead of checking that they exist, signs evidence bundles with Sigstore attestations, adds Java, starter projects, adoption tests and negative tests. Version 1.2 made the framework executable and verifiable. It adds CI templates that this repository runs on its own sample services, scripts that generate traceability and evidence, a fully verified standards register, and new rules for accessibility conformance evidence, API compatibility, migration rehearsal, monitoring SBOMs after release, flaky-test recovery and AI evaluation thresholds. Version 1.1 added automatic project-state detection, evidence-based enforcement, risk-based execution, Definitions of Done, measurable KPIs, AI/LLM engineering, data and multi-tenant governance, operational resilience, supply-chain evidence, exception management and a standards register, while preserving the Version 1.0 structure.  
 **FRAMEWORK TYPE:** Universal, Reusable, Project-Level Engineering Framework  
 **EXECUTION ENVIRONMENT:** Claude Code  
 **APPLICABILITY:** Web Applications, Mobile Applications, Desktop Software, Enterprise Systems, SaaS, APIs, Microservices, ERP, CRM, Cloud Applications, Embedded Software and AI-Based Applications.
@@ -2276,6 +2276,20 @@ Present the project discovery report, risk assessment, recommendations and propo
 
 ### STEP 8 – APPROVAL
 Wait for approval before making major architectural changes or undertaking significant implementation.
+
+## 45.1 Connecting a project to the framework
+
+- Connect each project to this framework with `scripts/connect.sh` (existing projects) or `scripts/adopt.sh` (new projects from a starter). Both vendor the framework into `engineering-framework/` with `git subtree --squash` at **one exact commit**.
+- `.engineering-framework.json` records that commit and its VERSION. The reusable-workflow pins in `.github/workflows` must name the same commit. The `framework-version` gate (`scripts/framework_check.py`) fails the build if the manifest, the subtree or any pin disagree.
+- Project code never edits `engineering-framework/`. Changes to the framework go to the framework repository.
+- CLAUDE.md gets the framework section (`templates/claude/framework-section.md`). It loads framework sections in layers (Section 44) rather than the whole document on every task.
+
+## 45.2 Receiving framework updates
+
+- The scheduled `framework-update` workflow (reusable: `reusable-framework-update.yml`) checks the framework's `production` branch. When a newer commit exists, it merges it into the subtree, repins the manifest and workflows to that commit, and opens **one** pull request with a migration report. The report contains the changelog since the project's version, the changed files and a breaking-change flag.
+- Framework releases follow Semantic Versioning. A major version, or a changelog section headed "Breaking", is labelled `breaking-change` and needs maintainer approval.
+- Update pull requests are never merged automatically. CI must pass on them, so the workflow needs an App or fine-grained token, because pull requests opened with the default `GITHUB_TOKEN` do not trigger CI. Claude Code applies the project-side migration on the same branch, following the CLAUDE.md framework section.
+- Downgrades are refused, and hand-edited pins fail the `framework-version` gate.
 
 ---
 

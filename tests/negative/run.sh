@@ -3,7 +3,8 @@
 # gates and asserts that they REJECT the project at the expected gate (framework Section 30.4).
 #   tests/negative/run.sh <case>     run one case
 #   tests/negative/run.sh all-python | all-node
-# Python cases need the starter's pinned tools installed; Node cases need npm.
+# Python cases need the starter's pinned tools installed; Node cases need npm. Needs a full
+# Git history of the framework (adopt.sh vendors it with git subtree).
 set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 
@@ -55,6 +56,11 @@ PY
       "$root/scripts/adopt.sh" python "$dir" >/dev/null
       echo '| FR-003 | Deliberately untested requirement. | Automated test |' >> "$dir/docs/requirements.md"
       echo "python traceability" ;;
+    py-framework-drift)
+      "$root/scripts/adopt.sh" python "$dir" >/dev/null
+      # Hand-edit one reusable-workflow pin so it no longer matches the manifest and subtree.
+      sed -i "0,/@[0-9a-f]\{40\}/s//@0000000000000000000000000000000000000000/" "$dir/.github/workflows/ci.yml"
+      echo "python framework-version" ;;
     node-failing-test)
       "$root/scripts/adopt.sh" node "$dir" >/dev/null
       cat >> "$dir/test/greeting.test.js" <<'JS'
@@ -79,7 +85,7 @@ run_case() {
   dir="$(mktemp -d)/$name"; log="$(mktemp)"
   read -r stack expected < <(setup_case "$name" "$dir")
   echo "=== $name: expecting gate '$expected' to reject the project"
-  if INSTALL=$([ "$stack" = python ] && echo 1 || echo 0) "$dir/scripts/gates/$stack.sh" "$dir" >"$log" 2>&1; then
+  if INSTALL=$([ "$stack" = python ] && echo 1 || echo 0) "$dir/engineering-framework/scripts/gates/$stack.sh" "$dir" >"$log" 2>&1; then
     echo "FAIL: gates passed a deliberately broken project ($name)"; tail -30 "$log"; return 1
   fi
   if grep -q "GATE FAILED: ${expected} " "$log"; then
@@ -91,7 +97,7 @@ run_case() {
 }
 
 case "${1:?usage: run.sh <case>|all-python|all-node}" in
-  all-python) cases=(py-failing-test py-low-coverage py-sast-finding py-untraced-requirement) ;;
+  all-python) cases=(py-failing-test py-low-coverage py-sast-finding py-untraced-requirement py-framework-drift) ;;
   all-node) cases=(node-failing-test node-untraced-requirement) ;;
   *) cases=("$1") ;;
 esac

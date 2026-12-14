@@ -1,6 +1,6 @@
 # Master Software Engineering Framework for Claude Code
 
-**Version 1.3** · [Changelog](CHANGELOG.md) · [Standards register](STANDARDS_REGISTER.md) · [![framework-ci](https://github.com/rahulmuralitechnology/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK/actions/workflows/framework-ci.yml/badge.svg?branch=production)](https://github.com/rahulmuralitechnology/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK/actions/workflows/framework-ci.yml)
+**Version 1.4** · [Changelog](CHANGELOG.md) · [Standards register](STANDARDS_REGISTER.md) · [![framework-ci](https://github.com/rahulmuralitechnology/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK/actions/workflows/framework-ci.yml/badge.svg?branch=production)](https://github.com/rahulmuralitechnology/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK/actions/workflows/framework-ci.yml)
 
 This is a reusable, ISO-aligned engineering framework for Claude Code. It covers requirements, architecture, development, secure SDLC, QA, DevOps, operations, compliance and maintenance. Version 1.1 made the framework **measurable and enforceable**. Version 1.2 made it **executable**. Version 1.3 makes the evidence **trustworthy and the adoption tested**: gate reports are parsed rather than just checked to exist, evidence bundles are Sigstore-signed and verified, and every push scaffolds fresh Python, Node and Java projects and runs their gates. It also checks that deliberately broken projects are rejected.
 
@@ -63,14 +63,28 @@ Fix the payment processing issue.
 
 Claude classifies each change (C1–C5) and runs the mandatory checks for that class. It then reports evidence against the matching Definition of Done.
 
+## Connect a project and keep it updated
+
+```bash
+git clone https://github.com/rahulmuralitechnology/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK framework
+framework/scripts/connect.sh path/to/existing-project --stack python   # or node / java / none
+```
+
+This vendors the framework at one exact commit into `engineering-framework/` (Git subtree), records it in `.engineering-framework.json`, pins CI to the same commit, and adds the CLAUDE.md framework section. A daily `framework-update` workflow then opens a pull request whenever the framework's `production` branch moves. The pull request contains a migration report and is labelled `breaking-change` for major versions, and it is never auto-merged. Add a `FRAMEWORK_UPDATE_TOKEN` secret (GitHub App or fine-grained PAT) so CI runs on those pull requests. See Section 45.1–45.2 and `templates/github/README.md`.
+
 ## Start a new project in one command
 
 ```bash
 framework/scripts/adopt.sh python my-service   # or node / java
-cd my-service && INSTALL=1 scripts/gates/python.sh .
+cd my-service && INSTALL=1 engineering-framework/scripts/gates/python.sh .
 ```
 
 See `templates/github/README.md` for the gate order, evidence kinds, signing and conventions.
+
+## What changed in 1.4 (summary)
+
+- **Framework Update Manager.** `connect.sh` and `adopt.sh` vendor the framework at one exact commit. A `framework-version` gate keeps the manifest, subtree and workflow pins in lockstep. A scheduled workflow opens one reviewed update PR with a migration report and a breaking-change label.
+- **Upgrade test.** CI runs a full upgrade path, including a breaking release, a minor release, drift detection and a refused downgrade.
 
 ## What changed in 1.3 (summary)
 

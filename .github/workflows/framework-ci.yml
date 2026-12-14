@@ -4,6 +4,7 @@
 #   *-sample           reusable gates + signed, verified evidence on examples/<stack>-service
 #   adoption           scaffold a fresh project per stack with scripts/adopt.sh and run its gates
 #   negative-tests     deliberately broken projects that the gates must reject at a named gate
+#   update-test        upgrade a connected project to synthetic newer framework releases
 name: framework-ci
 
 on:
@@ -37,8 +38,13 @@ jobs:
         run: |
           ruff format --check scripts tests/scripts
           ruff check scripts tests/scripts
-          mypy --strict scripts/traceability.py scripts/evidence_bundle.py
+          mypy --strict scripts/*.py
           bandit -ll -r scripts
+      - name: VERSION matches the newest CHANGELOG entry
+        run: |
+          top="$(grep -m1 -oE '^## \[[0-9]+\.[0-9]+\.[0-9]+\]' CHANGELOG.md | tr -d '#[] ')"
+          echo "VERSION=$(cat VERSION) CHANGELOG=$top"
+          [ "$(cat VERSION)" = "$top" ]
       - name: Unit tests for traceability and evidence bundle
         run: pytest -q tests/scripts -p no:cacheprovider
 
@@ -89,7 +95,10 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0 # adopt.sh vendors the framework with git subtree
           persist-credentials: false
+      - name: Git identity for scaffolding commits
+        run: git config --global user.name ci && git config --global user.email ci@example.invalid
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
@@ -117,7 +126,8 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/new-project"
           git log --oneline
-          bash "scripts/gates/${{ matrix.stack }}.sh" .
+          cat .engineering-framework.json
+          bash "engineering-framework/scripts/gates/${{ matrix.stack }}.sh" .
           cat reports/traceability.md >> "$GITHUB_STEP_SUMMARY"
 
   negative-tests:
@@ -131,7 +141,10 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
+      - name: Git identity for scaffolding commits
+        run: git config --global user.name ci && git config --global user.email ci@example.invalid
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
@@ -141,3 +154,17 @@ jobs:
           node-version: "22"
       - name: Deliberately broken projects must be rejected at the expected gate
         run: tests/negative/run.sh "${{ matrix.suite }}" | tee -a "$GITHUB_STEP_SUMMARY"
+
+  update-test:
+    needs: framework-scripts
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Git identity for scaffolding commits
+        run: git config --global user.name ci && git config --global user.email ci@example.invalid
+      - name: Upgrade a connected project to synthetic newer framework releases
+        run: tests/update/run.sh | tee -a "$GITHUB_STEP_SUMMARY"
