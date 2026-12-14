@@ -21,6 +21,7 @@ from pathlib import Path
 from framework_common import (
     MANIFEST_NAME,
     FrameworkError,
+    git,
     last_subtree_split,
     load_manifest,
     workflow_files,
@@ -46,11 +47,17 @@ def check(root: Path) -> list[str]:
         problems.append(f"{prefix}/VERSION is {found} but the manifest says {version}")
 
     try:
+        shallow = git("rev-parse", "--is-shallow-repository", cwd=root) == "true"
         split = last_subtree_split(root, prefix)
     except FrameworkError as exc:
         problems.append(f"cannot read Git history for the subtree: {exc}")
     else:
-        if split is None:
+        if split is None and shallow:
+            problems.append(
+                "this is a shallow clone, so the subtree sync commit is not in history; "
+                "check out with full history (actions/checkout: fetch-depth: 0)"
+            )
+        elif split is None:
             problems.append(f"no `git subtree --squash` commit found for {prefix}/")
         elif split != commit:
             problems.append(

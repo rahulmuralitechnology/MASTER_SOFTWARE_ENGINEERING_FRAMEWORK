@@ -85,6 +85,13 @@ echo "tampered" >> "$proj/engineering-framework/VERSION"
 expect "edited vendored VERSION is rejected" "! python3 '$proj/engineering-framework/scripts/framework_check.py' --root '$proj' >/dev/null 2>&1"
 git -C "$proj" checkout -q -- engineering-framework/VERSION
 
+echo "=== shallow clones (CI default) must fail with a clear fix"
+git clone -q --depth 1 "file://$proj" "$work/shallow" 2>/dev/null
+expect "shallow clone is rejected"           "! python3 '$work/shallow/engineering-framework/scripts/framework_check.py' --root '$work/shallow' >/dev/null 2>&1"
+expect "error message says fetch-depth: 0"   "python3 '$work/shallow/engineering-framework/scripts/framework_check.py' --root '$work/shallow' 2>&1 | grep -q 'fetch-depth: 0'"
+git clone -q "file://$proj" "$work/full" 2>/dev/null
+expect "full clone passes"                   "python3 '$work/full/engineering-framework/scripts/framework_check.py' --root '$work/full' >/dev/null"
+
 echo "=== downgrade must be refused"
 git -C "$next" checkout -q -B production "$start_commit"
 (cd "$proj" && git commit -qam wip --allow-empty >/dev/null 2>&1 || true)
