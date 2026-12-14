@@ -15,6 +15,19 @@ GRYPE_FAIL_ON="${GRYPE_FAIL_ON:-high}"
 rm -rf reports && mkdir -p reports
 MVN=(mvn -B -ntp -q)
 
+# Download dependencies and plugins first, retrying only this network step (never a check).
+resolve() {
+  local attempt
+  for attempt in 1 2 3; do
+    if "${MVN[@]}" dependency:go-offline spotless:check -DskipTests -Dspotless.check.skip=true; then
+      return 0
+    fi
+    echo "Dependency download attempt $attempt failed; retrying in $((attempt * 10))s."
+    sleep $((attempt * 10))
+  done
+  return 1
+}
+gate resolve-dependencies resolve
 gate format "${MVN[@]}" spotless:check
 gate build-and-tests "${MVN[@]}" verify -Dspotbugs.skip=true -Djacoco.haltOnFailure=false
 cp target/surefire-reports/TEST-*.xml reports/ 2>/dev/null || true

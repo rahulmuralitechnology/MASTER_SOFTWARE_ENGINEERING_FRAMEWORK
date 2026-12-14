@@ -102,6 +102,8 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+          cache: maven
+          cache-dependency-path: templates/starters/java/pom.xml
       - name: Download Grype
         if: matrix.stack == 'java'
         id: grype
