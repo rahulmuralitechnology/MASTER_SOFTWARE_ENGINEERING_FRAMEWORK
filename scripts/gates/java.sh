@@ -18,12 +18,14 @@ MVN=(mvn -B -ntp -q)
 # Download dependencies and plugins first, retrying only this network step (never a check).
 resolve() {
   local attempt
-  for attempt in 1 2 3; do
+  # Maven Central can rate-limit shared CI runners (HTTP 429); back off 30s, 60s, 120s.
+  for attempt in 1 2 3 4; do
     if "${MVN[@]}" dependency:go-offline spotless:check -DskipTests -Dspotless.check.skip=true; then
       return 0
     fi
-    echo "Dependency download attempt $attempt failed; retrying in $((attempt * 10))s."
-    sleep $((attempt * 10))
+    [ "$attempt" -lt 4 ] || break
+    echo "Dependency download attempt $attempt failed; retrying in $((15 * 2 ** attempt))s."
+    sleep $((15 * 2 ** attempt))
   done
   return 1
 }
