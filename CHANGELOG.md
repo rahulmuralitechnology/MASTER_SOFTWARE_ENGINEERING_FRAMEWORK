@@ -2,6 +2,24 @@
 
 All notable changes to this framework are documented here. This project follows [Semantic Versioning](https://semver.org/).
 
+## [1.4.3] – 2026-12-14
+
+### Added
+- **Setup prompt step 6: fill in CLAUDE.md from the codebase.** Claude Code replaces every template placeholder (project, purpose, operating mode, stack, critical journeys, commands, conventions, paths, `<stack>`) with facts from the repository:
+  - Sources are README, manifests, build files, CI, linter configs and git history.
+  - Safe commands are run and marked `# verified YYYY-MM-DD`, `# FAILS: …`, `# not run: …` or `# none found`. Deploy, migration, production and secret-dependent commands are never run.
+  - Inferred facts are marked "(inferred: please confirm)", and unknowns stay as `TODO(confirm): …` questions. Nothing is guessed.
+  - A project's own pre-existing CLAUDE.md is changed only through a diff the user approves.
+  - The step ends with a placeholder check and the project's Markdown formatter.
+- The template has a **"Facts last verified: date at commit SHA"** line, so stale facts are visible.
+- `tests/scripts/test_claude_md_template.py` fails CI if the template's placeholders and the setup prompt's fill step drift apart.
+
+### Changed
+- The template header points to `.engineering-framework.json` for the version, instead of a hard-coded version that went stale.
+- The command legend no longer uses angle brackets, so the placeholder check has no false positives.
+- Already-connected projects that run the setup prompt also get CLAUDE.md filled or refreshed.
+- The integration guide explains how to request the fill for projects connected by hand.
+
 ## [1.4.2] – 2026-12-14
 
 ### Fixed

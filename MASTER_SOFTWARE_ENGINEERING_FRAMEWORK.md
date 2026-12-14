@@ -1,7 +1,7 @@
 # UNIVERSAL SOFTWARE ENGINEERING MASTER PROMPT
 ## Claude Code – Complete ISO-Aligned Software Development, Secure SDLC, QA, DevOps & Governance Framework
 
-**VERSION:** 1.4.2  
+**VERSION:** 1.4.3  
 **RELEASE DATE:** 2026-12-14  
 **CHANGES:** See CHANGELOG.md. Version 1.4 adds the Framework Update Manager: projects vendor the framework at one exact commit and receive updates only as reviewed pull requests (Section 45.1–45.2). Version 1.3 parses gate reports instead of checking that they exist, signs evidence bundles with Sigstore attestations, adds Java, starter projects, adoption tests and negative tests. Version 1.2 made the framework executable and verifiable. It adds CI templates that this repository runs on its own sample services, scripts that generate traceability and evidence, a fully verified standards register, and new rules for accessibility conformance evidence, API compatibility, migration rehearsal, monitoring SBOMs after release, flaky-test recovery and AI evaluation thresholds. Version 1.1 added automatic project-state detection, evidence-based enforcement, risk-based execution, Definitions of Done, measurable KPIs, AI/LLM engineering, data and multi-tenant governance, operational resilience, supply-chain evidence, exception management and a standards register, while preserving the Version 1.0 structure.  
 **FRAMEWORK TYPE:** Universal, Reusable, Project-Level Engineering Framework  

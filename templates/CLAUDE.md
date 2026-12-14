@@ -12,7 +12,7 @@
 
 ## Commands
 
-Each command is marked `# verified <date>`, `# FAILS: <reason>` or `# not run: <reason>`.
+Each command is marked `# verified YYYY-MM-DD`, `# FAILS: short error`, `# not run: reason` or `# none found`.
 
 ```
 # install
