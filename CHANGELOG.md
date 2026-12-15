@@ -2,7 +2,25 @@
 
 All notable changes to this framework are documented here. This project follows [Semantic Versioning](https://semver.org/).
 
-## [1.9.0] – 2026-12-15
+## [2.0.0] – 2026-12-15
+
+Integration: from one prompt or an existing codebase, through autonomous delivery, to a release decided by evidence, with approvals verified on GitHub. End-to-end guide: `docs/workflows/end-to-end.md`.
+
+### Added
+- **Verified approvals** (`scripts/approvals.py`): an approval counts only if its pull request is merged, the approver's latest review is APPROVED, the approver is not the author, the pull request changed the file that records the approval, and the profile's number of approvers is met (`approvers_required`; `enterprise-regulated` requires 2).
+  - `traceability.py --verify-approvals` (on automatically in CI when `GITHUB_TOKEN` is set) accepts a waiver only when this holds. Waivers name their `pull_request`.
+  - `autopilot.py status --verify-approvals` does the same for C4 task approvals.
+- **Release readiness from evidence** (`scripts/release.py check`): READY only when the evidence comes from CI at the release commit, every requirement is VERIFIED or has a verified waiver, every plan task is done, and the changelog has the version. It writes the readiness record and never tags, publishes or deploys.
+- End-to-end tests of the tool chain on the worked example (plan → autopilot → release decision).
+
+### Changed
+- Reusable quality-gate workflows and the workflow templates request `pull-requests: read` and pass `GITHUB_TOKEN` to the gates, so approvals can be verified. **Adopters must grant `pull-requests: read` to the `quality-gates` job** (the templates already do).
+- Waivers without verification still fail closed; `--accept-unverified-waivers` remains for local runs only.
+
+### Deprecation schedule
+- `docs/requirements.md` compatibility mode and `SECURITY_REQ` remain supported in 2.0, so adopters are not broken. They will be removed no earlier than 3.0; the exact schedule is an open decision (spec open decision 4). This replaces the earlier "removed in 2.0" notice.
+
+ – 2026-12-15
 
 Autonomous implementation, testing and repair, inside enforced limits.
 

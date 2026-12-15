@@ -7,6 +7,8 @@ description: Use when preparing a release or production deployment, or when aske
 
 Follows framework Sections 21, 27.3, 29.4, 29.5, 35, 36 and 41.
 
+Start with `python3 engineering-framework/scripts/release.py check --version <X> --plan docs/plan.yml --out docs/releases/<X>-readiness.md` in CI. It checks the evidence and writes the record, and it reports NOT READY with every blocking reason. Then complete the items it cannot check.
+
 ## Checklist (each item needs evidence or N/A with reason)
 
 **Functional**

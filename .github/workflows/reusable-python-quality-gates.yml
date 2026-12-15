@@ -43,6 +43,7 @@ jobs:
     timeout-minutes: 20
     permissions:
       contents: read
+      pull-requests: read # verify waiver approvals against reviews
       id-token: write # Sigstore signing for the evidence attestation
       attestations: write
     defaults:
@@ -62,6 +63,7 @@ jobs:
         run: python3 -m pip install -r "${{ github.workspace }}/${{ inputs.framework-scripts-dir }}/requirements.txt"
       - name: Quality gates
         env:
+          GITHUB_TOKEN: ${{ github.token }}
           INSTALL: "1"
           SOURCE_DIR: ${{ inputs.source-dir }}
           REQUIREMENTS: ${{ inputs.requirements-file }}

@@ -181,6 +181,11 @@
                         "type": "string",
                         "format": "date",
                         "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$"
+                      },
+                      "pull_request": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "description": "Pull request whose review approved the waiver; needed to verify it."
                       }
                     }
                   }

@@ -84,6 +84,7 @@ DEFAULT_POLICY: dict[str, Any] = {
     "partial_blocking_risks": ["high", "critical"],
     "control_failed_blocking_risks": ["high", "critical"],
     "min_risk": {},
+    "approvers_required": 1,
 }
 REQ_KEYS = {
     "id",
@@ -96,7 +97,10 @@ REQ_KEYS = {
 }
 VERIFICATION_KEYS = {"required", "any_of", "supporting"}
 ENFORCEMENT_KEYS = {"strict", "waiver"}
-WAIVER_KEYS = {"justification", "owner", "approved_by", "expires", "review_by"}
+REQUIRED_WAIVER_KEYS = {"justification", "owner", "approved_by", "expires", "review_by"}
+WAIVER_KEYS = REQUIRED_WAIVER_KEYS | {
+    "pull_request"
+}  # pull_request: needed to verify (2.0)
 
 
 class RequirementsError(Exception):
@@ -114,6 +118,7 @@ class Waiver:
     approved_by: str
     expires: dt.date
     review_by: dt.date
+    pull_request: int | None = None
 
     def expired(self, today: dt.date) -> bool:
         return today > self.expires
@@ -240,7 +245,7 @@ def _waiver(raw: Any, where: str, errors: list[str]) -> Waiver | None:
         return None
     for key in sorted(set(raw) - WAIVER_KEYS):
         errors.append(f"{where}: unknown key {key!r}")
-    for key in sorted(WAIVER_KEYS - set(raw)):
+    for key in sorted(REQUIRED_WAIVER_KEYS - set(raw)):
         errors.append(f"{where}: missing {key!r}")
     texts = {}
     for key in ("justification", "owner", "approved_by"):
@@ -263,9 +268,13 @@ def _waiver(raw: Any, where: str, errors: list[str]) -> Waiver | None:
     )
     if expires and review and review > expires:
         errors.append(f"{where}: review_by is after expires")
-    if any(k not in raw for k in WAIVER_KEYS) or not (expires and review):
+    pr = raw.get("pull_request")
+    if pr is not None and (not isinstance(pr, int) or isinstance(pr, bool) or pr < 1):
+        errors.append(f"{where}.pull_request: must be a pull request number")
+        pr = None
+    if any(k not in raw for k in REQUIRED_WAIVER_KEYS) or not (expires and review):
         return None
-    return Waiver(texts["justification"], texts["owner"], login, expires, review)
+    return Waiver(texts["justification"], texts["owner"], login, expires, review, pr)
 
 
 def _requirement(raw: Any, index: int, errors: list[str]) -> Requirement | None:
@@ -439,7 +448,7 @@ def _load_markdown(path: Path) -> RequirementSet:
     warnings = [
         (
             f"{path}: Markdown requirements are deprecated; convert them to "
-            "requirements.yml (see docs/requirements.example.yml). Support ends in 2.0"
+            "requirements.yml (see docs/requirements.example.yml). Supported until at least 3.0"
         )
     ]
     for line in path.read_text(encoding="utf-8").splitlines():

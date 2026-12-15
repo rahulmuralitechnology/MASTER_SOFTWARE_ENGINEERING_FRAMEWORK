@@ -118,6 +118,9 @@ def validate(
                 errors.append(
                     f"{where}: {key} must be risks and include high and critical"
                 )
+        n = policy.get("approvers_required", 1)
+        if not isinstance(n, int) or not 1 <= n <= 3:
+            errors.append(f"{where}: approvers_required must be 1, 2 or 3")
         for cat, risk in policy.get("min_risk", {}).items():
             if cat not in categories or risk not in rm.RISKS:
                 errors.append(

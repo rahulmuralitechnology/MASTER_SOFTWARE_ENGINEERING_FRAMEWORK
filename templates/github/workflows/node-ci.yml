@@ -27,6 +27,7 @@ jobs:
   quality-gates:
     permissions:
       contents: read
+      pull-requests: read # waiver approvals are verified against reviews
       id-token: write # signs the evidence bundle (Sigstore)
       attestations: write
     uses: rahulmuralitechnology/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK/.github/workflows/reusable-node-quality-gates.yml@<FRAMEWORK_COMMIT_SHA>
