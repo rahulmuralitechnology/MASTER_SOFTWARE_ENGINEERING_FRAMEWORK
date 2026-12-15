@@ -34,8 +34,6 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-import tomllib
-
 SCHEMA = "discovery/1"
 SKIP_DIRS = {
     ".git", "node_modules", ".venv", "venv", "env", "__pycache__", "target", "build",
@@ -176,6 +174,8 @@ def deps_requirements(text: str) -> dict[str, Any]:
 
 
 def deps_pyproject(text: str) -> dict[str, Any]:
+    import tomllib  # stdlib (3.11+); TOMLDecodeError is a ValueError
+
     data = tomllib.loads(text)
     project = data.get("project", {})
     deps = [
@@ -321,7 +321,7 @@ def discover(root: Path) -> dict[str, Any]:
             if name in PARSERS and text is not None:
                 try:
                     info.update(PARSERS[name](text))
-                except (ValueError, ET.ParseError, tomllib.TOMLDecodeError) as exc:
+                except (ValueError, ET.ParseError) as exc:
                     info["error"] = f"could not parse: {exc}"
             manifests.setdefault(name, []).append(info)
         if name in LOCKFILES:
