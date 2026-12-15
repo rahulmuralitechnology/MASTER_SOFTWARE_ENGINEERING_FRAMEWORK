@@ -12,6 +12,11 @@ An approval (a waiver in requirements.yml, or a task approval in docs/approvals.
   * at least N distinct people other than the author approved it (N from the profile's
     `approvers_required`; enterprise-regulated requires 2).
 
+Owner approval (2.3, task approvals only, `method: owner`): where the profile sets
+`owner_task_approval: true`, a sole owner may approve their own C4 task. It counts only if the
+pull request is merged, changed the approvals file, and was merged by `approved_by`, who must
+have admin rights on the repository. Waivers never accept this.
+
     approvals.py verify --pull-request 42 --approved-by reviewer-1 --path docs/requirements.yml
                         [--repo owner/name] [--approvers-required 1]
 
@@ -86,9 +91,12 @@ def verify(
     approved_by: str,
     path: str | None = None,
     approvers_required: int = 1,
+    owner: bool = False,
 ) -> list[str]:
     """Problems with the approval; an empty list means it is verified."""
     where = f"PR #{pull_request}"
+    if owner:
+        return verify_owner(fetch, repo, pull_request, approved_by, path)
     try:
         pr = fetch(f"/repos/{repo}/pulls/{pull_request}")
         reviews = fetch(f"/repos/{repo}/pulls/{pull_request}/reviews?per_page=100")
@@ -114,6 +122,38 @@ def verify(
         problems.append(
             f"{where}: {len(approvers)} approver(s) other than the author; {approvers_required} required"
         )
+    if path and path not in {f.get("filename") for f in files}:
+        problems.append(
+            f"{where} did not change {path}, where the approval is recorded"
+        )
+    return problems
+
+
+def verify_owner(
+    fetch: Fetch, repo: str, pull_request: int, approved_by: str, path: str | None
+) -> list[str]:
+    """Owner approval: merged by approved_by, who administers the repository."""
+    where = f"PR #{pull_request}"
+    try:
+        pr = fetch(f"/repos/{repo}/pulls/{pull_request}")
+        perm = fetch(f"/repos/{repo}/collaborators/{approved_by}/permission")
+        files = (
+            fetch(f"/repos/{repo}/pulls/{pull_request}/files?per_page=100")
+            if path
+            else []
+        )
+    except ApprovalError as exc:
+        return [f"{where}: {exc}"]
+    problems = []
+    if not pr.get("merged"):
+        problems.append(f"{where} is not merged")
+    merged_by = (pr.get("merged_by") or {}).get("login")
+    if merged_by != approved_by:
+        problems.append(
+            f"{where}: merged by {merged_by}, not by the owner {approved_by}"
+        )
+    if (perm or {}).get("permission") != "admin":
+        problems.append(f"{where}: {approved_by} is not an administrator of {repo}")
     if path and path not in {f.get("filename") for f in files}:
         problems.append(
             f"{where} did not change {path}, where the approval is recorded"

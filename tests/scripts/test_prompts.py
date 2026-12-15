@@ -78,7 +78,14 @@ def test_start_here_prompt_routes_to_existing_procedures() -> None:
         "disconnect.md",
         "record-approval.md",
         "verify-evidence.md",
+        "enable-automatic-updates.md",
+        "handle-update-pr.md",
     }
     assert "CLAUDE_CODE_SETUP_PROMPT.md" in block
-    for forbidden in ("gh pr merge", "git tag", "git push --force"):
+    # Autonomous mode merges its own pull requests, but only once every required check passed,
+    # and never forces, waives, weakens or handles secrets.
+    assert "every required check" in block and "gh pr merge --merge" in block
+    for forbidden in ("git push --force", "--admin", "paste the token"):
         assert forbidden not in block
+    for rule in ("add waivers", "Weaken tests", "Force-push", "deployment commands"):
+        assert rule in block

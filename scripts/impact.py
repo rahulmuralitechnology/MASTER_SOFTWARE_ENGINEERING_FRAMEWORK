@@ -36,6 +36,18 @@ from pathlib import Path
 from typing import Any
 
 REQ_ID = re.compile(r"\b(?:BR|FR|NFR|SEC|AI|DEF)-\d{3,}\b")
+
+
+def _req_id(root: Path) -> re.Pattern[str]:
+    """Built-in ID prefixes plus the project's id_prefixes (2.3), if it declares any."""
+    try:
+        import requirements_model
+
+        return requirements_model.project_id_regex(root)
+    except Exception:  # noqa: BLE001 - discovery never fails on this
+        return REQ_ID
+
+
 TEST_FILE = re.compile(
     r"(^|/)test_[^/]+\.py$|(^|/)[^/]+_test\.py$|\.(test|spec)\.[cm]?[jt]sx?$|"
     r"(^|/)src/test/.+\.(java|kt)$|(^|/)[^/]+_test\.go$|(^|/)tests?/"
@@ -303,7 +315,9 @@ def analyse(root: Path, base: str, head: str, emergency: bool) -> dict[str, Any]
     for t in tests:
         try:
             req_ids.update(
-                REQ_ID.findall((root / t).read_text(encoding="utf-8", errors="replace"))
+                _req_id(root).findall(
+                    (root / t).read_text(encoding="utf-8", errors="replace")
+                )
             )
         except OSError:
             continue

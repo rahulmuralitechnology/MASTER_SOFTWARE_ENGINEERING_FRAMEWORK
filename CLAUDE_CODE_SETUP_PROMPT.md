@@ -101,9 +101,9 @@ Branch to use: production
      every TODO(confirm) question.
    - Next steps for me:
      (a) push the branch and open a pull request. Ask me first; do not push on your own.
-     (b) add the repository secret FRAMEWORK_UPDATE_TOKEN (GitHub App or fine-grained token for
-         this repository only, with Contents, Pull requests, Workflows and Issues read/write),
-         so CI runs on the framework update pull requests;
+     (b) nothing else is needed for updates: the daily check opens an issue when a new framework
+         version is available, and START_HERE_PROMPT.md applies it. (An optional
+         FRAMEWORK_UPDATE_TOKEN secret makes the check open the update pull request itself.)
      (c) if the project is not on GitHub, updates are manual with
          engineering-framework/scripts/framework_update.py.
 

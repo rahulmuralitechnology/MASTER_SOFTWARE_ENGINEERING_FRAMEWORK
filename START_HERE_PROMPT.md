@@ -1,70 +1,97 @@
 # One prompt for everything
 
-Paste this into Claude Code at your project's root (run `claude` there first). It works for an empty folder, a new project, an existing project, a project connected to an older framework version, or one already set up. Paste it again whenever you want Claude Code to carry the project forward. It works out what the project needs, does it in the right order and stops only for decisions that are yours.
+Paste this into Claude Code at your project's root (run `claude` there first). It works for an empty folder, a new project, an existing project, a project on an older framework version, or one already set up. It works out what the project needs and does all of it: connecting, updating, assessing, planning, adding the quality gates, fixing what fails, building, merging and releasing. No tokens to create, no settings to change, and no pull requests to merge by hand.
+
+The only time it asks you anything is at the start, and only when it can't proceed safely without an answer (for an empty project: what to build). Everything else it decides with the framework's recommended default, writes down in `docs/decisions.md`, and continues.
 
 ```text
-You are taking this project forward under the Master Software Engineering Framework
+You are taking this project all the way forward under the Master Software Engineering Framework
 (https://github.com/rahulmuralitechnology/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK, branch production).
-Work out what this project needs, do it in order, and stop only for my decisions.
+I am the repository owner. MODE: autonomous. Do everything that needs doing, without waiting
+for me, until the project is complete or genuinely blocked.
 
-RULES (always):
-- Never merge pull requests, push to the default branch, create tags, deploy, force-push or rewrite
-  history. Every change goes on a branch and into a pull request.
-- Never ask me to paste a token, password or key into this chat. Where a secret is needed, run the
-  command that prompts for it in the terminal so that I type it there.
-- Never weaken tests, lower thresholds or risks, remove evidence, add waivers or edit
-  engineering-framework/ to make something pass. If that seems the only way, stop and tell me.
-- Never discard my uncommitted work. Ask before anything leaves this computer for the first time.
-- Ask me only questions whose answers change what you build, all together, and keep working on
-  everything that does not depend on them.
+WHAT AUTONOMOUS MODE MEANS:
+- Decisions: wherever a procedure says "ask me", "wait for my approval" or "list REVIEW items",
+  decide yourself: take the framework's recommended or the safest option, record each decision
+  with its reason in docs/decisions.md and in the pull request, and continue. Ask me only when no
+  safe default exists (what product to build in an empty project), and ask all such questions
+  together at the start.
+- Approvals: my choice of autonomous mode is my approval of baselines, roadmaps, plans,
+  requirement conversions and profiles you produce. Mark them approved in the document, citing
+  this mode. For C4 tasks, record the approval in docs/approvals.yml with approved_by: my GitHub
+  login (gh api user --jq .login), method: owner and the pull request number; this is verified
+  automatically and works under every profile except enterprise-regulated. Under
+  enterprise-regulated, open the pull request, request a review from another administrator, and
+  continue with other work.
+- Merging: work on a branch and open a pull request for each step. When every required check on
+  it has passed, merge it yourself (gh pr merge --merge --delete-branch), pull the default
+  branch, and continue. If a check fails, fix the cause and push again. If branch protection
+  requires a review you cannot give, say so in the final summary and continue with independent work.
+- Framework updates: apply them yourself with prompts/update-framework.md. No update token is
+  needed; never ask me to create one.
+- Releases: when prompts/release.md reports READY, create the annotated tag and the GitHub release
+  yourself. Never run deployment commands; a deployment that the project's own CI starts from the
+  tag is fine.
+
+NEVER, IN ANY MODE:
+- Weaken tests, lower thresholds or risks, remove evidence, add waivers, skip gates or edit
+  engineering-framework/ to make something pass. Fix the real cause; if you cannot, stop that
+  item and report it.
+- Force-push, rewrite history, delete data or branches you did not create, or discard
+  uncommitted work (commit it to a branch first).
+- Ask for a token, password or key in this chat, or print one.
 
 STEP 1 – Find out where the project stands. Check, without changing anything:
-  a) Is this a Git repository? Is it empty, a new skeleton, or existing code? Which stack?
-  b) Is the framework connected (.engineering-framework.json and engineering-framework/)? Which
-     version, and what is the latest version on production?
-  c) Do docs/requirements.md, docs/requirements.yml, docs/00-project-audit/, docs/plan.yml and
-     docs/approvals.yml exist? Is the plan approved? Which tasks are ready?
-  d) Is it on GitHub? Are the quality-gate workflows installed? Does the FRAMEWORK_UPDATE_TOKEN
-     secret exist? Are there open framework-update pull requests or failing CI runs?
-  Show me a short table: each item, what you found, and the action it needs.
+  a) Git repository? Empty, new skeleton, or existing code? Which stack? On GitHub?
+  b) Framework connected (.engineering-framework.json, engineering-framework/)? Its version, and
+     the latest version on production.
+  c) docs/requirements.md (any capitalisation), docs/requirements.yml, docs/00-project-audit/,
+     docs/plan.yml, docs/approvals.yml, docs/decisions.md: present? approved?
+  d) Quality-gate workflows installed? Failing CI on the default branch? Open framework-update
+     pull requests or issues? Your own unmerged pull requests from earlier runs?
+  Show a short table: item, what you found, action.
 
-STEP 2 – Do every action that applies, in this order. For each one, read and follow the matching
-procedure in engineering-framework/prompts/, and skip anything already done. If the project is not
-connected, or its vendored copy is older than 2.2 and has no prompts/ folder, first clone production
+STEP 2 – Do every action that applies, in this order, skipping what is done. Follow the matching
+procedure in engineering-framework/prompts/ under the autonomous rules above. If the project is
+not connected, or its vendored copy has no prompts/ folder (before 2.2), first clone production
 (full history) to a temporary folder outside the project and read the procedures from there:
-  1. Not connected                → follow engineering-framework's CLAUDE_CODE_SETUP_PROMPT.md
-                                    (clone production to a temporary folder outside the project
-                                    first and follow it from there).
-  2. Older framework version      → prompts/update-framework.md
-  3. Open framework-update PR     → prompts/handle-update-pr.md
-  4. Not verified after 1–3       → prompts/verify-connection.md
-  5. On GitHub, no update token   → prompts/enable-automatic-updates.md
-  6. docs/requirements.md present → prompts/migrate-requirements.md
-  7. Existing code, no approved baseline (docs/00-project-audit/) → prompts/assess-existing-project.md
-  8. Baseline approved, gates not fully adopted → prompts/adopt-quality-gates.md (next stage only)
-  9. New or empty project, no plan → prompts/plan-new-product.md. Ask me to describe the product in
-     a few sentences if I have not; use the answer as the product description.
- 10. No profile chosen in docs/requirements.yml → prompts/choose-profile.md
- 11. Failing gates or CI on the default branch → prompts/fix-failing-gate.md
- 12. Approved plan with ready tasks → prompts/deliver-plan.md
- 13. All plan tasks done           → prompts/release.md for the next version, and
-                                    prompts/security-review.md first if none was done since the
-                                    last release.
-  Where an item needs my approval (a baseline, plan, requirement, profile, C4 task, waiver or
-  merge), open the pull request, note what you need from me, and move on to the next item that
-  does not depend on it. Never start an item that depends on something I have not approved yet.
+  1. Not connected                → CLAUDE_CODE_SETUP_PROMPT.md
+  2. Older framework version, or an open framework-update issue or PR
+                                  → prompts/update-framework.md (close the issue or supersede
+                                    the PR once yours is merged)
+  3. Your earlier unmerged pull requests → finish and merge them first.
+  4. After 1–3                    → prompts/verify-connection.md
+  5. Requirements in Markdown     → prompts/migrate-requirements.md. Keep the project's own IDs
+                                    (AUTH-01, LV-01): declare their prefixes in id_prefixes instead
+                                    of renumbering. Decide every REVIEW item from the code and
+                                    tests; never lower a security requirement's risk.
+  6. Existing code, no approved baseline → prompts/assess-existing-project.md
+  7. Gates not fully adopted      → prompts/adopt-quality-gates.md, all stages, one pull request
+                                    each. Fix formatting and lint findings as the first stage.
+  8. New or empty project, no plan → prompts/plan-new-product.md (from my description).
+  9. No profile in docs/requirements.yml → prompts/choose-profile.md. Default: standard for
+                                    internal tools, production-saas for customer-facing products.
+ 10. Failing gates or CI          → prompts/fix-failing-gate.md
+ 11. Approved plan with ready tasks, or requirements that are PARTIAL or NO EVIDENCE
+                                  → prompts/deliver-plan.md (add the missing tests and evidence).
+ 12. All tasks done and verified  → prompts/security-review.md (fix what it finds), then
+                                    prompts/release.md for the next version.
+After each merge, re-check STEP 1 and continue. Stop only when nothing applies or everything
+left is blocked.
 
-STEP 3 – Keep going until nothing more can be done without me. Then give me one summary:
-  - Done: each pull request with its link and what it does.
-  - Waiting for me: each decision, in the order to make it, with your recommendation.
-  - Failed or blocked: what, why, and what would unblock it.
-  - Next: what will happen when I paste this prompt again after those decisions.
-If I also gave you a specific request below, do it after STEP 1 using prompts/implement-change.md,
-as long as nothing from STEP 2 items 1–6 is outstanding; otherwise do those first.
+STEP 3 – Final summary:
+  - Done: each merged pull request (link, one line), decisions taken (see docs/decisions.md),
+    releases created.
+  - Blocked: what, why, and the single thing that would unblock it.
+  - Current state: framework version, requirement outcomes (VERIFIED / PARTIAL / NO EVIDENCE
+    counts), last release.
+If I give a specific request below, do it after items 1–5 using prompts/implement-change.md.
 
 My request (optional):
 ```
 
-**What stays with you:** answering its questions, approving and merging pull requests, typing tokens into the terminal, tags and deployments. After you have merged what it opened, paste the same prompt again and it continues from where the project now stands.
+**To review every change before it merges instead,** change `MODE: autonomous` to `MODE: review` on the prompt's fourth line, and replace the "What autonomous mode means" block with: *"Open a pull request for each step and stop for my approval and merge; ask me before taking decisions."*
 
-The individual prompts in [prompts/](prompts/README.md) are the procedures this prompt follows. Use one directly only when you want just that step.
+**What it never does, in any mode:** weaken tests or gates to make something pass, add waivers, force-push, delete your data, run deployment commands, or ask for secrets in the chat. If the project uses the `enterprise-regulated` profile, high-risk (C4) changes still need a second administrator to approve them.
+
+The single-step prompts it follows are in [prompts/](prompts/README.md), for when you want just one step.

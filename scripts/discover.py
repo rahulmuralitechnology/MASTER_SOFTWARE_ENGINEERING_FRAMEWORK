@@ -79,6 +79,18 @@ TEST_PATTERNS = [
     )
 ]  # fmt: skip
 REQ_ID = re.compile(r"\b(?:BR|FR|NFR|SEC|AI|DEF)-\d{3,}\b")
+
+
+def _req_id(root: Path) -> re.Pattern[str]:
+    """Built-in ID prefixes plus the project's id_prefixes (2.3), if it declares any."""
+    try:
+        import requirements_model
+
+        return requirements_model.project_id_regex(root)
+    except Exception:  # noqa: BLE001 - discovery never fails on this
+        return REQ_ID
+
+
 EVIDENCE_TAG = re.compile(r"\[evidence:[a-z_]+\]|mark\.evidence\(")
 DEBT = re.compile(r"\b(TODO|FIXME|HACK|XXX)\b")
 LICENSE_HINTS = {
@@ -308,7 +320,7 @@ def discover(root: Path) -> dict[str, Any]:
         if any(p.search(r) for p in TEST_PATTERNS):
             tests.append(r)
             if text:
-                req_ids.update(REQ_ID.findall(text))
+                req_ids.update(_req_id(root).findall(text))
                 if EVIDENCE_TAG.search(text):
                     evidence_tagged += 1
         if lang and text:

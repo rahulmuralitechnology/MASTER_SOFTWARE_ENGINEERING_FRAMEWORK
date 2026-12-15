@@ -72,9 +72,11 @@ Paste **[prompts/assess-existing-project.md](prompts/assess-existing-project.md)
 
 ---
 
-## Step 3 — Enable automatic framework updates (GitHub projects)
+## Step 3 — Framework updates (no setup needed)
 
-Paste **[prompts/enable-automatic-updates.md](prompts/enable-automatic-updates.md)**. It checks the update workflow, walks you through creating the `FRAMEWORK_UPDATE_TOKEN` (you paste the token into a terminal prompt; Claude never sees it), runs the workflow once and reports the result.
+From 2.3 nothing needs setting up. The daily `framework-update` workflow checks for a new version. Without a token it opens one issue (label `framework-update`) with the migration report, because GitHub's built-in token cannot change workflow files and every update repins them. [START_HERE_PROMPT.md](START_HERE_PROMPT.md) sees the issue (or a newer version) and applies the update with your own `gh` login.
+
+**Optional:** to have the workflow open the update pull request itself, add a `FRAMEWORK_UPDATE_TOKEN` secret with [prompts/enable-automatic-updates.md](prompts/enable-automatic-updates.md). With a token, the workflow behaves as follows:
 
 `.github/workflows/framework-update.yml` runs daily and on demand (**Actions → framework-update → Run workflow**). When the framework's `production` branch moves, it:
 
@@ -121,7 +123,7 @@ Paste **[prompts/verify-connection.md](prompts/verify-connection.md)** after set
 | `framework-version` gate: *this is a shallow clone* | CI checked out with `fetch-depth: 1` | Use `fetch-depth: 0` in `actions/checkout` (the framework's reusable workflows already do) |
 | `framework-version` gate: *pins X, manifest says Y* | A workflow pin was edited by hand, or a new workflow was added unpinned | Re-run the update workflow, or set the pin to the manifest commit. Never edit the manifest to match a pin. |
 | `framework-version` gate: *VERSION is X but the manifest says Y* | Files under `engineering-framework/` were edited, or a bare `git subtree pull` was used | Revert changes under `engineering-framework/`, then run the updater |
-| Update PR opened but no CI ran | No `FRAMEWORK_UPDATE_TOKEN` | Add the token (Step 4), then re-run the update workflow |
+| An issue says a new version is available, but no PR | Expected without `FRAMEWORK_UPDATE_TOKEN` | Paste START_HERE_PROMPT.md; it applies the update |
 | Update workflow fails pushing `.github/workflows` | The token lacks the *Workflows* permission | Add *Workflows: read and write* to the App or token |
 | `connect.sh`: *Working tree is not clean* | Uncommitted changes | Commit or stash, then re-run |
 | `connect.sh`: *engineering-framework/ already exists* | Already connected | Use the update workflow or `framework_update.py` instead |
@@ -221,9 +223,9 @@ python3 engineering-framework/scripts/framework_check.py
 
 These commands produce the same result as Option A. Do **not** use `git subtree add … framework production` directly. That vendors whatever `production` points to at that moment, but records no exact commit, so CI pins and the vendored files can drift apart.
 
-### The update token (enable-automatic-updates)
+### The optional update token (enable-automatic-updates)
 
-Pull requests need a token so that CI runs on them.
+Only needed if you want the workflow itself to open update pull requests (otherwise it opens an issue).
 
 Pull requests created with the default `GITHUB_TOKEN` do **not** trigger other workflows, so CI would silently not run on update PRs. Create **one** of the following, scoped to this repository only:
 

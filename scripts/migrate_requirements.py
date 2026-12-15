@@ -33,6 +33,23 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 ID_RE = re.compile(r"^(BR|FR|NFR|SEC|AI|DEF)-\d{3,}$")
+# 2.3: project prefixes such as AUTH-01 or LV-01 are kept as they are and declared in id_prefixes.
+CUSTOM_ID_RE = re.compile(r"^([A-Z][A-Z0-9]{0,11})-\d{2,}$")
+BUILTIN = {"BR", "FR", "NFR", "SEC", "AI", "DEF"}
+SECURITY_PREFIX = re.compile(
+    r"AUTH|SEC|PERM|ACL|RBAC|CRYPT|AUDIT|PRIV|SESS|IAM|LOGIN|TOKEN|GDPR|PII",
+    re.IGNORECASE,
+)
+
+
+def custom_category(prefix: str, titles: list[str]) -> str:
+    """Category for a project prefix: security if its name or most titles say so."""
+    if SECURITY_PREFIX.search(prefix):
+        return "security"
+    sec = sum(bool(SECURITY_PREFIX.search(t)) for t in titles)
+    return "security" if titles and sec * 2 > len(titles) else "functional"
+
+
 DEPENDENCY_WORDS = re.compile(
     r"vulnerab|dependenc|audit|grype|cve|sca\b|supply.chain", re.IGNORECASE
 )
@@ -56,7 +73,8 @@ def parse_markdown(text: str) -> list[tuple[str, str, str]]:
     seen: set[str] = set()
     for line in text.splitlines():
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
-        if len(cells) >= 2 and ID_RE.fullmatch(cells[0]):
+        m = CUSTOM_ID_RE.fullmatch(cells[0]) if len(cells) >= 2 else None
+        if m and (ID_RE.fullmatch(cells[0]) or m.group(1) not in BUILTIN):
             if cells[0] in seen:  # v1.4.3 kept the last row; keep that behaviour
                 rows = [r for r in rows if r[0] != cells[0]]
             seen.add(cells[0])
@@ -64,8 +82,15 @@ def parse_markdown(text: str) -> list[tuple[str, str, str]]:
     return rows
 
 
-def classify(rid: str, title: str, verification: str) -> Entry:
+def classify(
+    rid: str, title: str, verification: str, prefixes: dict[str, str] | None = None
+) -> Entry:
     prefix = rid.split("-")[0]
+    custom = (prefixes or {}).get(prefix)
+    if custom == "security":
+        prefix = "SEC"
+    elif custom:
+        prefix = "FR"
     text = f"{title} {verification}"
     if prefix == "SEC":
         entry = Entry(rid, title, "high")
@@ -102,14 +127,20 @@ def quote(text: str) -> str:
     return '"' + text.replace("\\", "\\\\").replace('"', '\\"') + '"'
 
 
-def render(entries: list[Entry], source: Path) -> str:
+def render(prefixes: dict[str, str], entries: list[Entry], source: Path) -> str:
     lines = [
         f"# Migrated from {source.as_posix()} by scripts/migrate_requirements.py.",
         "# Review every '# REVIEW' comment, then delete the comments and the old Markdown file.",
         "# Spec: docs/specs/v1.5-technical-specification.md in the framework.",
         "schema_version: 1",
-        "requirements:",
     ]
+    if prefixes:
+        lines.append("id_prefixes:")
+        for k, v in sorted(prefixes.items()):
+            lines.append(
+                f"  {k}: {v}  # REVIEW category: guessed from the prefix and titles"
+            )
+    lines.append("requirements:")
     for e in entries:
         lines += [
             f"  - id: {e.rid}",
@@ -131,9 +162,15 @@ def migrate(source: Path, target: Path, force: bool = False) -> list[Entry]:
     rows = parse_markdown(source.read_text(encoding="utf-8"))
     if not rows:
         raise SystemExit(f"no requirement IDs found in {source}")
-    entries = [classify(*row) for row in rows]
+    titles: dict[str, list[str]] = {}
+    for rid, title, _ in rows:
+        head = rid.split("-")[0]
+        if head not in BUILTIN:
+            titles.setdefault(head, []).append(title)
+    prefixes = {k: custom_category(k, v) for k, v in titles.items()}
+    entries = [classify(*row, prefixes) for row in rows]
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(render(entries, source), encoding="utf-8")
+    target.write_text(render(prefixes, entries, source), encoding="utf-8")
     return entries
 
 

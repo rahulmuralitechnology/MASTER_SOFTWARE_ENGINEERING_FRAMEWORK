@@ -90,6 +90,10 @@ def read_approvals(path: Path | None) -> dict[str, dict[str, Any]]:
             raise SystemExit(
                 f"{path}: approval for {a['task']} needs approved_by (GitHub login) and pull_request (number)"
             )
+        if a.get("method", "review") not in ("review", "owner"):
+            raise SystemExit(
+                f"{path}: approval for {a['task']}: method must be review or owner"
+            )
         out[a["task"]] = a
     return out
 
@@ -192,7 +196,7 @@ def record(log: Path, task: str, result: str, reason: str) -> None:
 
 
 def make_approval_check(
-    approvals_file: Path, approvers_required: int = 1
+    approvals_file: Path, approvers_required: int = 1, owner_allowed: bool = False
 ) -> Callable[[dict[str, Any]], list[str]]:
     repo_path = (
         git("ls-files", "--full-name", str(approvals_file)) or ""
@@ -202,9 +206,24 @@ def make_approval_check(
     except apv.ApprovalError as exc:
         reason = str(exc)
         return lambda _a: [reason]
-    return lambda a: apv.verify(
-        fetch, repo, a["pull_request"], a["approved_by"], repo_path, approvers_required
-    )
+
+    def check(a: dict[str, Any]) -> list[str]:
+        owner = a.get("method") == "owner"
+        if owner and not owner_allowed:
+            return [
+                "the profile does not allow owner approval (owner_task_approval: false)"
+            ]
+        return apv.verify(
+            fetch,
+            repo,
+            a["pull_request"],
+            a["approved_by"],
+            repo_path,
+            approvers_required,
+            owner=owner,
+        )
+
+    return check
 
 
 # ---------------------------------------------------------------------------- guard
@@ -252,7 +271,8 @@ def guard(base: str, head: str) -> list[str]:
                 problems.append(f"{old_path}: test file deleted")
                 continue
             before, after = show(base, old_path) or "", show(head, path) or ""
-            lost_ids = set(REQ_ID.findall(before)) - set(REQ_ID.findall(after))
+            rx = rm.project_id_regex(Path.cwd())
+            lost_ids = set(rx.findall(before)) - set(rx.findall(after))
             if lost_ids:
                 problems.append(
                     f"{path}: requirement IDs removed from tests: {', '.join(sorted(lost_ids))}"
@@ -366,10 +386,12 @@ def main(argv: list[str] | None = None) -> int:
     check: Callable[[dict[str, Any]], list[str]] | None = None
     if args.verify_approvals:
         # The profile decides how many people other than the author must approve.
-        required = 1
+        required, owner_allowed = 1, False
         if args.requirements.is_file():
-            required = rm.load(args.requirements).policy.get("approvers_required", 1)
-        check = make_approval_check(args.approvals, required)
+            policy = rm.load(args.requirements).policy
+            required = policy.get("approvers_required", 1)
+            owner_allowed = bool(policy.get("owner_task_approval", False))
+        check = make_approval_check(args.approvals, required, owner_allowed)
     states = task_states(
         plan,
         trace,

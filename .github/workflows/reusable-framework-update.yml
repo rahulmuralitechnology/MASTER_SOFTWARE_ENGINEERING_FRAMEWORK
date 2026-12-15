@@ -6,11 +6,12 @@
 # then pushes the branch and opens or updates ONE pull request.
 # It never merges. Breaking updates get the "breaking-change" label.
 #
-# Token: pull requests opened with the default GITHUB_TOKEN do NOT trigger other workflows, so CI
-# would not run on the update PR. Pass a GitHub App installation token or a fine-grained PAT
-# (contents: write, pull-requests: write, workflows: write on this repository only) as the
-# update-token secret. Without it the PR is still opened, with a warning that CI must be started
-# manually. Changes to .github/workflows also require a token with the workflows permission.
+# Token (optional since 2.3): the default GITHUB_TOKEN cannot push changes to .github/workflows,
+# and every update repins them. Without an update-token this workflow therefore opens or updates
+# ONE issue (label framework-update) saying a new version is available, with the migration report.
+# The project's START_HERE prompt then applies the update with the developer's own gh login, so no
+# secret has to be set up. With an update-token (GitHub App or fine-grained PAT: contents,
+# pull-requests and workflows write) it pushes the branch and opens the update PR as before.
 name: reusable-framework-update
 
 on:
@@ -83,12 +84,23 @@ jobs:
           BREAKING: ${{ steps.update.outputs.breaking }}
         run: |
           body="$RUNNER_TEMP/framework-update-report.md"
+          gh label create framework-update --color 0e8a16 --description "Framework version update" --force >/dev/null
           if [ "$HAS_UPDATE_TOKEN" != "true" ]; then
-            { echo; echo "> **Warning:** opened with the default GITHUB_TOKEN, so CI did not start automatically."
-              echo "> Run CI manually (workflow_dispatch) before merging, and configure the update-token secret."; } >> "$body"
+            # No token: GITHUB_TOKEN cannot push workflow changes, so announce instead of pushing.
+            { echo; echo "---"; echo "To apply it, paste START_HERE_PROMPT.md (in the framework folder) into Claude Code at this repository's root."
+              echo "It updates on a branch, runs the gates and opens the pull request."; } >> "$body"
+            title="Engineering framework $NEW is available (current: $OLD)"
+            [ "$BREAKING" = "true" ] && title="$title (BREAKING)"
+            number="$(gh issue list --label framework-update --state open --json number --jq '.[0].number // empty')"
+            if [ -n "$number" ]; then
+              gh issue edit "$number" --title "$title" --body-file "$body"
+            else
+              gh issue create --title "$title" --body-file "$body" --label framework-update
+            fi
+            cat "$body" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
           fi
           git push --force origin "HEAD:refs/heads/$BRANCH"
-          gh label create framework-update --color 0e8a16 --description "Framework version update" --force >/dev/null
           labels="framework-update"
           if [ "$BREAKING" = "true" ]; then
             gh label create breaking-change --color b60205 --description "Requires migration and maintainer approval" --force >/dev/null

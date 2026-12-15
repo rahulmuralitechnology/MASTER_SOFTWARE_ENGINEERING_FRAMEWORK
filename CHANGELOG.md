@@ -2,6 +2,16 @@
 
 All notable changes to this framework are documented here. This project follows [Semantic Versioning](https://semver.org/).
 
+## [2.3.0] – 2026-12-15
+
+### Added
+- **Autonomous mode** (default) in `START_HERE_PROMPT.md`: the owner delegates decisions with safe defaults (recorded in `docs/decisions.md`), approval of the agent's own baselines, plans and conversions, merges after every required check passes, framework updates and release tags. It never weakens gates, adds waivers, force-pushes, deletes data, deploys or asks for secrets. `MODE: review` keeps the old behaviour.
+- **Project requirement ID prefixes:** `id_prefixes` in `requirements.yml` (for example `AUTH: security`) makes IDs such as `AUTH-01` valid everywhere (validator, schema, traceability, autopilot guard, discovery, impact). Declared prefixes need two or more digits; built-in ones cannot be redefined. `migrate_requirements.py` keeps project IDs and writes `id_prefixes` with a guessed category.
+- **Owner task approval:** `docs/approvals.yml` entries with `method: owner` are verified as merged by `approved_by`, who must administer the repository. Allowed where the profile sets `owner_task_approval: true` (standard, production-saas, ai-llm); not under enterprise-regulated. Waivers never accept it.
+
+### Changed
+- **No update token needed.** Without `FRAMEWORK_UPDATE_TOKEN` the update workflow opens one `framework-update` issue with the migration report instead of a pull request, because `GITHUB_TOKEN` cannot push workflow changes. The token remains optional for update pull requests.
+
 ## [2.2.0] – 2026-12-15
 
 ### Added

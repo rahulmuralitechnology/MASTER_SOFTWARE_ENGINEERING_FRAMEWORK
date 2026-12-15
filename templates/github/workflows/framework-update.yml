@@ -2,9 +2,10 @@
 # scripts/connect.sh installs this file pinned to the framework commit the project uses; the
 # update itself repins it, so never edit the SHA by hand.
 #
-# Required secret FRAMEWORK_UPDATE_TOKEN: a GitHub App installation token or fine-grained PAT for
-# THIS repository only, with contents: write, pull-requests: write and workflows: write.
-# Without it the PR is still opened, but CI will not start on it automatically.
+# No setup needed: without a secret it opens an issue when a new version is available, and the
+# START_HERE prompt applies it. Optional secret FRAMEWORK_UPDATE_TOKEN (GitHub App or fine-grained
+# PAT for THIS repository: contents, pull-requests and workflows write) makes it open the update
+# pull request itself instead.
 name: framework-update
 
 on:
