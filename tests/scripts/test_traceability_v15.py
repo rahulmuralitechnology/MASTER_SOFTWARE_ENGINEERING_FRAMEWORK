@@ -476,3 +476,90 @@ def test_legacy_auto_keeps_v143_defaults(tmp_path: Path) -> None:
     data = json.loads((tmp_path / "o.json").read_text())
     assert req(data, "SEC-001")["outcome"] == t.GATE_VERIFIED
     assert req(data, "NFR-001")["outcome"] == t.GATE_VERIFIED
+
+
+# --- evidence type from the test name (node:test, JUnit 5) ---------------------------------
+def named(name: str, status: str = "") -> str:
+    return f'<testcase classname="t" name="{name}">{status}</testcase>'
+
+
+def test_evidence_tag_in_test_name(tmp_path: Path) -> None:
+    cases = [
+        named("[SEC-001] [evidence:integration_test] logs in"),
+        named("[SEC-001] [evidence:security_test] rejects a forged token"),
+    ]
+    _, data = run(tmp_path, AUTH, cases)
+    assert req(data, "SEC-001")["outcome"] == t.VERIFIED
+
+
+def test_conflicting_evidence_types_are_an_error(tmp_path: Path) -> None:
+    cases = [
+        named("[SEC-001] [evidence:integration_test] [evidence:security_test] both")
+    ]
+    code, data = run(tmp_path, AUTH, cases)
+    assert any(
+        "conflicting evidence types" in e for e in req(data, "SEC-001")["errors"]
+    )
+    assert code == 1
+
+
+# --- AC-8: language parity --------------------------------------------------------------
+# The same logical results, as each stack's test runner writes them, must give the same
+# outcome for every requirement.
+PYTEST_JUNIT = """<testsuites><testsuite name="pytest">
+<testcase classname="tests.test_auth" name="test_login">
+  <properties><property name="requirements" value="SEC-001"/>
+  <property name="evidence_type" value="integration_test"/></properties></testcase>
+<testcase classname="tests.test_auth" name="test_forged_token">
+  <properties><property name="requirements" value="SEC-001"/>
+  <property name="evidence_type" value="security_test"/></properties></testcase>
+<testcase classname="tests.test_report" name="test_export">
+  <properties><property name="requirements" value="FR-001"/>
+  <property name="evidence_type" value="unit_test"/></properties>
+  <failure message="boom"/></testcase>
+</testsuite></testsuites>"""
+NODE_JUNIT = """<testsuites><testsuite name="test/auth.test.js">
+<testcase name="[SEC-001] [evidence:integration_test] logs in" classname="test" time="0.01"/>
+<testcase name="[SEC-001] [evidence:security_test] rejects a forged token" classname="test"/>
+<testcase name="[FR-001] [evidence:unit_test] exports a report" classname="test">
+  <failure message="boom" type="testCodeFailure"/></testcase>
+</testsuite></testsuites>"""
+SUREFIRE_JUNIT = """<testsuites><testsuite name="com.example.AuthTest" tests="3" failures="1">
+<testcase name="[SEC-001] [evidence:integration_test] logs in" classname="com.example.AuthTest"/>
+<testcase name="[SEC-001] [evidence:security_test] rejects a forged token" classname="com.example.AuthTest"/>
+<testcase name="[FR-001] [evidence:unit_test] exports a report" classname="com.example.ReportTest">
+  <failure message="boom" type="org.opentest4j.AssertionFailedError"/></testcase>
+</testsuite></testsuites>"""
+PARITY_REQS = (
+    AUTH
+    + """  - {id: FR-001, title: Export, risk: medium}
+  - {id: FR-002, title: Import, risk: low}
+"""
+)
+
+
+@pytest.mark.parametrize(
+    "junit_xml",
+    [PYTEST_JUNIT, NODE_JUNIT, SUREFIRE_JUNIT],
+    ids=["pytest", "node", "surefire"],
+)
+def test_ac8_same_results_same_outcomes_on_every_stack(
+    tmp_path: Path, junit_xml: str
+) -> None:
+    req_file = write(tmp_path / "requirements.yml", PARITY_REQS)
+    junit = tmp_path / "junit.xml"
+    junit.write_text(junit_xml, encoding="utf-8")
+    code = t.main(
+        ["--requirements", str(req_file), "--junit", str(junit), "--out-md", str(tmp_path / "o.md"),
+         "--out-json", str(tmp_path / "o.json"), "--strict", "--today", TODAY]
+    )  # fmt: skip
+    data = json.loads((tmp_path / "o.json").read_text())
+    summary = {
+        r["id"]: (r["outcome"], r["gate"], r["missing"]) for r in data["requirements"]
+    }
+    assert summary == {
+        "SEC-001": (t.VERIFIED, "ok", []),
+        "FR-001": (t.FAILED, "fail", ["unit_test or integration_test"]),
+        "FR-002": (t.NO_EVIDENCE, "fail", ["unit_test or integration_test"]),
+    }
+    assert code == 1

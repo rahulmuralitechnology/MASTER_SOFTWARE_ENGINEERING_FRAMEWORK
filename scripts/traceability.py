@@ -8,7 +8,8 @@ declares as mandatory has passed (docs/specs/v1.5-technical-specification.md).
 Evidence
   Tests, from JUnit XML. A testcase links to requirement IDs in its name ("[FR-001] ...")
   or in a JUnit property "requirements". Its evidence type comes from a JUnit property
-  "evidence_type" (for example integration_test).
+  "evidence_type" (pytest marker) or a tag in the test name, "[evidence:integration_test]"
+  (node:test, JUnit 5 display names, any runner). Two different types on one test is an error.
 
   Gate reports, passed as --evidence ID=KIND[@TYPE]:PATH[:PARAM]. The report is PARSED:
 
@@ -82,6 +83,7 @@ import evidence_manifest as em
 import requirements_model as rm
 
 ID_PATTERN = re.compile(r"\b(?:BR|FR|NFR|SEC|AI|DEF)-\d{3,}\b")
+EVIDENCE_TAG = re.compile(r"\[evidence:([a-z_]+)\]")
 
 # v1.5 outcomes
 VERIFIED = "VERIFIED"
@@ -387,6 +389,10 @@ def link_tests(rows: dict[str, Row], junit_paths: list[Path]) -> list[str]:
                     ids.update(ID_PATTERN.findall(prop.get("value", "")))
                 elif prop.get("name") == "evidence_type":
                     etype = (prop.get("value") or "").strip() or None
+            tagged = set(EVIDENCE_TAG.findall(case.get("name", "")))
+            if etype:
+                tagged.add(etype)
+            etype = "|".join(sorted(tagged)) if tagged else None  # "a|b" = conflicting
             for req_id in sorted(ids):
                 if req_id in rows:
                     rows[req_id].tests.append(TestResult(name, outcome_of(case), etype))
@@ -434,6 +440,11 @@ def assess(row: Row, today: dt.date, accept_unverified_waivers: bool) -> None:
             row.warnings.append(
                 f"test {t.name} declares no evidence_type; counted as unit_test"
             )
+        elif "|" in etype:
+            row.errors.append(
+                f"test {t.name} declares conflicting evidence types {etype!r}"
+            )
+            continue
         elif etype not in rm.EVIDENCE_TYPES:
             row.errors.append(f"test {t.name}: unknown evidence_type {etype!r}")
             continue
