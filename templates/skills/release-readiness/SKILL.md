@@ -11,7 +11,7 @@ Follows framework Sections 21, 27.3, 29.4, 29.5, 35, 36 and 41.
 
 **Functional**
 
-- [ ] All requirements in scope have linked passing tests (traceability report generated).
+- [ ] Every requirement in scope is VERIFIED, or WAIVED with an approved, unexpired waiver (traceability report generated). No PARTIAL at high or critical risk.
 - [ ] UAT or acceptance criteria signed off.
 
 **Technical**
@@ -27,7 +27,7 @@ Follows framework Sections 21, 27.3, 29.4, 29.5, 35, 36 and 41.
 - [ ] SBOM generated (SPDX/CycloneDX).
 - [ ] Artifacts signed and provenance attestation produced; signature verified.
 - [ ] Release SBOM registered for monitoring after release (Section 36.1).
-- [ ] Traceability matrix generated with `--strict` and evidence manifest attached (Sections 27.3 and 27.4).
+- [ ] Traceability matrix generated with `--strict` in CI (not a LOCAL run), with the evidence manifest bound to the release commit attached (Sections 27.3 and 27.4).
 
 **Quality**
 

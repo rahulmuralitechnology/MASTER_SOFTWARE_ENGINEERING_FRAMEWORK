@@ -5,6 +5,7 @@
 #   adoption           scaffold a fresh project per stack with scripts/adopt.sh and run its gates
 #   negative-tests     deliberately broken projects that the gates must reject at a named gate
 #   update-test        upgrade a connected project to synthetic newer framework releases
+#   migration-test     a v1.4.3 requirements.md project still passes, then migrates (v1.5 AC-9)
 name: framework-ci
 
 on:
@@ -199,3 +200,20 @@ jobs:
         run: git config --global user.name ci && git config --global user.email ci@example.invalid
       - name: Upgrade a connected project to synthetic newer framework releases
         run: tests/update/run.sh | tee -a "$GITHUB_STEP_SUMMARY"
+
+  migration-test:
+    needs: framework-scripts
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # adopt.sh vendors the framework with git subtree
+          persist-credentials: false
+      - name: Git identity for scaffolding commits
+        run: git config --global user.name ci && git config --global user.email ci@example.invalid
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: A v1.4.3 requirements.md project still passes, then migrates (AC-9)
+        run: tests/migration/run.sh | tee -a "$GITHUB_STEP_SUMMARY"

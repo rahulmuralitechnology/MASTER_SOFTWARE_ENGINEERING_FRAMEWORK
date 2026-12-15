@@ -24,7 +24,7 @@ This is a reusable, ISO-aligned engineering framework for Claude Code. It covers
 | `examples/` | Python, Node and Java sample services that the CI runs, as proof that the gates work. |
 | `templates/starters/` | Minimal starter projects per stack, scaffolded by `scripts/adopt.sh`. |
 | `tests/` | Unit tests for the scripts, and negative tests that deliberately broken projects must fail. |
-| `scripts/` | `gates/<stack>.sh` (the gates), `adopt.sh` (scaffold a new project), `traceability.py` (parsed-evidence traceability gate), `evidence_bundle.py` (manifest and zip for signing). |
+| `scripts/` | `gates/<stack>.sh` (the gates), `adopt.sh` (scaffold a new project), `traceability.py` (typed-evidence traceability gate), `requirements_model.py` (requirements validator), `evidence_manifest.py` (commit-bound provenance), `migrate_requirements.py` (v1.4 → v1.5), `evidence_bundle.py` (manifest and zip for signing). |
 | `templates/github/` | Caller workflows to copy, the conventions the gates expect, and the pull request template. |
 | `templates/governance/` | Exception record template. |
 | `CHANGELOG.md` | Version history. |
@@ -88,6 +88,14 @@ cd my-service && INSTALL=1 engineering-framework/scripts/gates/python.sh .
 
 See `templates/github/README.md` for the gate order, evidence kinds, signing and conventions.
 
+## What changed in 1.5 (summary)
+
+- **A requirement passes only when the evidence it declares has passed.** `docs/requirements.yml` gives each requirement a risk and an evidence contract. A clean scanner can no longer verify an authentication requirement; it needs tests. New outcomes PARTIAL and WAIVED, the CONTROL-FAILED flag, and risk-based enforcement (framework Section 27.3).
+- **Evidence is bound to its commit.** Every report is recorded with its hash, tool version and execution state; altered, stale, skipped or foreign reports fail.
+- **Node SAST** with pinned Semgrep and local, tested rules. Negative-test suites for all three stacks, including Java.
+- **Apache-2.0 license.**
+- **Migration:** `requirements.md` projects keep working with a deprecation warning; `scripts/migrate_requirements.py` converts them.
+
 ## What changed in 1.4.3 (summary)
 
 - **CLAUDE.md is filled from the codebase at setup.** The setup prompt makes Claude Code replace every template placeholder with facts from the repository. It runs safe commands to mark each one verified or failing, records the commit the facts were checked at, and asks `TODO(confirm)` questions instead of guessing. A project's own CLAUDE.md is changed only with approval.
@@ -103,7 +111,7 @@ See `templates/github/README.md` for the gate order, evidence kinds, signing and
 
 ## What changed in 1.3 (summary)
 
-- **Parsed traceability.** Coverage, Bandit, pip-audit, npm audit and SARIF reports are read and checked against thresholds. Each requirement gets one of four outcomes: GATE-VERIFIED, EVIDENCE LINKED, FAILED or NO EVIDENCE. Failed tests or gates can never produce a pass.
+- **Typed, commit-bound traceability.** Each requirement declares the evidence types that verify it. Coverage, SAST, dependency and SARIF reports are parsed and checked against thresholds, and bound to the commit through an evidence manifest. Outcomes: FAILED, VERIFIED, WAIVED, PARTIAL, NO EVIDENCE. Failed tests or gates can never produce a pass, and scanners never stand in for tests.
 - **Signed evidence.** The bundle (manifest, hashes, run metadata, zip) is attested with `actions/attest` (Sigstore) and verified with `gh attestation verify` in CI. `github.actor` is recorded as unverified metadata only.
 - **Java** reusable workflow and sample (Maven, JUnit 5, JaCoCo, SpotBugs and FindSecBugs, CycloneDX, Grype).
 - **Adoption and negative tests.** `scripts/adopt.sh` scaffolds clean projects that CI runs on every push. Six deliberately broken projects must be rejected at the named gate.

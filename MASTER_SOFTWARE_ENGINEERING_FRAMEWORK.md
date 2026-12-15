@@ -3,7 +3,7 @@
 
 **VERSION:** 1.4.3  
 **RELEASE DATE:** 2026-12-14  
-**CHANGES:** See CHANGELOG.md. Version 1.4 adds the Framework Update Manager: projects vendor the framework at one exact commit and receive updates only as reviewed pull requests (Section 45.1–45.2). Version 1.3 parses gate reports instead of checking that they exist, signs evidence bundles with Sigstore attestations, adds Java, starter projects, adoption tests and negative tests. Version 1.2 made the framework executable and verifiable. It adds CI templates that this repository runs on its own sample services, scripts that generate traceability and evidence, a fully verified standards register, and new rules for accessibility conformance evidence, API compatibility, migration rehearsal, monitoring SBOMs after release, flaky-test recovery and AI evaluation thresholds. Version 1.1 added automatic project-state detection, evidence-based enforcement, risk-based execution, Definitions of Done, measurable KPIs, AI/LLM engineering, data and multi-tenant governance, operational resilience, supply-chain evidence, exception management and a standards register, while preserving the Version 1.0 structure.  
+**CHANGES:** See CHANGELOG.md. Version 1.5 makes traceability trustworthy: each requirement declares the evidence that verifies it, scanners can no longer verify functional requirements, and every report is bound to the commit and run that produced it (Section 27.3). Version 1.4 adds the Framework Update Manager: projects vendor the framework at one exact commit and receive updates only as reviewed pull requests (Section 45.1–45.2). Version 1.3 parses gate reports instead of checking that they exist, signs evidence bundles with Sigstore attestations, adds Java, starter projects, adoption tests and negative tests. Version 1.2 made the framework executable and verifiable. It adds CI templates that this repository runs on its own sample services, scripts that generate traceability and evidence, a fully verified standards register, and new rules for accessibility conformance evidence, API compatibility, migration rehearsal, monitoring SBOMs after release, flaky-test recovery and AI evaluation thresholds. Version 1.1 added automatic project-state detection, evidence-based enforcement, risk-based execution, Definitions of Done, measurable KPIs, AI/LLM engineering, data and multi-tenant governance, operational resilience, supply-chain evidence, exception management and a standards register, while preserving the Version 1.0 structure.  
 **FRAMEWORK TYPE:** Universal, Reusable, Project-Level Engineering Framework  
 **EXECUTION ENVIRONMENT:** Claude Code  
 **APPLICABILITY:** Web Applications, Mobile Applications, Desktop Software, Enterprise Systems, SaaS, APIs, Microservices, ERP, CRM, Cloud Applications, Embedded Software and AI-Based Applications.
@@ -1634,14 +1634,34 @@ Use stable identifiers and carry them through the lifecycle:
 
 A requirement with no linked passing test is reported as **not verified**, not as complete.
 
-Reference implementation: `scripts/traceability.py` builds the matrix from any test runner's JUnit XML and from **parsed** gate reports (`--evidence ID=KIND:PATH[:PARAM]`; coverage, Bandit, pip-audit, npm audit and SARIF). It gives each requirement one of four outcomes:
+### 27.3.1 Requirement contracts (v1.5)
 
-- **GATE-VERIFIED:** the linked tests or parsed gates passed.
-- **EVIDENCE LINKED:** only unparsed files are linked.
-- **FAILED:** any linked test or gate failed. A passing test never masks a failing one.
-- **NO EVIDENCE:** nothing is linked.
+Each requirement declares the evidence that verifies it, in `docs/requirements.yml` (schema: `schemas/requirements.schema.json`; validator: `scripts/requirements_model.py`; example: `docs/requirements.example.yml`):
 
-A missing or malformed report fails its gate. GATE-VERIFIED is evidence for one run, not proof of correctness, so reviewers still judge whether the linked checks really exercise the requirement.
+- `risk`: low, medium, high or critical. Required.
+- `verification.required`: evidence types that must all pass. `any_of`: groups in which at least one type must pass. `supporting`: evidence that is reported but can never verify.
+- Without `required` or `any_of`, the category default applies: BR acceptance_test or e2e_test; FR unit_test or integration_test; SEC integration_test or security_test; AI evaluation; DEF regression_test. NFR has no default and must be declared.
+- Evidence types: verification (unit_test, integration_test, functional_test, e2e_test, regression_test, security_test, acceptance_test, evaluation), technical (coverage, sast, dependency_scan, secret_scan, performance_test) and governance (document, approval, adr). Governance evidence never verifies.
+- A scanner verifies only a requirement that lists its type as required (for example "no known vulnerable dependencies" requires `dependency_scan`). Never list a scanner as the required evidence for authentication, authorization, session handling, cryptography or audit logging. Those need tests.
+- `enforcement.waiver` (justification, owner, approved_by, expires, review_by) can cover missing evidence, never failed evidence.
+
+### 27.3.2 Reference implementation
+
+`scripts/traceability.py` builds the matrix from any test runner's JUnit XML and from **parsed** gate reports. Tests declare their evidence type with a JUnit property `evidence_type` (pytest: `@pytest.mark.evidence("integration_test")`) or a tag in the test name, `[evidence:integration_test]`. Reports are passed as `--evidence ID=KIND[@TYPE]:PATH[:PARAM]`, and `ID=AUTO` links a report only to requirements whose contract lists its type. Each requirement gets one outcome, first match wins:
+
+- **FAILED:** linked verification evidence failed. A passing test never masks a failing one.
+- **VERIFIED:** every required type and every any_of group has passing evidence.
+- **WAIVED:** the contract is unmet, but a valid waiver covers the missing evidence. Never counted as verified.
+- **PARTIAL:** some evidence passed, but a required type is missing.
+- **NO EVIDENCE:** nothing passed.
+
+Failed supporting evidence sets the **CONTROL-FAILED** flag without changing the outcome. With `--strict`, the gate fails on FAILED, NO EVIDENCE, configuration errors, undefined IDs and expired waivers, and on PARTIAL or CONTROL-FAILED at high or critical risk (warnings at low or medium).
+
+Every report must be listed in the run's evidence manifest (`scripts/evidence_manifest.py`) with a matching SHA-256, written during the run by a tool that actually ran, at the commit being evaluated. Otherwise it fails. A missing or malformed report fails its gate.
+
+VERIFIED is evidence for one run at one commit, not proof of correctness. Reviewers still judge whether the linked tests really exercise the requirement.
+
+Projects with a v1.4.x `docs/requirements.md` table keep the v1.4.3 rules and labels (GATE-VERIFIED, EVIDENCE LINKED) with a deprecation warning. `scripts/migrate_requirements.py` converts the table and flags every decision it cannot make for review. Markdown support ends in 2.0.
 
 ## 27.4 Evidence store
 
