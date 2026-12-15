@@ -33,8 +33,6 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-import yaml
-
 SCHEMA_VERSION = 1
 
 ID_RE = re.compile(r"^(BR|FR|NFR|SEC|AI|DEF)-\d{3,}$")
@@ -148,43 +146,53 @@ class RequirementSet:
 # --- YAML loading -------------------------------------------------------------------
 
 
-class _UniqueKeyLoader(yaml.SafeLoader):
-    """SafeLoader that rejects duplicate mapping keys (PyYAML keeps the last one)."""
-
-
-def _construct_mapping(
-    loader: _UniqueKeyLoader, node: yaml.MappingNode, deep: bool = False
-) -> dict[Any, Any]:
-    seen: set[Any] = set()
-    for key_node, _ in node.value:
-        key = loader.construct_object(key_node, deep=deep)
-        try:
-            duplicate = key in seen
-        except TypeError:
-            raise yaml.constructor.ConstructorError(
-                None, None, "mapping keys must be plain values", key_node.start_mark
-            ) from None
-        if duplicate:
-            raise yaml.constructor.ConstructorError(
-                None,
-                None,
-                f"duplicate key {key!r}",
-                key_node.start_mark,
-            )
-        seen.add(key)
-    return loader.construct_mapping(node, deep=deep)
-
-
-_UniqueKeyLoader.add_constructor(
-    yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, _construct_mapping
-)
-
-
 def _load_yaml(path: Path) -> Any:
+    """Parse YAML with a SafeLoader that rejects duplicate keys.
+
+    PyYAML is imported here, not at module level, so legacy Markdown projects keep
+    working on runners where only the standard library is installed.
+    """
     try:
-        # _UniqueKeyLoader subclasses SafeLoader: no arbitrary object construction.
+        import yaml
+    except ImportError:
+        raise RequirementsError(
+            [
+                (
+                    f"{path}: PyYAML is required for requirements.yml; "
+                    "install it with: pip install -r <framework>/scripts/requirements.txt"
+                )
+            ]
+        ) from None
+
+    class UniqueKeyLoader(yaml.SafeLoader):
+        """SafeLoader that rejects duplicate mapping keys (PyYAML keeps the last one)."""
+
+    def construct_mapping(
+        loader: UniqueKeyLoader, node: yaml.MappingNode, deep: bool = False
+    ) -> dict[Any, Any]:
+        seen: set[Any] = set()
+        for key_node, _ in node.value:
+            key = loader.construct_object(key_node, deep=deep)
+            try:
+                duplicate = key in seen
+            except TypeError:
+                raise yaml.constructor.ConstructorError(
+                    None, None, "mapping keys must be plain values", key_node.start_mark
+                ) from None
+            if duplicate:
+                raise yaml.constructor.ConstructorError(
+                    None, None, f"duplicate key {key!r}", key_node.start_mark
+                )
+            seen.add(key)
+        return loader.construct_mapping(node, deep=deep)
+
+    UniqueKeyLoader.add_constructor(
+        yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, construct_mapping
+    )
+    try:
+        # UniqueKeyLoader subclasses SafeLoader: no arbitrary object construction.
         text = path.read_text(encoding="utf-8")
-        return yaml.load(text, Loader=_UniqueKeyLoader)  # nosec B506
+        return yaml.load(text, Loader=UniqueKeyLoader)  # nosec B506
     except yaml.YAMLError as exc:
         raise RequirementsError([f"{path}: invalid YAML: {exc}"]) from exc
 

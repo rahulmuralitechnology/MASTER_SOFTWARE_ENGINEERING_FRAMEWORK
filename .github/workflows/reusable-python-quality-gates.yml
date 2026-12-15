@@ -58,6 +58,8 @@ jobs:
           python-version: ${{ inputs.python-version }}
           cache: pip
           cache-dependency-path: ${{ inputs.app-dir }}/requirements-dev.txt
+      - name: Framework script dependencies (pinned)
+        run: python3 -m pip install -r "${{ github.workspace }}/${{ inputs.framework-scripts-dir }}/requirements.txt"
       - name: Quality gates
         env:
           INSTALL: "1"
