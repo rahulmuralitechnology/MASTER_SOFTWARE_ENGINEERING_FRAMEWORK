@@ -147,7 +147,7 @@ jobs:
   negative-tests:
     needs: framework-scripts
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45 # all-java scaffolds and builds six Maven projects
     strategy:
       fail-fast: false
       matrix:
