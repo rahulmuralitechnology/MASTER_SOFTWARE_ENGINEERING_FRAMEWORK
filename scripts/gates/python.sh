@@ -18,7 +18,7 @@ rm -rf reports && mkdir -p reports
 
 framework_version_gate
 if [ "${INSTALL:-0}" = 1 ]; then  # optional: install pinned tooling and the project first
-  gate install bash -c "python3 -m pip install -q -r requirements-dev.txt && python3 -m pip install -q -e ."
+  gate install bash -c "python3 -m pip install -q -r \"$FRAMEWORK_SCRIPTS/requirements.txt\" -r requirements-dev.txt && python3 -m pip install -q -e ."
 fi
 gate format ruff format --check .
 gate lint ruff check .
