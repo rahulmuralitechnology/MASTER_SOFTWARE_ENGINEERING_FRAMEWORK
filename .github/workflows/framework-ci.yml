@@ -117,6 +117,8 @@ jobs:
         if: matrix.stack == 'java'
         id: grype
         uses: anchore/scan-action/download-grype@82049099348cd4edcc94d22cafd8f1e9f8493321 # v7.4.3
+      - name: Framework script dependencies (pinned)
+        run: python3 -m pip install -r scripts/requirements.txt
       - name: Scaffold a fresh project outside the framework tree
         run: scripts/adopt.sh "${{ matrix.stack }}" "$RUNNER_TEMP/new-project"
       - name: Run the scaffolded project's own gates
@@ -156,6 +158,8 @@ jobs:
         if: matrix.suite == 'all-node'
         with:
           node-version: "22"
+      - name: Framework script dependencies (pinned)
+        run: python3 -m pip install -r scripts/requirements.txt
       - name: Deliberately broken projects must be rejected at the expected gate
         run: tests/negative/run.sh "${{ matrix.suite }}" | tee -a "$GITHUB_STEP_SUMMARY"
 
