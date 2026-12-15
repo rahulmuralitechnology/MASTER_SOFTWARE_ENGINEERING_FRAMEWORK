@@ -58,7 +58,7 @@ def test_user_docs_have_no_manual_setup_steps() -> None:
     """Setup commands may appear only in the reference section of the integration guide."""
     readme = (ROOT / "README.md").read_text()
     usage = readme[
-        readme.index("## How to use it") : readme.index("## What changed in")
+        readme.index("## Quick start") : readme.index("## How it works")
     ]
     guide = (ROOT / "EXISTING_PROJECT_INTEGRATION.md").read_text()
     steps = guide[: guide.index("## Reference: what the prompts run")]

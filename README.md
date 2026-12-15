@@ -1,128 +1,195 @@
 # Master Software Engineering Framework for Claude Code
 
-**Version 1.4.3** · [Changelog](CHANGELOG.md) · [Standards register](STANDARDS_REGISTER.md) · [![framework-ci](https://github.com/rahulmuralitechnology/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK/actions/workflows/framework-ci.yml/badge.svg?branch=production)](https://github.com/rahulmuralitechnology/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK/actions/workflows/framework-ci.yml)
+**Version 2.2.0** · [Changelog](CHANGELOG.md) · [Standards register](STANDARDS_REGISTER.md) · [Apache-2.0](LICENSE) · [![framework-ci](https://github.com/rahulmuralitechnology/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK/actions/workflows/framework-ci.yml/badge.svg?branch=production)](https://github.com/rahulmuralitechnology/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK/actions/workflows/framework-ci.yml)
 
-This is a reusable, ISO-aligned engineering framework for Claude Code. It covers requirements, architecture, development, secure SDLC, QA, DevOps, operations, compliance and maintenance. Version 1.1 made the framework **measurable and enforceable**. Version 1.2 made it **executable**. Version 1.3 makes the evidence **trustworthy and the adoption tested**: gate reports are parsed rather than just checked to exist, evidence bundles are Sigstore-signed and verified, and every push scaffolds fresh Python, Node and Java projects and runs their gates. It also checks that deliberately broken projects are rejected.
+An engineering framework that makes Claude Code build software the way a disciplined engineering organisation would. It covers requirements, architecture, secure development, testing, CI/CD, releases and operations, for new and existing projects.
 
+It does more than describe good practice. It enforces it:
 
-> **Easiest: let Claude Code do it.** Paste the prompt from **[CLAUDE_CODE_SETUP_PROMPT.md](CLAUDE_CODE_SETUP_PROMPT.md)** into Claude Code in any project folder, new or existing. Claude detects the situation, connects the framework, verifies it and runs the assessment, and asks before pushing or changing code.
->
-> **Connecting an existing project?** Start with **[EXISTING_PROJECT_INTEGRATION.md](EXISTING_PROJECT_INTEGRATION.md)**. It is a step-by-step guide covering copy-and-paste commands, Claude Code setup, automatic update pull requests, the assessment prompt, update handling and troubleshooting.
+- **Every requirement needs proof.** A requirement passes only when the evidence it declares (unit, integration or end-to-end tests, coverage, security scans) has actually passed on that commit. A clean scanner can't stand in for an authentication test.
+- **Quality gates run in CI** for Python, Node and Java. They cover tests, coverage, static security analysis, dependency scanning, SBOMs, secret scanning and traceability, with signed evidence for every run.
+- **Claude Code works within limits.** It plans before coding, classifies every change by risk, can't weaken tests or gates to make them pass, and waits for human approval where it matters.
+- **Projects stay current.** Each project pins the framework at one exact version and receives updates only as reviewed pull requests.
+
+---
+
+## Quick start: one prompt
+
+1. Open a terminal in your project folder. It can be empty, a new project, an existing codebase, or one already connected to an older framework version.
+2. Start Claude Code: `claude`
+3. Paste the prompt from **[START_HERE_PROMPT.md](START_HERE_PROMPT.md)**. To ask for something specific, add it on the prompt's last line (for example, "add email verification").
+
+That's it. Claude Code then:
+
+1. **Checks where the project stands:** connected or not, framework version, requirements, assessment, plan, gates, CI status, open update pull requests. It shows you a table of what it found.
+2. **Does everything that applies, in order:** connects or updates the framework, converts old requirements, assesses existing code or plans a new product, adds the quality gates, fixes failing checks, builds the approved plan and prepares releases.
+3. **Stops for your decisions:** every change arrives as a pull request. It ends with a summary of what it did, what is waiting for you (with its recommendation), and what is blocked.
+
+After you merge its pull requests, **paste the same prompt again**. It continues from where the project now stands.
+
+### What stays with you
+
+| You | Claude Code |
+| --- | --- |
+| Describe the product and answer its questions | Works out what needs doing and does it |
+| Approve plans, assessments, high-risk (C4) changes and waivers | Opens a pull request for each and explains the risk |
+| Merge pull requests | Never merges or pushes to the main branch |
+| Type tokens into the terminal when asked | Never asks for secrets in the chat |
+| Create release tags and deploy | Prepares the release readiness record |
+
+---
+
+## Single-step prompts
+
+The one prompt follows these. Use one directly when you want just that step. Full index: [prompts/README.md](prompts/README.md).
+
+| Stage | I want to… | Prompt |
+| --- | --- | --- |
+| Set up | Connect the framework only | [CLAUDE_CODE_SETUP_PROMPT.md](CLAUDE_CODE_SETUP_PROMPT.md) |
+| | Check that the connection is healthy | [verify-connection.md](prompts/verify-connection.md) |
+| Stay current | Update to the latest version now | [update-framework.md](prompts/update-framework.md) |
+| | Get automatic update pull requests | [enable-automatic-updates.md](prompts/enable-automatic-updates.md) |
+| | Handle an update pull request | [handle-update-pr.md](prompts/handle-update-pr.md) |
+| Existing project | Assess it (read-only baseline) | [assess-existing-project.md](prompts/assess-existing-project.md) |
+| | Add the quality gates in stages | [adopt-quality-gates.md](prompts/adopt-quality-gates.md) |
+| | Convert `requirements.md` to `requirements.yml` | [migrate-requirements.md](prompts/migrate-requirements.md) |
+| New project | Plan a product from one description | [plan-new-product.md](prompts/plan-new-product.md) |
+| Build | Build the approved plan autonomously | [deliver-plan.md](prompts/deliver-plan.md) |
+| | Implement a feature or fix a bug | [implement-change.md](prompts/implement-change.md) |
+| | Fix a failing gate | [fix-failing-gate.md](prompts/fix-failing-gate.md) |
+| Govern | Choose an engineering profile | [choose-profile.md](prompts/choose-profile.md) |
+| | Get an approval or a waiver | [record-approval.md](prompts/record-approval.md) |
+| | Run a security review | [security-review.md](prompts/security-review.md) |
+| | Verify a signed evidence bundle | [verify-evidence.md](prompts/verify-evidence.md) |
+| Release | Prepare a release | [release.md](prompts/release.md) |
+| Leave | Remove the framework | [disconnect.md](prompts/disconnect.md) |
+
+---
+
+## How it works
+
+### The lifecycle
+
+```
+New product ──► plan (brief, requirements, ADRs, architecture, plan.yml) ──► you approve ─┐
+                                                                                         ├─► build task by task ──► gates ──► release readiness ──► you tag and deploy
+Existing code ──► discover ──► baseline and findings ──► you approve ──► adopt gates ────┘
+```
+
+Details: [docs/workflows/end-to-end.md](docs/workflows/end-to-end.md). A worked greenfield example: [docs/examples/greenfield-employee-management/](docs/examples/greenfield-employee-management/).
+
+### Requirements and evidence
+
+Each project keeps `docs/requirements.yml` (schema: [schemas/requirements.schema.json](schemas/requirements.schema.json), example: [docs/requirements.example.yml](docs/requirements.example.yml)). Every requirement has a **risk** (low to critical) and the **evidence types** that verify it. The traceability gate gives each requirement one outcome:
+
+| Outcome | Meaning |
+| --- | --- |
+| VERIFIED | All required evidence passed on this commit |
+| FAILED | Some evidence failed. Always blocks |
+| PARTIAL | Some required evidence is missing. Blocks at high risk (and above, depending on the profile) |
+| NO EVIDENCE | Nothing verifies it |
+| WAIVED | Missing evidence accepted for a limited time, approved by someone other than the author |
+
+A **CONTROL-FAILED** flag marks a security control whose own test failed. Every report is bound to its commit through an evidence manifest, so stale, altered or borrowed reports fail. Rules: framework Section 27.3.
+
+### Change classes
+
+Claude Code classifies every change from C1 (cosmetic) to C5 (emergency) and runs the checks that class requires (framework Section 28). C4 changes (authentication, payments, personal data, infrastructure) need your approval before work starts. `scripts/impact.py` shows what a change affects and suggests its class.
+
+### Engineering profiles
+
+Declare one with `profile:` in `requirements.yml`. The profile decides what blocks the gate.
+
+| Profile | For |
+| --- | --- |
+| `standard` | Internal tools and early products |
+| `production-saas` | Customer-facing services |
+| `enterprise-regulated` | Regulated work. Medium-risk PARTIAL blocks, and waivers need two approvers |
+| `ai-llm` | Products built on AI models, with evaluation evidence |
+
+`scripts/standards.py coverage --profile <name>` shows which of the 12 registered standards ([standards/registry.yml](standards/registry.yml)) are enforced, partly enforced or reference-only. It never claims conformance.
+
+### Autonomous delivery
+
+`scripts/autopilot.py status` tells Claude Code which plan tasks it may start. A task is done only when its requirements are VERIFIED. C4 tasks wait for approval, production work is human-only, and repeated failures escalate to you. `autopilot.py guard` blocks any change that weakens verification. Approvals count only when someone other than the author approved the merged pull request on GitHub.
+
+### Quality gates per stack
+
+| Stack | Tests and coverage | Security analysis | Dependencies and SBOM |
+| --- | --- | --- | --- |
+| Python | pytest, coverage | Bandit | pip-audit, CycloneDX |
+| Node | Format, lint, typecheck, `npm test` (JUnit and lcov coverage) | Semgrep (pinned local rules) | npm audit, CycloneDX |
+| Java | JUnit 5, JaCoCo | SpotBugs with FindSecBugs | Grype, CycloneDX |
+
+All stacks also run a secret scan, the framework-version check and traceability. Evidence bundles are signed with Sigstore attestations. Details: [templates/github/README.md](templates/github/README.md).
+
+### Framework updates
+
+A connected project vendors the framework in `engineering-framework/` at one exact commit, recorded in `.engineering-framework.json`. The `framework-version` gate fails if the folder, the manifest and the CI pins disagree. A scheduled workflow opens one pull request per new version with a migration report, labelled `breaking-change` for major versions. Updates are never merged automatically. Guide: [EXISTING_PROJECT_INTEGRATION.md](EXISTING_PROJECT_INTEGRATION.md).
+
+### Claude Code skills
+
+Setup installs these into `.claude/skills/`. Updates never overwrite a skill you have customised.
+
+| Skill | Used for |
+| --- | --- |
+| `feature-delivery` | Features, fixes and refactoring with evidence |
+| `existing-project-audit` | Assessing an existing codebase |
+| `greenfield-planning` | Turning one product description into an approved plan |
+| `autonomous-delivery` | Working through the approved plan within limits |
+| `security-review` | Security-sensitive changes and reviews |
+| `release-readiness` | Deciding whether a version can ship |
+| `ai-feature-evaluation` | Features that use AI models |
+
+---
 
 ## Repository contents
 
-| File / folder | Purpose |
-|---|---|
-| `MASTER_SOFTWARE_ENGINEERING_FRAMEWORK.md` | The full framework (Sections 0–45). Use it as the detailed reference. |
-| `START_HERE_PROMPT.md` | The one prompt for any project: finds what is needed and does it. |
-| `CLAUDE_CODE_SETUP_PROMPT.md` | One prompt that makes Claude Code connect and set up any project, new or existing. |
-| `EXISTING_PROJECT_INTEGRATION.md` | How to connect an existing project to the framework and keep it updated. |
-| `EXISTING_SOFTWARE_PROJECT.md` | Detailed audit-and-adoption procedure for existing or partially built projects. Applied automatically by Section 0. |
-| `STANDARDS_REGISTER.md` | Edition, status and verification date for each referenced standard. |
-| `templates/CLAUDE.md` | Concise project instruction file to generate for each project. |
-| `templates/skills/` | Starter Claude Code skills for feature delivery, audits, security review, release readiness and AI evaluation. |
-| `.github/workflows/` | Reusable quality-gate workflows (Python, Node, secret scan) and this repository's own CI. |
-| `examples/` | Python, Node and Java sample services that the CI runs, as proof that the gates work. |
-| `templates/starters/` | Minimal starter projects per stack, scaffolded by `scripts/adopt.sh`. |
-| `tests/` | Unit tests for the scripts, and negative tests that deliberately broken projects must fail. |
-| `scripts/` | `gates/<stack>.sh` (the gates), `adopt.sh` (scaffold a new project), `traceability.py` (typed-evidence traceability gate), `requirements_model.py` (requirements validator), `evidence_manifest.py` (commit-bound provenance), `migrate_requirements.py` (v1.4 → v1.5), `evidence_bundle.py` (manifest and zip for signing). |
-| `templates/github/` | Caller workflows to copy, the conventions the gates expect, and the pull request template. |
-| `templates/governance/` | Exception record template. |
-| `CHANGELOG.md` | Version history. |
+| Path | Purpose |
+| --- | --- |
+| [START_HERE_PROMPT.md](START_HERE_PROMPT.md) | The one prompt for any project |
+| [prompts/](prompts/README.md) | Single-step prompts it follows |
+| [CLAUDE_CODE_SETUP_PROMPT.md](CLAUDE_CODE_SETUP_PROMPT.md) | Connect and set up a project |
+| [MASTER_SOFTWARE_ENGINEERING_FRAMEWORK.md](MASTER_SOFTWARE_ENGINEERING_FRAMEWORK.md) | The full framework (Sections 0–45), the detailed reference |
+| [EXISTING_PROJECT_INTEGRATION.md](EXISTING_PROJECT_INTEGRATION.md) | Connecting existing projects, updates and troubleshooting |
+| [EXISTING_SOFTWARE_PROJECT.md](EXISTING_SOFTWARE_PROJECT.md) | Detailed audit procedure for existing projects |
+| [STANDARDS_REGISTER.md](STANDARDS_REGISTER.md), `standards/` | Referenced standards with editions, verification dates and enforcement status |
+| `profiles/` | The four engineering profiles |
+| `schemas/` | JSON schema for `requirements.yml` |
+| `scripts/` | Gates (`gates/<stack>.sh`), traceability, requirements validation, evidence manifest and bundles, migration, discovery, baseline, impact, planning, autopilot, approvals, release, standards coverage, framework connect, update and check |
+| `.github/workflows/` | Reusable quality-gate, secret-scan and update workflows, and this repository's own CI |
+| `templates/` | `CLAUDE.md`, skills, CI caller workflows, Semgrep rules, starter projects and governance templates |
+| `examples/` | Python, Node and Java sample services that CI runs as proof the gates work |
+| `docs/` | Lifecycle guide, greenfield example, specifications and release records |
+| `tests/` | Script tests, negative tests (broken projects must fail the named gate), migration, update and Semgrep rule tests |
 
-## How to use it: one prompt
+## How the framework tests itself
 
-Open Claude Code at your project's root (`claude`) and paste **[START_HERE_PROMPT.md](START_HERE_PROMPT.md)**. That's the whole procedure, for an empty folder, a new project, an existing project or one on an older framework version.
+On every push, this repository's CI (14 jobs) runs the gates on the three sample services, scaffolds a fresh project per stack and runs its gates, checks that deliberately broken projects are rejected for the right reason, and tests requirements migration, brownfield discovery, framework updates and every script.
 
-It checks where the project stands (connected? up to date? requirements, baseline, plan, gates, CI?) and does everything that applies in the right order: connects or updates the framework, migrates requirements, assesses existing code, plans a new product, adopts the gates, fixes failing checks, builds the approved plan and prepares releases. Each change arrives as a pull request. It stops only for your decisions and ends with a list of them. After you merge, paste it again and it carries on. Add a specific request at the end of the prompt ("add email verification") and it does that too.
+## Version history
 
-**What stays with you:** answering its questions, approving and merging pull requests, typing tokens into the terminal (never the chat), tags and deployments.
+| Version | Highlights |
+| --- | --- |
+| 2.2 | One prompt for every situation ([START_HERE_PROMPT.md](START_HERE_PROMPT.md)) |
+| 2.1 | Every process is a copy-paste prompt ([prompts/](prompts/README.md)); no manual setup steps |
+| 2.0 | End-to-end lifecycle; approvals verified against GitHub reviews; evidence-based release readiness |
+| 1.9 | Autonomous delivery within enforced limits (`autopilot.py`) |
+| 1.8 | Greenfield planning from one prompt (`plan.py`) |
+| 1.7 | Engineering profiles and a standards registry with honest coverage |
+| 1.6 | Brownfield discovery, baseline and change-impact tools |
+| 1.5 | Typed evidence contracts, commit-bound provenance, Node SAST, Apache-2.0 |
+| 1.4 | Framework Update Manager: pinned versions and reviewed update pull requests |
+| 1.3 | Parsed gate reports, signed evidence, Java, adoption and negative tests |
+| 1.2 | Executable CI gates and sample services |
+| 1.1 | Measurable, enforceable framework: change classes, Definitions of Done, AI/LLM, data governance |
 
-The single-step prompts it follows are in [prompts/](prompts/README.md), for when you want only one step. How it works underneath: [EXISTING_PROJECT_INTEGRATION.md](EXISTING_PROJECT_INTEGRATION.md), [templates/github/README.md](templates/github/README.md), [docs/workflows/end-to-end.md](docs/workflows/end-to-end.md).
-
-## What changed in 2.0 (summary)
-
-- **One prompt for everything** ([START_HERE_PROMPT.md](START_HERE_PROMPT.md), 2.2): detects the project's state and runs every process that applies.
-
-- **Every process is a copy-paste prompt** ([prompts/](prompts/README.md)); no manual setup steps.
-
-- **End to end.** One prompt (`greenfield-planning`) or an existing codebase (`existing-project-audit`) leads to an approved plan, autonomous delivery within limits (`autonomous-delivery`), and a release decided by evidence (`scripts/release.py`). See `docs/workflows/end-to-end.md`.
-- **Approvals verified on GitHub.** Waivers and C4 task approvals count only when a person other than the author approved the merged pull request that recorded them. The enterprise profile requires two approvers.
-
-## What changed in 1.9 (summary)
-
-- **Autonomous delivery within limits.** `scripts/autopilot.py status` tells the agent which tasks it may start (done only when VERIFIED; C4 waits for approval; production work is human-only; repeated failures escalate). `autopilot.py guard` blocks changes that weaken verification. The `autonomous-delivery` skill runs the loop.
-
-## What changed in 1.8 (summary)
-
-- **Greenfield planning.** The `greenfield-planning` skill turns one product prompt into a brief, `requirements.yml`, ADRs, architecture and a delivery plan; `scripts/plan.py` proves the plan covers every requirement and orders the work. Nothing is coded until a person approves the plan. See `docs/examples/greenfield-employee-management/`.
-
-## What changed in 1.7 (summary)
-
-- **Engineering profiles** (`standard`, `production-saas`, `enterprise-regulated`, `ai-llm`) set what blocks the gate and the minimum risk per category, declared with `profile:` in `requirements.yml`.
-- **A focused standards registry** of 12 standards, each marked implemented, partial or reference-only and tied to the framework files that enforce it. `scripts/standards.py coverage --profile …` shows the real coverage; it never claims conformance.
-
-## What changed in 1.6 (summary)
-
-- **Brownfield tools.** `scripts/discover.py` inventories an existing project without changing it; `scripts/baseline.py` turns that into a draft assessment, findings register and plan; `scripts/impact.py` shows what a change affects (dependents, tests, requirements) and suggests its change class. The existing-project-audit skill uses all three.
-
-## What changed in 1.5 (summary)
-
-- **A requirement passes only when the evidence it declares has passed.** `docs/requirements.yml` gives each requirement a risk and an evidence contract. A clean scanner can no longer verify an authentication requirement; it needs tests. New outcomes PARTIAL and WAIVED, the CONTROL-FAILED flag, and risk-based enforcement (framework Section 27.3).
-- **Evidence is bound to its commit.** Every report is recorded with its hash, tool version and execution state; altered, stale, skipped or foreign reports fail.
-- **Node SAST** with pinned Semgrep and local, tested rules. Negative-test suites for all three stacks, including Java.
-- **Apache-2.0 license.**
-- **Migration:** `requirements.md` projects keep working with a deprecation warning; `scripts/migrate_requirements.py` converts them.
-
-## What changed in 1.4.3 (summary)
-
-- **CLAUDE.md is filled from the codebase at setup.** The setup prompt makes Claude Code replace every template placeholder with facts from the repository. It runs safe commands to mark each one verified or failing, records the commit the facts were checked at, and asks `TODO(confirm)` questions instead of guessing. A project's own CLAUDE.md is changed only with approval.
-
-## What changed in 1.4.2 (summary)
-
-- **Claude Code skills are installed automatically.** Setup puts the five framework skills in `.claude/skills/`, and updates add new skills and refresh unmodified ones. Customized project skills are never overwritten.
-
-## What changed in 1.4 (summary)
-
-- **Framework Update Manager.** `connect.sh` and `adopt.sh` vendor the framework at one exact commit. A `framework-version` gate keeps the manifest, subtree and workflow pins in lockstep. A scheduled workflow opens one reviewed update PR with a migration report and a breaking-change label.
-- **Upgrade test.** CI runs a full upgrade path, including a breaking release, a minor release, drift detection and a refused downgrade.
-
-## What changed in 1.3 (summary)
-
-- **Typed, commit-bound traceability.** Each requirement declares the evidence types that verify it. Coverage, SAST, dependency and SARIF reports are parsed and checked against thresholds, and bound to the commit through an evidence manifest. Outcomes: FAILED, VERIFIED, WAIVED, PARTIAL, NO EVIDENCE. Failed tests or gates can never produce a pass, and scanners never stand in for tests.
-- **Signed evidence.** The bundle (manifest, hashes, run metadata, zip) is attested with `actions/attest` (Sigstore) and verified with `gh attestation verify` in CI. `github.actor` is recorded as unverified metadata only.
-- **Java** reusable workflow and sample (Maven, JUnit 5, JaCoCo, SpotBugs and FindSecBugs, CycloneDX, Grype).
-- **Adoption and negative tests.** `scripts/adopt.sh` scaffolds clean projects that CI runs on every push. Six deliberately broken projects must be rejected at the named gate.
-- **Standards register.** All fifteen industry frameworks now have dated verification records. The check found OWASP LLM Top 10 2026, CWE 5.0 and NIST's draft AI RMF 2.0.
-
-## What changed in 1.2 (summary)
-
-- Executable CI: reusable Python and Node quality gates plus a secret scan, with every action pinned to a commit SHA. The repository runs them on itself (Section 30.4).
-- Sample services in `examples/` that demonstrate traceability, coverage, SAST, dependency scanning and SBOM generation end to end.
-- Evidence automation: `scripts/traceability.py --strict` and `scripts/evidence_bundle.py` (Sections 27.3 and 27.4).
-- A fully verified standards register with direct links, including new editions found during the check (27017:2026, 27018:2025).
-- New rules for accessibility conformance evidence (11.7.1), API compatibility (9.1), migration rehearsal (9.2), licence policy (30.5), flaky-test quarantine and recovery (31.3), AI release thresholds and oversight controls (33.4.1, 33.9) and SBOM monitoring after release (36.1).
-
-## What changed in 1.1 (summary)
-
-- One prompt for new, existing and partially built projects (Section 0).
-- Evidence-based engineering and requirement-to-test traceability (Section 27).
-- Risk-based execution with change classes and a mandatory-checks matrix (Section 28).
-- Definitions of Done for features, bug fixes, security fixes, releases and deployments (Section 29).
-- CI/CD policy gates (Section 30) and DORA and quality metrics (Section 31).
-- Architecture fitness functions (Section 32).
-- AI/LLM engineering lifecycle (Section 33).
-- Data governance and multi-tenant SaaS (Section 34).
-- Operational resilience (Section 35).
-- Supply-chain evidence (Section 36), security SLAs (Section 37) and exception management (Section 38).
-- i18n (Section 39), FinOps (Section 40), progressive delivery (Section 41), platform engineering (Section 42), the standards register (Section 43) and instruction layering (Section 44).
-
-See [CHANGELOG.md](CHANGELOG.md) for details.
+Full details: [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
-Licensed under the [Apache License, Version 2.0](LICENSE). See [NOTICE](NOTICE). Projects that vendor the framework with `git subtree` keep `LICENSE` in the vendored folder; `framework_check.py` verifies this from 1.5 onwards.
+[Apache License 2.0](LICENSE). See [NOTICE](NOTICE). Projects that vendor the framework keep `LICENSE` in the vendored folder, and `framework_check.py` checks for it.
 
 ## Important
 
-ISO alignment and documented processes do **not** establish ISO certification. Formal conformity requires assessment by an accredited body and supporting evidence. Verify standard editions in `STANDARDS_REGISTER.md` before citing them.
+ISO alignment and documented processes do **not** establish ISO certification. Formal conformity requires assessment by an accredited body. Verify standard editions in [STANDARDS_REGISTER.md](STANDARDS_REGISTER.md) before citing them.
