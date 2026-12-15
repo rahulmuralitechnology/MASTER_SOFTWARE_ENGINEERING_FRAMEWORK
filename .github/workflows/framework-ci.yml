@@ -49,6 +49,12 @@ jobs:
           [ "$(cat VERSION)" = "$top" ]
       - name: Unit tests for traceability and evidence bundle
         run: pytest -q tests/scripts -p no:cacheprovider
+      - name: Standards registry and the greenfield worked example are valid
+        run: |
+          python3 scripts/standards.py validate
+          ex=docs/examples/greenfield-employee-management
+          python3 scripts/requirements_model.py "$ex/requirements.yml"
+          python3 scripts/plan.py validate --plan "$ex/plan.yml" --requirements "$ex/requirements.yml"
       - name: Semgrep rules flag every vulnerable fixture and no clean one
         run: |
           python3 -m pip install -r scripts/requirements-sast.txt

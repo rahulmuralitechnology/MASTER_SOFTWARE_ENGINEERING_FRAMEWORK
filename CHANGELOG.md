@@ -2,7 +2,16 @@
 
 All notable changes to this framework are documented here. This project follows [Semantic Versioning](https://semver.org/).
 
-## [1.7.0] – 2026-12-15
+## [1.8.0] – 2026-12-15
+
+Greenfield: one prompt to an approved plan, before any code.
+
+### Added
+- Skill **`greenfield-planning`**: from a natural-language product request, Claude Code asks only the questions that change the design, then writes a product brief, `requirements.yml` (profile, risks, evidence contracts), ADRs, an architecture note and `docs/plan.yml`, opens one pull request and stops for approval.
+- `scripts/plan.py` (`validate`, `order`, `render`): plan schema v1. Every requirement must be delivered by a task; dependencies must form an order; every task needs acceptance criteria; C4 tasks must require approval; C5 is never planned; unknown requirement IDs are rejected.
+- Worked example `docs/examples/greenfield-employee-management/` (14 requirements, 12 tasks, 2 ADRs), validated in CI.
+
+ – 2026-12-15
 
 Engineering profiles and a focused, verified standards registry.
 
