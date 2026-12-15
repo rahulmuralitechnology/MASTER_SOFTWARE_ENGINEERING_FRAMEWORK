@@ -4,10 +4,11 @@
 #   scripts/gates/node.sh <app-dir>
 # Expects package-lock.json and npm scripts: format:check, lint, typecheck, test (writes
 # reports/junit.xml and reports/lcov.info), audit (reports/npm-audit.json), sbom
-# (reports/sbom.cdx.json). Environment: COVERAGE_REQ (NFR-001), SECURITY_REQ (SEC-001), REQUIREMENTS, MIN_COVERAGE (90), AUDIT_LEVEL (high).
+# (reports/sbom.cdx.json). Environment: COVERAGE_REQ, DEPENDENCY_REQ (see _common.sh), REQUIREMENTS,
+# MIN_COVERAGE (90), AUDIT_LEVEL (high).
 source "$(dirname "${BASH_SOURCE[0]}")/_common.sh"
 cd "${1:-.}"
-REQUIREMENTS="${REQUIREMENTS:-docs/requirements.md}"
+REQUIREMENTS="$(requirements_file)"
 MIN_COVERAGE="${MIN_COVERAGE:-90}"
 AUDIT_LEVEL="${AUDIT_LEVEL:-high}"
 rm -rf reports && mkdir -p reports
@@ -21,6 +22,6 @@ gate tests npm test
 gate dependencies npm run audit
 gate sbom npm run sbom
 gate traceability traceability_gate "$REQUIREMENTS" \
-  "${COVERAGE_REQ:-NFR-001}=lcov:reports/lcov.info:$MIN_COVERAGE" \
-  "${SECURITY_REQ:-SEC-001}=npm-audit:reports/npm-audit.json:$AUDIT_LEVEL"
+  "$COVERAGE_BIND=lcov:reports/lcov.info:$MIN_COVERAGE" \
+  "$DEPENDENCY_BIND=npm-audit:reports/npm-audit.json:$AUDIT_LEVEL"
 echo "ALL GATES PASSED"

@@ -22,6 +22,24 @@ gate() {
   fi
 }
 
+# Requirements file: $REQUIREMENTS if set, else docs/requirements.yml, else the legacy
+# docs/requirements.md (compatibility mode, v1.4.3 rules).
+requirements_file() {
+  if [ -n "${REQUIREMENTS:-}" ]; then echo "$REQUIREMENTS"
+  elif [ -f docs/requirements.yml ]; then echo docs/requirements.yml
+  else echo docs/requirements.md; fi
+}
+
+# Requirement IDs that reports are linked to. Unset means AUTO: traceability.py links a
+# report only to requirements whose contract lists its evidence type (no implicit SEC-001).
+# SECURITY_REQ is deprecated but still honoured for SAST and dependency reports.
+COVERAGE_BIND="${COVERAGE_REQ:-AUTO}"
+SAST_BIND="${SAST_REQ:-${SECURITY_REQ:-AUTO}}"
+DEPENDENCY_BIND="${DEPENDENCY_REQ:-${SECURITY_REQ:-AUTO}}"
+if [ -n "${SECURITY_REQ:-}" ]; then
+  echo "WARNING: SECURITY_REQ is deprecated; set SAST_REQ and DEPENDENCY_REQ instead (removed in 2.0)."
+fi
+
 # Runs the traceability gate. $1 = requirements file; remaining = --evidence specs.
 traceability_gate() {
   local reqs="$1"; shift

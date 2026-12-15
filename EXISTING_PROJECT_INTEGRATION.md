@@ -199,7 +199,7 @@ Present the assessment and plan, and wait for my approval before implementing an
 After the plan is approved:
 
 1. **Start with checks that need no restructuring.** These are the `framework-version` gate and the secret scan (`reusable-secret-scan.yml`). Both work on any project.
-2. **Introduce a requirements table** (`docs/requirements.md`, with IDs in the first column) and tag tests with requirement IDs. See `templates/github/README.md` for the per-stack conventions.
+2. **Introduce a requirements file** (`docs/requirements.yml`; start from `engineering-framework/docs/requirements.example.yml`) and tag tests with requirement IDs and evidence types. Declare what evidence each requirement needs; never list a scanner as the required evidence for authentication, authorization, session, crypto or audit-logging requirements. See `templates/github/README.md` for the per-stack conventions.
 3. **Add the stack gates.** Copy the jobs from `engineering-framework/templates/github/workflows/<stack>-ci.yml` into your CI. Pin them to the commit in `.engineering-framework.json`, and set `framework-scripts-dir: engineering-framework/scripts`. Your reusable-workflow checkouts must use full history (the framework's reusable workflows already do).
 4. **Close gaps one gate at a time.** Run the gates locally with `engineering-framework/scripts/gates/<stack>.sh .`. If a threshold can't be met yet, record an exception (framework Section 38) with an owner and expiry date. Never lower the bar silently.
 

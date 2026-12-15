@@ -7,10 +7,11 @@
 # Dependency scanning uses Grype on the SBOM: set GRYPE to the grype executable (CI uses
 # anchore/scan-action/download-grype). Without GRYPE the dependency gate FAILS unless
 # ALLOW_SKIP_SCA=1 is set explicitly (local use only; never in CI).
-# Environment: COVERAGE_REQ (NFR-001), SECURITY_REQ (SEC-001), REQUIREMENTS, MIN_COVERAGE (90), GRYPE_FAIL_ON (high).
+# Environment: COVERAGE_REQ, SAST_REQ, DEPENDENCY_REQ (see _common.sh), REQUIREMENTS,
+# MIN_COVERAGE (90), GRYPE_FAIL_ON (high).
 source "$(dirname "${BASH_SOURCE[0]}")/_common.sh"
 cd "${1:-.}"
-REQUIREMENTS="${REQUIREMENTS:-docs/requirements.md}"
+REQUIREMENTS="$(requirements_file)"
 MIN_COVERAGE="${MIN_COVERAGE:-90}"
 GRYPE_FAIL_ON="${GRYPE_FAIL_ON:-high}"
 rm -rf reports && mkdir -p reports
@@ -60,7 +61,7 @@ sca() {
 }
 gate dependencies sca
 gate traceability traceability_gate "$REQUIREMENTS" \
-  "${COVERAGE_REQ:-NFR-001}=jacoco:reports/jacoco.xml:$MIN_COVERAGE" \
-  "${SECURITY_REQ:-SEC-001}=sarif:reports/spotbugs.sarif:error" \
-  "${SECURITY_REQ:-SEC-001}=sarif:reports/grype.sarif:error"
+  "$COVERAGE_BIND=jacoco:reports/jacoco.xml:$MIN_COVERAGE" \
+  "$SAST_BIND=sarif@sast:reports/spotbugs.sarif:error" \
+  "$DEPENDENCY_BIND=sarif@dependency_scan:reports/grype.sarif:error"
 echo "ALL GATES PASSED"

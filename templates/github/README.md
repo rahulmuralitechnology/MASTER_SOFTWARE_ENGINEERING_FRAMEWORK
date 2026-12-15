@@ -62,7 +62,7 @@ Every third-party action is pinned to a full commit SHA, with its release tag in
 
 ## What the traceability gate checks
 
-`traceability.py --strict` reads `docs/requirements.md` and the JUnit XML, and **parses** each gate report:
+`traceability.py --strict` reads `docs/requirements.yml` (or a legacy `docs/requirements.md`) and the JUnit XML, and **parses** each gate report. With `requirements.yml`, a requirement is VERIFIED only when every evidence type it declares as mandatory has passed; scanner reports never stand in for tests. Full rules: `scripts/traceability.py --help` and `docs/specs/v1.5-technical-specification.md`.
 
 | Evidence kind | Passes only if |
 |---|---|
@@ -101,7 +101,9 @@ The attestation proves which repository, workflow and commit produced the bundle
 
 ## Project conventions
 
-- **All stacks:** `docs/requirements.md` has a table with requirement IDs in the first column. `NFR-001` is the coverage requirement and `SEC-001` the security requirement; override them with `COVERAGE_REQ` and `SECURITY_REQ`.
+- **All stacks:** `docs/requirements.yml` lists the requirements and the evidence each needs (see `docs/requirements.example.yml`; validate with `scripts/requirements_model.py`). Coverage, SAST and dependency reports link only to requirements whose `verification` lists their type (`coverage`, `sast`, `dependency_scan`), so there is no implicit `SEC-001`. Override with `COVERAGE_REQ`, `SAST_REQ` and `DEPENDENCY_REQ`. A report no requirement lists still runs and still fails the gate if it fails.
+- **Evidence types for tests:** Python uses `@pytest.mark.evidence("integration_test")` (or a module-level `pytestmark`). Untyped tests count as `unit_test` at low/medium risk and as no evidence at high/critical risk.
+- **Legacy:** a `docs/requirements.md` table still works with the v1.4.3 rules (`NFR-001` coverage, `SEC-001` security, `SECURITY_REQ` honoured) and prints a deprecation warning.
 - **Python:**
   - `pyproject.toml` configures ruff, mypy (`files`), pytest and coverage.
   - `requirements-dev.txt` pins the tools.

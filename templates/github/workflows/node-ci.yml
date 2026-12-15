@@ -32,7 +32,7 @@ jobs:
     uses: rahulmuralitechnology/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK/.github/workflows/reusable-node-quality-gates.yml@<FRAMEWORK_COMMIT_SHA>
     with:
       app-dir: .
-      requirements-file: docs/requirements.md
+      requirements-file: docs/requirements.yml
       min-coverage: '90'
       node-version: '22'
       framework-scripts-dir: scripts

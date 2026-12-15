@@ -4,6 +4,9 @@ import pytest
 
 from invoice import InvalidInvoiceError, InvoiceLine, subtotal, total_with_tax
 
+# Every test here is a unit test (evidence type for requirement traceability).
+pytestmark = pytest.mark.evidence("unit_test")
+
 
 @pytest.mark.req("FR-001")
 def test_subtotal_sums_quantity_times_price() -> None:

@@ -54,7 +54,14 @@ PY
       echo "python sast" ;;
     py-untraced-requirement)
       "$root/scripts/adopt.sh" python "$dir" >/dev/null
-      echo '| FR-003 | Deliberately untested requirement. | Automated test |' >> "$dir/docs/requirements.md"
+      printf '  - id: FR-003\n    title: Deliberately untested requirement.\n    risk: medium\n' >> "$dir/docs/requirements.yml"
+      echo "python traceability" ;;
+    py-scanner-only-auth)
+      # AC-5: a clean SAST and dependency scan must not verify an authentication requirement.
+      "$root/scripts/adopt.sh" python "$dir" >/dev/null
+      printf '%s\n' '  - id: SEC-003' '    title: Users must authenticate before reading invoices.' \
+        '    risk: critical' '    verification:' '      required: [integration_test]' \
+        '      supporting: [sast, dependency_scan]' >> "$dir/docs/requirements.yml"
       echo "python traceability" ;;
     py-framework-drift)
       "$root/scripts/adopt.sh" python "$dir" >/dev/null
@@ -72,9 +79,17 @@ JS
       echo "node tests" ;;
     node-untraced-requirement)
       "$root/scripts/adopt.sh" node "$dir" >/dev/null
-      echo '| FR-003 | Deliberately untested requirement. | Automated test |' >> "$dir/docs/requirements.md"
+      printf '  - id: FR-003\n    title: Deliberately untested requirement.\n    risk: medium\n' >> "$dir/docs/requirements.yml"
       # Keep the format gate green so the traceability gate is the one that must reject.
-      (cd "$dir" && npm ci --no-audit --no-fund -s >/dev/null && npx prettier -w docs/requirements.md >/dev/null)
+      (cd "$dir" && npm ci --no-audit --no-fund -s >/dev/null && npx prettier -w docs/requirements.yml >/dev/null)
+      echo "node traceability" ;;
+    node-scanner-only-auth)
+      # AC-5: a clean dependency scan must not verify an authentication requirement.
+      "$root/scripts/adopt.sh" node "$dir" >/dev/null
+      printf '%s\n' '  - id: SEC-003' '    title: Users must authenticate before reading data.' \
+        '    risk: critical' '    verification:' '      required: [integration_test]' \
+        '      supporting: [dependency_scan]' >> "$dir/docs/requirements.yml"
+      (cd "$dir" && npm ci --no-audit --no-fund -s >/dev/null && npx prettier -w docs/requirements.yml >/dev/null)
       echo "node traceability" ;;
     *) echo "unknown case $1" >&2; exit 2 ;;
   esac
@@ -97,8 +112,8 @@ run_case() {
 }
 
 case "${1:?usage: run.sh <case>|all-python|all-node}" in
-  all-python) cases=(py-failing-test py-low-coverage py-sast-finding py-untraced-requirement py-framework-drift) ;;
-  all-node) cases=(node-failing-test node-untraced-requirement) ;;
+  all-python) cases=(py-failing-test py-low-coverage py-sast-finding py-untraced-requirement py-scanner-only-auth py-framework-drift) ;;
+  all-node) cases=(node-failing-test node-untraced-requirement node-scanner-only-auth) ;;
   *) cases=("$1") ;;
 esac
 failures=0
