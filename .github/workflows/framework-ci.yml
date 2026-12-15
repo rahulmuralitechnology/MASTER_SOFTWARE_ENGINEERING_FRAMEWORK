@@ -33,7 +33,7 @@ jobs:
         with:
           python-version: "3.13"
       - name: Install pinned tooling
-        run: pip install -r examples/python-service/requirements-dev.txt
+        run: pip install -r examples/python-service/requirements-dev.txt -r scripts/requirements-dev.txt
       - name: Lint, type-check and scan framework scripts
         run: |
           ruff format --check scripts tests/scripts
