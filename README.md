@@ -29,66 +29,34 @@ This is a reusable, ISO-aligned engineering framework for Claude Code. It covers
 | `templates/governance/` | Exception record template. |
 | `CHANGELOG.md` | Version history. |
 
-## How to install and use
+## How to use it: copy-paste prompts
 
-**Step 1 — Add the framework to your project**
+Everything is done by pasting a prompt into Claude Code. You don't copy files, run scripts or edit configuration yourself.
 
-Copy `MASTER_SOFTWARE_ENGINEERING_FRAMEWORK.md`, `EXISTING_SOFTWARE_PROJECT.md` and `STANDARDS_REGISTER.md` into your project (for example into `docs/framework/`). Also copy the `templates/` and `scripts/` folders. For CI, follow `templates/github/README.md`.
+1. Open Claude Code at your project's root (new and empty, or existing): `claude`
+2. Paste the setup prompt from [CLAUDE_CODE_SETUP_PROMPT.md](CLAUDE_CODE_SETUP_PROMPT.md). It detects whether the project is new or existing, connects the framework at an exact version, configures CI and `CLAUDE.md`, installs the skills, and asks before anything leaves your computer.
+3. For everything after that, use the matching prompt in **[prompts/](prompts/README.md)**:
 
-**Step 2 — Start Claude Code** in the project root:
+| I want to… | Prompt |
+| --- | --- |
+| Update the framework to the latest version | [prompts/update-framework.md](prompts/update-framework.md) |
+| Get automatic update pull requests | [prompts/enable-automatic-updates.md](prompts/enable-automatic-updates.md) |
+| Assess an existing project | [prompts/assess-existing-project.md](prompts/assess-existing-project.md) |
+| Plan a new product from one description | [prompts/plan-new-product.md](prompts/plan-new-product.md) |
+| Build the approved plan | [prompts/deliver-plan.md](prompts/deliver-plan.md) |
+| Implement a feature or fix a bug | [prompts/implement-change.md](prompts/implement-change.md) |
+| Prepare a release | [prompts/release.md](prompts/release.md) |
+| Everything else | [prompts/README.md](prompts/README.md) |
 
-```
-claude
-```
+Everyday requests such as *"Implement user registration with email verification"* also work once the project is set up: `CLAUDE.md` makes Claude Code classify the change (C1–C5), run the required checks and report evidence.
 
-**Step 3 — Initialize with one prompt.** You do not need to choose between new-project and existing-project prompts. The framework detects the state on its own:
+**What stays with you:** approving plans, baselines, C4 tasks and waivers; merging pull requests; pasting tokens into a terminal prompt (never the chat); signed tags and production deployment.
 
-```
-Read docs/framework/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK.md.
-
-Detect whether this is a new, existing or partially built project
-(Section 0) and tell me the evidence.
-
-Run Project Discovery for that mode. Then generate a concise CLAUDE.md
-from templates/CLAUDE.md, install the relevant skills from
-templates/skills/ into .claude/skills/, and propose CI quality gates.
-
-Do not implement application features yet. Report findings, standards
-applicability, risks, missing documentation and the execution plan,
-and wait for my approval before major changes.
-```
-
-**Step 4 — Use normal requests**
-
-```
-Implement user registration with email verification.
-```
-
-```
-Fix the payment processing issue.
-```
-
-Claude classifies each change (C1–C5) and runs the mandatory checks for that class. It then reports evidence against the matching Definition of Done.
-
-## Connect a project and keep it updated
-
-```bash
-git clone https://github.com/rahulmuralitechnology/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK framework
-framework/scripts/connect.sh path/to/existing-project --stack python   # or node / java / none
-```
-
-This vendors the framework at one exact commit into `engineering-framework/` (Git subtree), records it in `.engineering-framework.json`, pins CI to the same commit, and adds the CLAUDE.md framework section. A daily `framework-update` workflow then opens a pull request whenever the framework's `production` branch moves. The pull request contains a migration report and is labelled `breaking-change` for major versions, and it is never auto-merged. Add a `FRAMEWORK_UPDATE_TOKEN` secret (GitHub App or fine-grained PAT) so CI runs on those pull requests. Full walkthrough: [EXISTING_PROJECT_INTEGRATION.md](EXISTING_PROJECT_INTEGRATION.md).
-
-## Start a new project in one command
-
-```bash
-framework/scripts/adopt.sh python my-service   # or node / java
-cd my-service && INSTALL=1 engineering-framework/scripts/gates/python.sh .
-```
-
-See `templates/github/README.md` for the gate order, evidence kinds, signing and conventions.
+How it works underneath (scripts, gates, evidence): [EXISTING_PROJECT_INTEGRATION.md](EXISTING_PROJECT_INTEGRATION.md), [templates/github/README.md](templates/github/README.md) and [docs/workflows/end-to-end.md](docs/workflows/end-to-end.md).
 
 ## What changed in 2.0 (summary)
+
+- **Every process is a copy-paste prompt** ([prompts/](prompts/README.md)); no manual setup steps.
 
 - **End to end.** One prompt (`greenfield-planning`) or an existing codebase (`existing-project-audit`) leads to an approved plan, autonomous delivery within limits (`autonomous-delivery`), and a release decided by evidence (`scripts/release.py`). See `docs/workflows/end-to-end.md`.
 - **Approvals verified on GitHub.** Waivers and C4 task approvals count only when a person other than the author approved the merged pull request that recorded them. The enterprise profile requires two approvers.
