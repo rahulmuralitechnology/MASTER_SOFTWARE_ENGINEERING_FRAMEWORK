@@ -14,6 +14,7 @@ This is a reusable, ISO-aligned engineering framework for Claude Code. It covers
 | File / folder | Purpose |
 |---|---|
 | `MASTER_SOFTWARE_ENGINEERING_FRAMEWORK.md` | The full framework (Sections 0–45). Use it as the detailed reference. |
+| `START_HERE_PROMPT.md` | The one prompt for any project: finds what is needed and does it. |
 | `CLAUDE_CODE_SETUP_PROMPT.md` | One prompt that makes Claude Code connect and set up any project, new or existing. |
 | `EXISTING_PROJECT_INTEGRATION.md` | How to connect an existing project to the framework and keep it updated. |
 | `EXISTING_SOFTWARE_PROJECT.md` | Detailed audit-and-adoption procedure for existing or partially built projects. Applied automatically by Section 0. |
@@ -29,32 +30,19 @@ This is a reusable, ISO-aligned engineering framework for Claude Code. It covers
 | `templates/governance/` | Exception record template. |
 | `CHANGELOG.md` | Version history. |
 
-## How to use it: copy-paste prompts
+## How to use it: one prompt
 
-Everything is done by pasting a prompt into Claude Code. You don't copy files, run scripts or edit configuration yourself.
+Open Claude Code at your project's root (`claude`) and paste **[START_HERE_PROMPT.md](START_HERE_PROMPT.md)**. That's the whole procedure, for an empty folder, a new project, an existing project or one on an older framework version.
 
-1. Open Claude Code at your project's root (new and empty, or existing): `claude`
-2. Paste the setup prompt from [CLAUDE_CODE_SETUP_PROMPT.md](CLAUDE_CODE_SETUP_PROMPT.md). It detects whether the project is new or existing, connects the framework at an exact version, configures CI and `CLAUDE.md`, installs the skills, and asks before anything leaves your computer.
-3. For everything after that, use the matching prompt in **[prompts/](prompts/README.md)**:
+It checks where the project stands (connected? up to date? requirements, baseline, plan, gates, CI?) and does everything that applies in the right order: connects or updates the framework, migrates requirements, assesses existing code, plans a new product, adopts the gates, fixes failing checks, builds the approved plan and prepares releases. Each change arrives as a pull request. It stops only for your decisions and ends with a list of them. After you merge, paste it again and it carries on. Add a specific request at the end of the prompt ("add email verification") and it does that too.
 
-| I want to… | Prompt |
-| --- | --- |
-| Update the framework to the latest version | [prompts/update-framework.md](prompts/update-framework.md) |
-| Get automatic update pull requests | [prompts/enable-automatic-updates.md](prompts/enable-automatic-updates.md) |
-| Assess an existing project | [prompts/assess-existing-project.md](prompts/assess-existing-project.md) |
-| Plan a new product from one description | [prompts/plan-new-product.md](prompts/plan-new-product.md) |
-| Build the approved plan | [prompts/deliver-plan.md](prompts/deliver-plan.md) |
-| Implement a feature or fix a bug | [prompts/implement-change.md](prompts/implement-change.md) |
-| Prepare a release | [prompts/release.md](prompts/release.md) |
-| Everything else | [prompts/README.md](prompts/README.md) |
+**What stays with you:** answering its questions, approving and merging pull requests, typing tokens into the terminal (never the chat), tags and deployments.
 
-Everyday requests such as *"Implement user registration with email verification"* also work once the project is set up: `CLAUDE.md` makes Claude Code classify the change (C1–C5), run the required checks and report evidence.
-
-**What stays with you:** approving plans, baselines, C4 tasks and waivers; merging pull requests; pasting tokens into a terminal prompt (never the chat); signed tags and production deployment.
-
-How it works underneath (scripts, gates, evidence): [EXISTING_PROJECT_INTEGRATION.md](EXISTING_PROJECT_INTEGRATION.md), [templates/github/README.md](templates/github/README.md) and [docs/workflows/end-to-end.md](docs/workflows/end-to-end.md).
+The single-step prompts it follows are in [prompts/](prompts/README.md), for when you want only one step. How it works underneath: [EXISTING_PROJECT_INTEGRATION.md](EXISTING_PROJECT_INTEGRATION.md), [templates/github/README.md](templates/github/README.md), [docs/workflows/end-to-end.md](docs/workflows/end-to-end.md).
 
 ## What changed in 2.0 (summary)
+
+- **One prompt for everything** ([START_HERE_PROMPT.md](START_HERE_PROMPT.md), 2.2): detects the project's state and runs every process that applies.
 
 - **Every process is a copy-paste prompt** ([prompts/](prompts/README.md)); no manual setup steps.
 

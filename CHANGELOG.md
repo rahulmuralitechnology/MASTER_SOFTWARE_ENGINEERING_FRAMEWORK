@@ -2,6 +2,14 @@
 
 All notable changes to this framework are documented here. This project follows [Semantic Versioning](https://semver.org/).
 
+## [2.2.0] – 2026-12-15
+
+### Added
+- `START_HERE_PROMPT.md`: one prompt for any project (empty, new, existing, outdated or set up). It checks the project's state, runs every applicable procedure from `prompts/` in a fixed order, opens pull requests, stops only for the user's decisions, and resumes from the new state when pasted again. Tests check that every procedure it routes to exists.
+
+### Changed
+- README, `prompts/README.md`, `EXISTING_PROJECT_INTEGRATION.md` and Section 45.1 lead with the single prompt.
+
 ## [2.1.0] – 2026-12-15
 
 ### Added

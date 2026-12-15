@@ -2,7 +2,7 @@
 
 How to connect an **existing** project to the Master Software Engineering Framework without rewriting it, and keep it current. Framework reference: Sections 0, 44 and 45.1–45.2 of `MASTER_SOFTWARE_ENGINEERING_FRAMEWORK.md`; detailed audit procedure: `EXISTING_SOFTWARE_PROJECT.md`.
 
-**Every step is a copy-paste Claude Code prompt.** Open Claude Code at your project's root (`claude`) and paste the prompt named in each step. You don't run the commands yourself. The [reference](#reference-what-the-prompts-run) at the end shows what the prompts run, for review and troubleshooting. All prompts: [prompts/README.md](prompts/README.md). New projects use the same setup prompt.
+**Shortcut: paste [START_HERE_PROMPT.md](START_HERE_PROMPT.md) and it runs every step below that applies, in order.** Every step is also its own copy-paste Claude Code prompt. Open Claude Code at your project's root (`claude`) and paste the prompt named in each step. You don't run the commands yourself. The [reference](#reference-what-the-prompts-run) at the end shows what the prompts run, for review and troubleshooting. All prompts: [prompts/README.md](prompts/README.md). New projects use the same setup prompt.
 
 ---
 
