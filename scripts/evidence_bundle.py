@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Assemble a CI evidence bundle (framework Sections 27.4 and 36). Standard library only.
 
 Writes OUT_DIR containing:

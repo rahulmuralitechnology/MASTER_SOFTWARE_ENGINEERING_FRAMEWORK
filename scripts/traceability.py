@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Requirements traceability gate (framework Section 27.3). Standard library only.
 
 Links requirements to two kinds of evidence and checks them:

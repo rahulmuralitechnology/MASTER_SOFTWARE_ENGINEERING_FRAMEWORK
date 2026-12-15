@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Install the framework's Claude Code skills into a project (framework Section 44.2). Stdlib only.
 
 Copies every skill folder from <source> (default: the framework's templates/skills) into

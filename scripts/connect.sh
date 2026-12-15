@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
 # Connect a project to the Master Software Engineering Framework (framework Section 45).
 #   scripts/connect.sh <project-dir> [--stack python|node|java|none] [--ref <commit-or-branch>]
 #                      [--source <path-or-url>] [--prefix engineering-framework]
