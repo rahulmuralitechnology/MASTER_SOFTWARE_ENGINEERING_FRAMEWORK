@@ -88,6 +88,10 @@ cd my-service && INSTALL=1 engineering-framework/scripts/gates/python.sh .
 
 See `templates/github/README.md` for the gate order, evidence kinds, signing and conventions.
 
+## What changed in 1.6 (summary)
+
+- **Brownfield tools.** `scripts/discover.py` inventories an existing project without changing it; `scripts/baseline.py` turns that into a draft assessment, findings register and plan; `scripts/impact.py` shows what a change affects (dependents, tests, requirements) and suggests its change class. The existing-project-audit skill uses all three.
+
 ## What changed in 1.5 (summary)
 
 - **A requirement passes only when the evidence it declares has passed.** `docs/requirements.yml` gives each requirement a risk and an evidence contract. A clean scanner can no longer verify an authentication requirement; it needs tests. New outcomes PARTIAL and WAIVED, the CONTROL-FAILED flag, and risk-based enforcement (framework Section 27.3).

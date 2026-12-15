@@ -2,7 +2,21 @@
 
 All notable changes to this framework are documented here. This project follows [Semantic Versioning](https://semver.org/).
 
-## [1.5.0] – 2026-12-15
+## [1.6.0] – 2026-12-15
+
+Brownfield: understand an existing project before changing it.
+
+### Added
+- `scripts/discover.py`: read-only inventory of an existing repository (languages, manifests and dependencies, frameworks, tests with requirement IDs and evidence tags, CI, infrastructure, API specs, migrations, docs, security files, licence, framework adoption, git activity and hotspots, debt markers) and framework Mode A/B/C. Refuses to write inside the project and fails if the project changed during the run. Contributor e-mail addresses are counted, never stored.
+- `scripts/baseline.py`: assessed baseline from the discovery (and optionally a gate run's traceability report): area ratings, findings register (ID, condition, expected, risk, P0–P4, recommendation, effort, evidence), prioritised plan. DRAFT until approved by a pull request merged by someone other than its author; never claims more than the evidence ("Unable to verify").
+- `scripts/impact.py`: change-impact analysis for a branch: changed files and modules, reverse import graph (Python, JS/TS, Java) to dependents and affected tests, requirements and their risk, suggested change class C1–C5 with reasons and the Section 28.2 checks. The class is never a downgrade.
+- CI job `brownfield-test`; 19 unit tests.
+
+### Changed
+- `existing-project-audit` skill uses the three tools and requires impact analysis for every later change.
+- 1.5.0 readiness record filled in (production run 44).
+
+ – 2026-12-15
 
 Trustworthy evidence: a requirement passes only when the evidence it declares has passed, at the commit being released. Release gates: `docs/releases/1.5.0-readiness.md`.
 
