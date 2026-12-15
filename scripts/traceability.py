@@ -511,7 +511,7 @@ def assess(row: Row, today: dt.date, accept_unverified_waivers: bool) -> None:
     elif row.outcome == PARTIAL:
         effect = "fail" if spec.strict and high else "warn"
     if effect != "fail" and CONTROL_FAILED in row.flags:
-        effect = "fail" if high else "warn"
+        effect = "fail" if spec.strict and high else "warn"
     row.effect = effect
 
 

@@ -563,3 +563,18 @@ def test_ac8_same_results_same_outcomes_on_every_stack(
         "FR-002": (t.NO_EVIDENCE, "fail", ["unit_test or integration_test"]),
     }
     assert code == 1
+
+
+def test_non_strict_requirement_only_warns_on_control_failure(tmp_path: Path) -> None:
+    reqs = AUTH.replace(
+        "risk: critical", "risk: critical\n    enforcement: {strict: false}"
+    )
+    cases = [case("SEC-001", "integration_test"), case("SEC-001", "e2e_test")]
+    code, data = run(tmp_path, reqs, cases, scanners(tmp_path, sast=SARIF_FINDING))
+    sec = req(data, "SEC-001")
+    assert (sec["outcome"], sec["flags"], sec["gate"]) == (
+        t.VERIFIED,
+        [t.CONTROL_FAILED],
+        "warn",
+    )
+    assert code == 0
