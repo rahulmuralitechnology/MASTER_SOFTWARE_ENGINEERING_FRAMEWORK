@@ -15,7 +15,7 @@ For a **new** project, use `scripts/adopt.sh <python|node|java> <dir>` instead (
 | Version manifest | `.engineering-framework.json` | Records the framework version and commit the project uses |
 | `framework-version` gate | `engineering-framework/scripts/framework_check.py` | Fails if the manifest, subtree and CI pins disagree |
 | Claude Code instructions | `CLAUDE.md` (framework section appended) | Layered framework loading, no-edit rule, update handling |
-| Claude Code skills | `.claude/skills/` | Step-by-step workflows: `feature-delivery`, `existing-project-audit`, `security-review`, `release-readiness`, `ai-feature-evaluation` |
+| Claude Code skills | `.claude/skills/` | Step-by-step workflows: `feature-delivery`, `existing-project-audit`, `greenfield-planning`, `security-review`, `release-readiness`, `ai-feature-evaluation` |
 | Update workflow | `.github/workflows/framework-update.yml` | Opens one reviewed pull request when the framework changes |
 | Project CI | Your workflows plus the reusable gates | Regression, quality and security checks, with signed evidence |
 
@@ -123,6 +123,7 @@ The skills in `.claude/skills/` hold the step-by-step workflows that Claude Code
 |---|---|
 | `feature-delivery` | Features, changes, bug fixes, refactoring. Change class, checks, evidence, Definition of Done. |
 | `existing-project-audit` | Assessments, gap analysis, baselines. |
+| `greenfield-planning` | A new product from one prompt: brief, requirements, ADRs, architecture and a validated plan, approved before any code. |
 | `security-review` | Authentication, payments, personal data, infrastructure, and security fixes. |
 | `release-readiness` | Preparing a release or deployment. |
 | `ai-feature-evaluation` | Features that use AI or LLM models. |

@@ -2256,6 +2256,7 @@ Place detailed, task-specific procedures in `.claude/skills/<skill-name>/SKILL.m
 
 - `feature-delivery` – Section 23 workflow with DoD and evidence.
 - `existing-project-audit` – Section 0 Mode B/C audit.
+- `greenfield-planning` – Section 0 Mode A: one prompt to brief, requirements, ADRs, architecture and a validated plan (`scripts/plan.py`), approved before coding.
 - `security-review` – threat model, OWASP checks, exception handling.
 - `release-readiness` – Sections 21, 29.4, 29.5 and 36.
 - `ai-feature-evaluation` – Section 33 checks.

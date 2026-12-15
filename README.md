@@ -88,6 +88,10 @@ cd my-service && INSTALL=1 engineering-framework/scripts/gates/python.sh .
 
 See `templates/github/README.md` for the gate order, evidence kinds, signing and conventions.
 
+## What changed in 1.8 (summary)
+
+- **Greenfield planning.** The `greenfield-planning` skill turns one product prompt into a brief, `requirements.yml`, ADRs, architecture and a delivery plan; `scripts/plan.py` proves the plan covers every requirement and orders the work. Nothing is coded until a person approves the plan. See `docs/examples/greenfield-employee-management/`.
+
 ## What changed in 1.7 (summary)
 
 - **Engineering profiles** (`standard`, `production-saas`, `enterprise-regulated`, `ai-llm`) set what blocks the gate and the minimum risk per category, declared with `profile:` in `requirements.yml`.
