@@ -12,6 +12,7 @@ REQUIREMENTS="$(requirements_file)"
 MIN_COVERAGE="${MIN_COVERAGE:-90}"
 AUDIT_LEVEL="${AUDIT_LEVEL:-high}"
 rm -rf reports && mkdir -p reports
+gate provenance manifest_init
 
 framework_version_gate
 gate install npm ci --no-audit --no-fund
@@ -19,8 +20,12 @@ gate format npm run format:check
 gate lint npm run lint
 gate types npm run typecheck
 gate tests npm test
+record_report tests "npm test" "node $(node --version)" reports/junit.xml
+record_report tests "npm test (lcov)" "node $(node --version)" reports/lcov.info
 gate dependencies npm run audit
+record_report dependencies "npm audit" "npm $(npm --version)" reports/npm-audit.json
 gate sbom npm run sbom
+record_report sbom "npm sbom" "npm $(npm --version)" reports/sbom.cdx.json
 gate traceability traceability_gate "$REQUIREMENTS" \
   "$COVERAGE_BIND=lcov:reports/lcov.info:$MIN_COVERAGE" \
   "$DEPENDENCY_BIND=npm-audit:reports/npm-audit.json:$AUDIT_LEVEL"

@@ -40,13 +40,27 @@ if [ -n "${SECURITY_REQ:-}" ]; then
   echo "WARNING: SECURITY_REQ is deprecated; set SAST_REQ and DEPENDENCY_REQ instead (removed in 2.0)."
 fi
 
+# Evidence manifest (v1.5 AC-7): binds each report to this commit and run.
+MANIFEST=reports/evidence-manifest.json
+manifest_init() {
+  python3 "$FRAMEWORK_SCRIPTS/evidence_manifest.py" init --manifest "$MANIFEST"
+}
+# record_report GATE TOOL VERSION PATH [STATE]   STATE: ran (default) | skipped | error
+record_report() {
+  python3 "$FRAMEWORK_SCRIPTS/evidence_manifest.py" record --manifest "$MANIFEST" \
+    --gate "$1" --tool "$2" --tool-version "$3" --report "$4" --state "${5:-ran}"
+}
+# First line of a tool's version output, or "unknown".
+tool_version() { "$@" 2>&1 | head -1 || echo unknown; }
+
 # Runs the traceability gate. $1 = requirements file; remaining = --evidence specs.
 traceability_gate() {
   local reqs="$1"; shift
   local args=()
   for spec in "$@"; do args+=(--evidence "$spec"); done
   python3 "$FRAMEWORK_SCRIPTS/traceability.py" --requirements "$reqs" --junit reports/junit.xml \
-    "${args[@]}" --out-md reports/traceability.md --out-json reports/traceability.json --strict
+    "${args[@]}" --manifest "$MANIFEST" \
+    --out-md reports/traceability.md --out-json reports/traceability.json --strict
 }
 
 # Framework version gate: only in projects connected with scripts/connect.sh (they have a manifest).

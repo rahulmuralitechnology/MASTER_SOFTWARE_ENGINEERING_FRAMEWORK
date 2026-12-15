@@ -15,6 +15,7 @@ REQUIREMENTS="$(requirements_file)"
 MIN_COVERAGE="${MIN_COVERAGE:-90}"
 GRYPE_FAIL_ON="${GRYPE_FAIL_ON:-high}"
 rm -rf reports && mkdir -p reports
+gate provenance manifest_init
 MVN=(mvn -B -ntp -q)
 
 framework_version_gate
@@ -44,17 +45,25 @@ for f in sorted(glob.glob("reports/TEST-*.xml")):
 ET.ElementTree(root).write("reports/junit.xml", encoding="utf-8", xml_declaration=True)
 PY
 cp target/site/jacoco/jacoco.xml reports/jacoco.xml
+MAVEN_VERSION="$(tool_version mvn -v)"
+record_report build-and-tests "maven surefire" "$MAVEN_VERSION" reports/junit.xml
+record_report build-and-tests jacoco "$MAVEN_VERSION" reports/jacoco.xml
 gate coverage "${MVN[@]}" jacoco:check -Djacoco.minimum="$(python3 -c "print($MIN_COVERAGE/100)")"
 gate sast "${MVN[@]}" spotbugs:check
 cp target/spotbugsSarif.json reports/spotbugs.sarif
+record_report sast "spotbugs+findsecbugs" "$MAVEN_VERSION" reports/spotbugs.sarif
 gate sbom "${MVN[@]}" org.cyclonedx:cyclonedx-maven-plugin:makeAggregateBom
 cp target/bom.json reports/sbom.cdx.json
+record_report sbom cyclonedx-maven "$MAVEN_VERSION" reports/sbom.cdx.json
 sca() {
   if [ -n "${GRYPE:-}" ]; then
     "$GRYPE" sbom:reports/sbom.cdx.json -o sarif --file reports/grype.sarif --fail-on "$GRYPE_FAIL_ON"
+    record_report dependencies grype "$(tool_version "$GRYPE" version)" reports/grype.sarif
   elif [ "${ALLOW_SKIP_SCA:-0}" = 1 ]; then
     echo "WARNING: dependency scan SKIPPED (ALLOW_SKIP_SCA=1). Not valid for CI evidence."
     printf '{"version":"2.1.0","runs":[]}' > reports/grype.sarif
+    # Recorded as skipped: traceability treats it as a failed report, never a clean scan.
+    record_report dependencies grype none reports/grype.sarif skipped
   else
     echo "GRYPE is not set; cannot scan dependencies."; return 1
   fi

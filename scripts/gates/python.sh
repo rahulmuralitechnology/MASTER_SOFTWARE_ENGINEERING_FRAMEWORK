@@ -15,6 +15,7 @@ REQUIREMENTS="$(requirements_file)"
 MIN_COVERAGE="${MIN_COVERAGE:-90}"
 BANDIT_LEVEL="${BANDIT_LEVEL:-MEDIUM}"
 rm -rf reports && mkdir -p reports
+gate provenance manifest_init
 
 framework_version_gate
 if [ "${INSTALL:-0}" = 1 ]; then  # optional: install pinned tooling and the project first
@@ -25,11 +26,16 @@ gate lint ruff check .
 gate types mypy
 bandit_flag="-l"; [ "$BANDIT_LEVEL" = MEDIUM ] && bandit_flag="-ll"; [ "$BANDIT_LEVEL" = HIGH ] && bandit_flag="-lll"
 gate sast bandit "$bandit_flag" -r "$SOURCE_DIR" -f json -o reports/bandit.json
+record_report sast bandit "$(tool_version bandit --version)" reports/bandit.json
 gate tests pytest --cov --cov-report=xml:reports/coverage.xml --cov-fail-under=0 \
   --junitxml=reports/junit.xml
+record_report tests pytest "$(tool_version pytest --version)" reports/junit.xml
+record_report tests coverage.py "$(tool_version python3 -m coverage --version)" reports/coverage.xml
 gate coverage python3 -m coverage report --fail-under="$MIN_COVERAGE"
 gate dependencies pip-audit --skip-editable --progress-spinner off -f json -o reports/pip-audit.json
+record_report dependencies pip-audit "$(tool_version pip-audit --version)" reports/pip-audit.json
 gate sbom cyclonedx-py environment --of JSON -o reports/sbom.cdx.json
+record_report sbom cyclonedx-py "$(tool_version cyclonedx-py --version)" reports/sbom.cdx.json
 gate traceability traceability_gate "$REQUIREMENTS" \
   "$COVERAGE_BIND=cobertura:reports/coverage.xml:$MIN_COVERAGE" \
   "$SAST_BIND=bandit:reports/bandit.json:$BANDIT_LEVEL" \
