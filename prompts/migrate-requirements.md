@@ -7,7 +7,9 @@ Paste into Claude Code at your project root:
 ```text
 Convert docs/requirements.md to docs/requirements.yml on a new branch.
 
-1. Run python3 engineering-framework/scripts/migrate_requirements.py.
+1. Run python3 engineering-framework/scripts/migrate_requirements.py (add --input <path> if the
+   file is named differently, such as docs/REQUIREMENTS.md). Project IDs such as AUTH-01 are kept;
+   their prefixes go into id_prefixes with a guessed category to check.
 2. For every "# REVIEW" item it reports, show me the requirement, the question, and your
    recommendation with reasons. Do not decide them yourself. In particular, a security requirement
    about authentication, authorization, sessions, crypto or audit logging must not be verified by a

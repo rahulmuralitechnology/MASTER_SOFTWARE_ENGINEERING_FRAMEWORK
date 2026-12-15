@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import functools
 import re
 import sys
 from dataclasses import dataclass, field
@@ -37,6 +38,48 @@ SCHEMA_VERSION = 1
 
 ID_RE = re.compile(r"^(BR|FR|NFR|SEC|AI|DEF)-\d{3,}$")
 ID_IN_TEXT_RE = re.compile(r"\b(?:BR|FR|NFR|SEC|AI|DEF)-\d{3,}\b")
+# 2.3: projects may declare their own prefixes (id_prefixes: {AUTH: security, LV: functional}).
+# Such IDs need two or more digits (AUTH-01). Built-in prefixes keep three or more.
+PREFIX_RE = re.compile(r"^[A-Z][A-Z0-9]{0,11}$")
+ANY_ID_RE = re.compile(r"^([A-Z][A-Z0-9]{0,11})-(\d{2,})$")
+
+
+def id_text_regex(prefixes: dict[str, str] | None = None) -> re.Pattern[str]:
+    """Regex that finds requirement IDs in text: built-in prefixes plus the declared ones."""
+    extra = sorted(prefixes or {}, key=len, reverse=True)
+    if not extra:
+        return ID_IN_TEXT_RE
+    alt = "|".join(re.escape(x) for x in extra)
+    return re.compile(rf"\b(?:(?:BR|FR|NFR|SEC|AI|DEF)-\d{{3,}}|(?:{alt})-\d{{2,}})\b")
+
+
+@functools.lru_cache(maxsize=8)
+def project_id_regex(root: Path) -> re.Pattern[str]:
+    """ID regex for a project directory, from docs/requirements.yml's id_prefixes if any.
+
+    Never fails: without PyYAML or a readable file it falls back to the built-in prefixes.
+    """
+    path = root / "docs" / "requirements.yml"
+    try:
+        import yaml
+
+        data = (
+            yaml.safe_load(path.read_text(encoding="utf-8")) if path.is_file() else {}
+        )
+    except Exception:  # noqa: BLE001 - discovery tools must never fail on this
+        return ID_IN_TEXT_RE
+    prefixes = data.get("id_prefixes") if isinstance(data, dict) else None
+    if not isinstance(prefixes, dict):
+        return ID_IN_TEXT_RE
+    return id_text_regex(
+        {
+            k: v
+            for k, v in prefixes.items()
+            if isinstance(k, str) and PREFIX_RE.fullmatch(k)
+        }
+    )
+
+
 GITHUB_LOGIN_RE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$")
 
 PREFIX_CATEGORY = {
@@ -78,13 +121,14 @@ CATEGORY_DEFAULTS: dict[str, tuple[tuple[str, ...], ...]] = {
     "defect": (("regression_test",),),
 }
 
-TOP_KEYS = {"schema_version", "requirements", "profile"}
+TOP_KEYS = {"schema_version", "requirements", "profile", "id_prefixes"}
 PROFILES_DIR = Path(__file__).resolve().parent.parent / "profiles"
 DEFAULT_POLICY: dict[str, Any] = {
     "partial_blocking_risks": ["high", "critical"],
     "control_failed_blocking_risks": ["high", "critical"],
     "min_risk": {},
     "approvers_required": 1,
+    "owner_task_approval": False,
 }
 REQ_KEYS = {
     "id",
@@ -154,6 +198,10 @@ class RequirementSet:
     warnings: list[str] = field(default_factory=list)
     profile: str | None = None
     policy: dict[str, Any] = field(default_factory=lambda: dict(DEFAULT_POLICY))
+    id_prefixes: dict[str, str] = field(default_factory=dict)
+
+    def id_regex(self) -> re.Pattern[str]:
+        return id_text_regex(self.id_prefixes)
 
 
 # --- YAML loading -------------------------------------------------------------------
@@ -277,7 +325,9 @@ def _waiver(raw: Any, where: str, errors: list[str]) -> Waiver | None:
     return Waiver(texts["justification"], texts["owner"], login, expires, review, pr)
 
 
-def _requirement(raw: Any, index: int, errors: list[str]) -> Requirement | None:
+def _requirement(
+    raw: Any, index: int, errors: list[str], prefixes: dict[str, str] | None = None
+) -> Requirement | None:
     where = f"requirements[{index}]"
     if not isinstance(raw, dict):
         errors.append(f"{where}: must be a mapping")
@@ -289,12 +339,19 @@ def _requirement(raw: Any, index: int, errors: list[str]) -> Requirement | None:
     for key in sorted(set(raw) - REQ_KEYS):
         errors.append(f"{where}: unknown key {key!r}")
 
-    if not isinstance(rid, str) or not ID_RE.fullmatch(rid):
+    prefixes = prefixes or {}
+    m = ANY_ID_RE.fullmatch(rid) if isinstance(rid, str) else None
+    if not (
+        isinstance(rid, str)
+        and (ID_RE.fullmatch(rid) or (m and m.group(1) in prefixes))
+    ):
         errors.append(
-            f"{where}: id must look like FR-001 (prefixes BR FR NFR SEC AI DEF)"
+            f"{where}: id must look like FR-001 (prefixes BR FR NFR SEC AI DEF) or use a "
+            "prefix declared in id_prefixes (AUTH-01)"
         )
         return None
-    category = PREFIX_CATEGORY[rid.split("-")[0]]
+    head = rid.split("-")[0]
+    category = PREFIX_CATEGORY.get(head) or prefixes[head]
     if "category" in raw and raw["category"] != category:
         errors.append(
             f"{where}: category {raw['category']!r} does not match prefix (expected {category!r})"
@@ -410,6 +467,27 @@ def validate(data: Any, source: Path) -> RequirementSet:
             errors.append(f"{source}: unknown profile {profile!r} (known: {known})")
         else:
             policy.update(_load_yaml(path).get("policy", {}))
+    prefixes: dict[str, str] = {}
+    raw_prefixes = data.get("id_prefixes")
+    if raw_prefixes is not None:
+        if not isinstance(raw_prefixes, dict):
+            errors.append(f"{source}: id_prefixes must map PREFIX: category")
+        else:
+            for k, v in raw_prefixes.items():
+                if not isinstance(k, str) or not PREFIX_RE.fullmatch(k):
+                    errors.append(
+                        f"{source}: id_prefixes key {k!r} must be 1-12 capital letters/digits starting with a letter"
+                    )
+                elif k in PREFIX_CATEGORY:
+                    errors.append(
+                        f"{source}: id_prefixes cannot redefine built-in prefix {k}"
+                    )
+                elif v not in CATEGORY_DEFAULTS:
+                    errors.append(
+                        f"{source}: id_prefixes {k}: category must be one of {', '.join(sorted(CATEGORY_DEFAULTS))}"
+                    )
+                else:
+                    prefixes[k] = v
     reqs: dict[str, Requirement] = {}
     seen: set[str] = set()
     for i, raw in enumerate(raw_reqs):
@@ -419,7 +497,7 @@ def validate(data: Any, source: Path) -> RequirementSet:
             errors.append(f"{rid}: duplicate requirement id (entry {i})")
         elif isinstance(rid, str):
             seen.add(rid)
-        req = _requirement(raw, i, errors)  # validate duplicates fully too
+        req = _requirement(raw, i, errors, prefixes)  # validate duplicates fully too
         if req is not None and not duplicate:
             reqs[req.id] = req
     for req in reqs.values():
@@ -437,6 +515,7 @@ def validate(data: Any, source: Path) -> RequirementSet:
         source=source,
         profile=profile if isinstance(profile, str) else None,
         policy=policy,
+        id_prefixes=prefixes,
     )
 
 

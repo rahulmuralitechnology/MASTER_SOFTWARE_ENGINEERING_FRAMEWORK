@@ -1,6 +1,6 @@
-# Enable automatic framework update pull requests
+# Enable automatic framework update pull requests (optional)
 
-**When:** the project is on GitHub and you want a pull request whenever the framework releases a new version, with CI running on it.
+**When:** you want the daily update check to open the update pull request itself. Not needed otherwise: without a token the check opens an issue, and [START_HERE_PROMPT.md](../START_HERE_PROMPT.md) applies the update.
 
 Paste into Claude Code at your project root:
 

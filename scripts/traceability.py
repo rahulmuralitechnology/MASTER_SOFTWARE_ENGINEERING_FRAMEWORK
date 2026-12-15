@@ -375,7 +375,9 @@ class Row:
     effect: str = "ok"  # ok | warn | fail
 
 
-def link_tests(rows: dict[str, Row], junit_paths: list[Path]) -> list[str]:
+def link_tests(
+    rows: dict[str, Row], junit_paths: list[Path], pattern: re.Pattern[str] = ID_PATTERN
+) -> list[str]:
     unknown: list[str] = []
     for jp in junit_paths:
         try:
@@ -384,11 +386,11 @@ def link_tests(rows: dict[str, Row], junit_paths: list[Path]) -> list[str]:
             raise SystemExit(f"JUnit report {jp}: {exc}") from exc
         for case in root.iter("testcase"):
             name = f"{case.get('classname', '')}::{case.get('name', '')}".strip(":")
-            ids = set(ID_PATTERN.findall(case.get("name", "")))
+            ids = set(pattern.findall(case.get("name", "")))
             etype: str | None = None
             for prop in case.iter("property"):
                 if prop.get("name") == "requirements":
-                    ids.update(ID_PATTERN.findall(prop.get("value", "")))
+                    ids.update(pattern.findall(prop.get("value", "")))
                 elif prop.get("name") == "evidence_type":
                     etype = (prop.get("value") or "").strip() or None
             tagged = set(EVIDENCE_TAG.findall(case.get("name", "")))
@@ -732,7 +734,9 @@ def main(argv: list[str] | None = None) -> int:
                     provenance_errors.append(f"JUnit report {jp}: {reason}")
 
     rows = {rid: Row(rid, req.title, req) for rid, req in reqset.requirements.items()}
-    unknown = link_tests(rows, args.junit)
+    unknown = link_tests(
+        rows, args.junit, ID_PATTERN if reqset.legacy else reqset.id_regex()
+    )
     unbound: list[GateResult] = []
     for spec in args.evidence:
         req_id, result = evaluate(spec)

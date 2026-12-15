@@ -27,7 +27,7 @@
         "properties": {
           "id": {
             "type": "string",
-            "pattern": "^(BR|FR|NFR|SEC|AI|DEF)-\\d{3,}$"
+            "pattern": "^(?:(BR|FR|NFR|SEC|AI|DEF)-\\d{3,}|[A-Z][A-Z0-9]{0,11}-\\d{2,})$"
           },
           "title": {
             "type": "string",
@@ -204,6 +204,33 @@
         "standard"
       ],
       "description": "Engineering profile in the framework's profiles/ directory; its policy is enforced."
+    },
+    "id_prefixes": {
+      "type": "object",
+      "description": "Project ID prefixes (2.3) and the category each implies, e.g. AUTH: security. Built-in prefixes cannot be redefined.",
+      "propertyNames": {
+        "pattern": "^[A-Z][A-Z0-9]{0,11}$",
+        "not": {
+          "enum": [
+            "BR",
+            "FR",
+            "NFR",
+            "SEC",
+            "AI",
+            "DEF"
+          ]
+        }
+      },
+      "additionalProperties": {
+        "enum": [
+          "business",
+          "functional",
+          "non_functional",
+          "security",
+          "ai",
+          "defect"
+        ]
+      }
     }
   }
 }

@@ -1,6 +1,6 @@
 # Master Software Engineering Framework for Claude Code
 
-**Version 2.2.0** · [Changelog](CHANGELOG.md) · [Standards register](STANDARDS_REGISTER.md) · [Apache-2.0](LICENSE) · [![framework-ci](https://github.com/rahulmuralitechnology/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK/actions/workflows/framework-ci.yml/badge.svg?branch=production)](https://github.com/rahulmuralitechnology/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK/actions/workflows/framework-ci.yml)
+**Version 2.3.0** · [Changelog](CHANGELOG.md) · [Standards register](STANDARDS_REGISTER.md) · [Apache-2.0](LICENSE) · [![framework-ci](https://github.com/rahulmuralitechnology/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK/actions/workflows/framework-ci.yml/badge.svg?branch=production)](https://github.com/rahulmuralitechnology/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK/actions/workflows/framework-ci.yml)
 
 An engineering framework that makes Claude Code build software the way a disciplined engineering organisation would. It covers requirements, architecture, secure development, testing, CI/CD, releases and operations, for new and existing projects.
 
@@ -8,7 +8,7 @@ It does more than describe good practice. It enforces it:
 
 - **Every requirement needs proof.** A requirement passes only when the evidence it declares (unit, integration or end-to-end tests, coverage, security scans) has actually passed on that commit. A clean scanner can't stand in for an authentication test.
 - **Quality gates run in CI** for Python, Node and Java. They cover tests, coverage, static security analysis, dependency scanning, SBOMs, secret scanning and traceability, with signed evidence for every run.
-- **Claude Code works within limits.** It plans before coding, classifies every change by risk, can't weaken tests or gates to make them pass, and waits for human approval where it matters.
+- **Claude Code does the work, within limits.** From one prompt it plans, builds, tests, merges and releases. It classifies every change by risk and can never weaken tests or gates to make them pass.
 - **Projects stay current.** Each project pins the framework at one exact version and receives updates only as reviewed pull requests.
 
 ---
@@ -19,23 +19,27 @@ It does more than describe good practice. It enforces it:
 2. Start Claude Code: `claude`
 3. Paste the prompt from **[START_HERE_PROMPT.md](START_HERE_PROMPT.md)**. To ask for something specific, add it on the prompt's last line (for example, "add email verification").
 
-That's it. Claude Code then:
+That's it. There is no setup: no tokens to create, no settings to change, no pull requests to merge by hand. Claude Code then:
 
-1. **Checks where the project stands:** connected or not, framework version, requirements, assessment, plan, gates, CI status, open update pull requests. It shows you a table of what it found.
-2. **Does everything that applies, in order:** connects or updates the framework, converts old requirements, assesses existing code or plans a new product, adds the quality gates, fixes failing checks, builds the approved plan and prepares releases.
-3. **Stops for your decisions:** every change arrives as a pull request. It ends with a summary of what it did, what is waiting for you (with its recommendation), and what is blocked.
+1. **Checks where the project stands:** connected or not, framework version, requirements, assessment, plan, gates, CI status, framework updates. It shows you a table of what it found.
+2. **Does everything that applies, in order:** connects or updates the framework, converts your requirements (keeping your own IDs, such as `AUTH-01`), assesses existing code or plans a new product, adds the quality gates, fixes formatting and failing checks, adds missing tests, builds the plan, runs a security review and creates the release.
+3. **Merges its own work:** each step is a pull request that it merges once every required check has passed. Decisions it would otherwise ask you about, it takes with the framework's recommended default and records in `docs/decisions.md`.
+4. **Keeps going** until the project is complete or genuinely blocked, then gives you one summary: what it merged, what it decided, what's blocked and why.
 
-After you merge its pull requests, **paste the same prompt again**. It continues from where the project now stands.
+The only question you may get is at the start, when it can't proceed without an answer (for an empty folder: what to build). Paste the prompt again any time to carry the project forward, for example after a new framework version.
 
-### What stays with you
+### Limits that always apply
 
-| You | Claude Code |
-| --- | --- |
-| Describe the product and answer its questions | Works out what needs doing and does it |
-| Approve plans, assessments, high-risk (C4) changes and waivers | Opens a pull request for each and explains the risk |
-| Merge pull requests | Never merges or pushes to the main branch |
-| Type tokens into the terminal when asked | Never asks for secrets in the chat |
-| Create release tags and deploy | Prepares the release readiness record |
+Autonomous mode (the default) means you delegate decisions and merges to Claude Code as the repository owner. It still never:
+
+- weakens tests, lowers thresholds or risks, skips gates or adds waivers to make something pass;
+- force-pushes, rewrites history, or deletes your data;
+- runs deployment commands (a deployment your CI starts from a release tag is fine);
+- asks for passwords, tokens or keys in the chat.
+
+High-risk (C4) changes are approved by you as owner, verified automatically on GitHub. The `enterprise-regulated` profile doesn't allow that: there, a second administrator must approve them.
+
+To review every pull request yourself instead, switch the prompt to `MODE: review` (see [START_HERE_PROMPT.md](START_HERE_PROMPT.md)).
 
 ---
 
@@ -80,7 +84,7 @@ Details: [docs/workflows/end-to-end.md](docs/workflows/end-to-end.md). A worked 
 
 ### Requirements and evidence
 
-Each project keeps `docs/requirements.yml` (schema: [schemas/requirements.schema.json](schemas/requirements.schema.json), example: [docs/requirements.example.yml](docs/requirements.example.yml)). Every requirement has a **risk** (low to critical) and the **evidence types** that verify it. The traceability gate gives each requirement one outcome:
+Each project keeps `docs/requirements.yml`. IDs use built-in prefixes (`FR-001`, `SEC-001`) or the project's own, declared once in `id_prefixes` (for example `AUTH: security`, so `AUTH-01` works) (schema: [schemas/requirements.schema.json](schemas/requirements.schema.json), example: [docs/requirements.example.yml](docs/requirements.example.yml)). Every requirement has a **risk** (low to critical) and the **evidence types** that verify it. The traceability gate gives each requirement one outcome:
 
 | Outcome | Meaning |
 | --- | --- |
@@ -88,13 +92,13 @@ Each project keeps `docs/requirements.yml` (schema: [schemas/requirements.schema
 | FAILED | Some evidence failed. Always blocks |
 | PARTIAL | Some required evidence is missing. Blocks at high risk (and above, depending on the profile) |
 | NO EVIDENCE | Nothing verifies it |
-| WAIVED | Missing evidence accepted for a limited time, approved by someone other than the author |
+| WAIVED | Missing evidence accepted for a limited time, approved by someone other than the author (Claude Code never adds waivers) |
 
 A **CONTROL-FAILED** flag marks a security control whose own test failed. Every report is bound to its commit through an evidence manifest, so stale, altered or borrowed reports fail. Rules: framework Section 27.3.
 
 ### Change classes
 
-Claude Code classifies every change from C1 (cosmetic) to C5 (emergency) and runs the checks that class requires (framework Section 28). C4 changes (authentication, payments, personal data, infrastructure) need your approval before work starts. `scripts/impact.py` shows what a change affects and suggests its class.
+Claude Code classifies every change from C1 (cosmetic) to C5 (emergency) and runs the checks that class requires (framework Section 28). C4 changes (authentication, payments, personal data, infrastructure) need an approval before work starts: yours as owner in autonomous mode (verified on GitHub), or a second person's under `enterprise-regulated`. `scripts/impact.py` shows what a change affects and suggests its class.
 
 ### Engineering profiles
 
@@ -111,7 +115,7 @@ Declare one with `profile:` in `requirements.yml`. The profile decides what bloc
 
 ### Autonomous delivery
 
-`scripts/autopilot.py status` tells Claude Code which plan tasks it may start. A task is done only when its requirements are VERIFIED. C4 tasks wait for approval, production work is human-only, and repeated failures escalate to you. `autopilot.py guard` blocks any change that weakens verification. Approvals count only when someone other than the author approved the merged pull request on GitHub.
+`scripts/autopilot.py status` tells Claude Code which plan tasks it may start. A task is done only when its requirements are VERIFIED. C4 tasks wait for approval, production work is human-only, and repeated failures escalate to you. `autopilot.py guard` blocks any change that weakens verification. Approvals are verified on GitHub: a review by someone other than the author, or (for C4 tasks, where the profile allows it) a merge by the repository's administrator recorded with `method: owner`.
 
 ### Quality gates per stack
 
@@ -125,7 +129,7 @@ All stacks also run a secret scan, the framework-version check and traceability.
 
 ### Framework updates
 
-A connected project vendors the framework in `engineering-framework/` at one exact commit, recorded in `.engineering-framework.json`. The `framework-version` gate fails if the folder, the manifest and the CI pins disagree. A scheduled workflow opens one pull request per new version with a migration report, labelled `breaking-change` for major versions. Updates are never merged automatically. Guide: [EXISTING_PROJECT_INTEGRATION.md](EXISTING_PROJECT_INTEGRATION.md).
+A connected project vendors the framework in `engineering-framework/` at one exact commit, recorded in `.engineering-framework.json`. The `framework-version` gate fails if the folder, the manifest and the CI pins disagree. A daily workflow checks for new versions and opens an issue with the migration report, and the one prompt applies the update. GitHub's built-in token can't change workflow files, so no token is needed for this route. With an optional token, the workflow opens the update pull request itself. Guide: [EXISTING_PROJECT_INTEGRATION.md](EXISTING_PROJECT_INTEGRATION.md).
 
 ### Claude Code skills
 
@@ -171,6 +175,7 @@ On every push, this repository's CI (14 jobs) runs the gates on the three sample
 
 | Version | Highlights |
 | --- | --- |
+| 2.3 | Fully autonomous one prompt (owner-approved decisions and merges); project requirement IDs (`AUTH-01`); no update token needed |
 | 2.2 | One prompt for every situation ([START_HERE_PROMPT.md](START_HERE_PROMPT.md)) |
 | 2.1 | Every process is a copy-paste prompt ([prompts/](prompts/README.md)); no manual setup steps |
 | 2.0 | End-to-end lifecycle; approvals verified against GitHub reviews; evidence-based release readiness |
