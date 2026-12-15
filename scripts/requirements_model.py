@@ -8,6 +8,14 @@ The JSON Schema in schemas/requirements.schema.json describes the same structure
 editors; this module is the authority and enforces the cross-field rules a JSON Schema
 cannot express (prefix/category agreement, contradictions, waiver completeness).
 
+Contracts: `required` and `any_of` together are the requirement's own contract. If both
+are absent or empty (including `verification: {}` or a block with only `supporting`), the
+category default applies in full; supporting evidence is added, never substituted.
+
+Waivers: this module checks a waiver's structure only. `approved_by` being a well-formed
+GitHub login says nothing about authority; the traceability gate verifies the approval
+against the pull request review (spec: "Waiver approval and identity").
+
 A Markdown table (`docs/requirements.md`, v1.4.x) is still accepted in compatibility
 mode: categories come from the ID prefix, risk is unknown, and `legacy` is set so the
 traceability engine applies the v1.4.3 outcome rules with a deprecation warning.
@@ -150,7 +158,13 @@ def _construct_mapping(
     seen: set[Any] = set()
     for key_node, _ in node.value:
         key = loader.construct_object(key_node, deep=deep)
-        if key in seen:
+        try:
+            duplicate = key in seen
+        except TypeError:
+            raise yaml.constructor.ConstructorError(
+                None, None, "mapping keys must be plain values", key_node.start_mark
+            ) from None
+        if duplicate:
             raise yaml.constructor.ConstructorError(
                 None,
                 None,
@@ -339,8 +353,8 @@ def _requirement(raw: Any, index: int, errors: list[str]) -> Requirement | None:
     )
 
     profile = raw.get("profile")
-    if profile is not None and not isinstance(profile, str):
-        errors.append(f"{where}.profile: must be text")
+    if profile is not None and (not isinstance(profile, str) or not profile.strip()):
+        errors.append(f"{where}.profile: must be non-empty text")
 
     if len(errors) > before or risk not in RISKS or not isinstance(title, str):
         return None
@@ -366,13 +380,13 @@ def validate(data: Any, source: Path) -> RequirementSet:
     seen: set[str] = set()
     for i, raw in enumerate(raw_reqs):
         rid = raw.get("id") if isinstance(raw, dict) else None
-        if isinstance(rid, str):
-            if rid in seen:
-                errors.append(f"{rid}: duplicate requirement id")
-                continue
+        duplicate = isinstance(rid, str) and rid in seen
+        if duplicate:
+            errors.append(f"{rid}: duplicate requirement id (entry {i})")
+        elif isinstance(rid, str):
             seen.add(rid)
-        req = _requirement(raw, i, errors)
-        if req is not None:
+        req = _requirement(raw, i, errors)  # validate duplicates fully too
+        if req is not None and not duplicate:
             reqs[req.id] = req
     if errors:
         raise RequirementsError(errors)
@@ -395,6 +409,7 @@ def _load_markdown(path: Path) -> RequirementSet:
         if len(cells) >= 2 and ID_RE.fullmatch(cells[0]):
             rid = cells[0]
             if rid in reqs:
+                # Compatibility with v1.4.3: last row wins, but say so.
                 warnings.append(f"{rid}: listed twice in {path}; the last row is used")
             category = PREFIX_CATEGORY[rid.split("-")[0]]
             reqs[rid] = Requirement(

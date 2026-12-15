@@ -325,3 +325,94 @@ def test_cli_exit_codes(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> N
     bad = write(tmp_path, "schema_version: 1\nrequirements: []\n")
     assert rm.main([str(bad)]) == 1
     assert "non-empty list" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    "verification",
+    [
+        "",  # omitted
+        "verification: {}",
+        "verification: {required: [], any_of: []}",
+        "verification: {supporting: [sast, dependency_scan]}",
+    ],
+)
+def test_default_contract_is_never_weakened(tmp_path: Path, verification: str) -> None:
+    body = "schema_version: 1\nrequirements:\n  - id: SEC-001\n    title: Auth\n    risk: high\n"
+    if verification:
+        body += f"    {verification}\n"
+    contract = rm.load(write(tmp_path, body)).requirements["SEC-001"].contract
+    assert contract.from_default
+    assert contract.required == ()
+    assert contract.any_of == (("integration_test", "security_test"),)
+    # scanners stay supporting; they never join the mandatory contract
+    assert not set(contract.supporting) & {"integration_test", "security_test"}
+
+
+def test_unhashable_yaml_key_is_a_validation_error(tmp_path: Path) -> None:
+    errs = errors_of(
+        tmp_path,
+        """
+        schema_version: 1
+        requirements:
+          - {? [a, b] : 1, id: FR-001, title: A, risk: low}
+        """,
+    )
+    assert any("mapping keys must be plain values" in e for e in errs), errs
+
+
+def test_duplicate_entry_is_still_validated(tmp_path: Path) -> None:
+    errs = errors_of(
+        tmp_path,
+        """
+        schema_version: 1
+        requirements:
+          - {id: FR-001, title: A, risk: low}
+          - {id: FR-001, title: B}
+        """,
+    )
+    assert any("duplicate requirement id" in e for e in errs)
+    assert any("risk is required" in e for e in errs)
+
+
+@pytest.mark.parametrize("field", ["title", "profile"])
+def test_blank_strings_are_rejected(tmp_path: Path, field: str) -> None:
+    extra = "    profile: '  '\n" if field == "profile" else ""
+    title = "'  '" if field == "title" else "A"
+    body = (
+        "schema_version: 1\nrequirements:\n"
+        f"  - id: FR-001\n    title: {title}\n    risk: low\n{extra}"
+    )
+    errs = errors_of(tmp_path, body)
+    assert any(field in e for e in errs), errs
+
+
+def test_blank_waiver_owner_is_rejected(tmp_path: Path) -> None:
+    errs = errors_of(
+        tmp_path,
+        """
+        schema_version: 1
+        requirements:
+          - id: SEC-001
+            title: A
+            risk: high
+            enforcement:
+              waiver:
+                justification: pending
+                owner: "   "
+                approved_by: reviewer1
+                expires: 2027-01-31
+                review_by: 2027-01-15
+        """,
+    )
+    assert any("owner: must be non-empty text" in e for e in errs), errs
+
+
+def test_legacy_markdown_duplicate_warns_last_row_wins(tmp_path: Path) -> None:
+    md = write(
+        tmp_path,
+        "| FR-001 | First |\n| FR-001 | Second |\n",
+        name="requirements.md",
+    )
+    result = rm.load(md)
+    assert result.requirements["FR-001"].title == "Second"
+    assert any("listed twice" in w for w in result.warnings)
