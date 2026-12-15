@@ -1645,6 +1645,10 @@ Each requirement declares the evidence that verifies it, in `docs/requirements.y
 - A scanner verifies only a requirement that lists its type as required (for example "no known vulnerable dependencies" requires `dependency_scan`). Never list a scanner as the required evidence for authentication, authorization, session handling, cryptography or audit logging. Those need tests.
 - `enforcement.waiver` (justification, owner, approved_by, expires, review_by) can cover missing evidence, never failed evidence.
 
+### 27.3.1a Engineering profiles (v1.7)
+
+`requirements.yml` may name a profile from `profiles/`: `standard`, `production-saas`, `enterprise-regulated` or `ai-llm`. The profile's policy is enforced, not advisory: `partial_blocking_risks` and `control_failed_blocking_risks` decide which risks make PARTIAL and CONTROL-FAILED fail the gate (high and critical always do), and `min_risk` rejects requirements rated below the profile's floor for their category. Each profile also lists the standards it relies on; `scripts/standards.py coverage --profile NAME` reports, from `standards/registry.yml`, which of them are enforced by automated controls, which partly, and which are reference-only. Implemented controls are evidence for an assessment, never conformance or certification.
+
 ### 27.3.2 Reference implementation
 
 `scripts/traceability.py` builds the matrix from any test runner's JUnit XML and from **parsed** gate reports. Tests declare their evidence type with a JUnit property `evidence_type` (pytest: `@pytest.mark.evidence("integration_test")`) or a tag in the test name, `[evidence:integration_test]`. Reports are passed as `--evidence ID=KIND[@TYPE]:PATH[:PARAM]`, and `ID=AUTO` links a report only to requirements whose contract lists its type. Each requirement gets one outcome, first match wins:

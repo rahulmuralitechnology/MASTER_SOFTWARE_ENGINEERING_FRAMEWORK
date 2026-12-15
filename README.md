@@ -88,6 +88,11 @@ cd my-service && INSTALL=1 engineering-framework/scripts/gates/python.sh .
 
 See `templates/github/README.md` for the gate order, evidence kinds, signing and conventions.
 
+## What changed in 1.7 (summary)
+
+- **Engineering profiles** (`standard`, `production-saas`, `enterprise-regulated`, `ai-llm`) set what blocks the gate and the minimum risk per category, declared with `profile:` in `requirements.yml`.
+- **A focused standards registry** of 12 standards, each marked implemented, partial or reference-only and tied to the framework files that enforce it. `scripts/standards.py coverage --profile …` shows the real coverage; it never claims conformance.
+
 ## What changed in 1.6 (summary)
 
 - **Brownfield tools.** `scripts/discover.py` inventories an existing project without changing it; `scripts/baseline.py` turns that into a draft assessment, findings register and plan; `scripts/impact.py` shows what a change affects (dependents, tests, requirements) and suggests its change class. The existing-project-audit skill uses all three.

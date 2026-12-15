@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: Apache-2.0
+# Engineering profile: production SaaS (comprehensive).
+name: production-saas
+description: Customer-facing services with authentication, APIs and production operations.
+policy:
+  partial_blocking_risks: [high, critical]
+  control_failed_blocking_risks: [high, critical]
+  min_risk: {security: high}
+standards: [iso-29148, ieee-1012, cyclonedx, cwe, nist-ssdf, slsa, owasp-asvs, wcag]

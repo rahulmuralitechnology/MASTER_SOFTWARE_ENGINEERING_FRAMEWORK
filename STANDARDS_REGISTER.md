@@ -50,6 +50,7 @@ Maintained under Section 43 of `MASTER_SOFTWARE_ENGINEERING_FRAMEWORK.md`.
 
 | Standard | Title | Edition / date | Status | Class | Official page | Last verified | Next review |
 |---|---|---|---|---|---|---|---|
+| IEEE 1012 | System, software and hardware verification and validation | 2024 (board approval 2024-11-12, published 2025-08-22); replaces 2016 | Active — **Verified** 2026-12-15 | G | https://standards.ieee.org/standard/1012-2024.html | 2026-12-15 | 2027-06-15 |
 | ISO/IEC/IEEE 29119-1 | General concepts | 2022 (Ed. 2, 2022-01) | Published — **Verified** 2026-12-14 | G | https://www.iso.org/standard/81291.html | 2026-12-14 | 2027-06-14 |
 | ISO/IEC/IEEE 29119-2 | Test processes | 2021 | Active (IEEE listing) — **Verified** 2026-12-14 | G | https://standards.ieee.org/ieee/29119-2/7498/ | 2026-12-14 | 2027-06-14 |
 | ISO/IEC/IEEE 29119-3 | Test documentation | 2021 (Ed. 2, 2021-10) | Published — **Verified** 2026-12-14 | G | https://www.iso.org/standard/79429.html | 2026-12-14 | 2027-06-14 |
