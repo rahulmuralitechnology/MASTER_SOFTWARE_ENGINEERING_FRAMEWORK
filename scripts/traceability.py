@@ -815,6 +815,7 @@ def main(argv: list[str] | None = None) -> int:
             ],
             "unknown_references": unknown,
             "unbound_reports": [g.__dict__ for g in unbound],
+            "approval_verification": bool(args.verify_approvals),
             "provenance": {
                 "mode": provenance.mode if provenance else None,
                 "commit": provenance.data.get("commit") if provenance else None,
