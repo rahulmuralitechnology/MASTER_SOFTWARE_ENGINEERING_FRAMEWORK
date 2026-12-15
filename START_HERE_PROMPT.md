@@ -29,8 +29,9 @@ STEP 1 – Find out where the project stands. Check, without changing anything:
   Show me a short table: each item, what you found, and the action it needs.
 
 STEP 2 – Do every action that applies, in this order. For each one, read and follow the matching
-procedure in engineering-framework/prompts/ (once the framework is connected), and skip anything
-already done:
+procedure in engineering-framework/prompts/, and skip anything already done. If the project is not
+connected, or its vendored copy is older than 2.2 and has no prompts/ folder, first clone production
+(full history) to a temporary folder outside the project and read the procedures from there:
   1. Not connected                → follow engineering-framework's CLAUDE_CODE_SETUP_PROMPT.md
                                     (clone production to a temporary folder outside the project
                                     first and follow it from there).
