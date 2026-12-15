@@ -88,6 +88,10 @@ cd my-service && INSTALL=1 engineering-framework/scripts/gates/python.sh .
 
 See `templates/github/README.md` for the gate order, evidence kinds, signing and conventions.
 
+## What changed in 1.9 (summary)
+
+- **Autonomous delivery within limits.** `scripts/autopilot.py status` tells the agent which tasks it may start (done only when VERIFIED; C4 waits for approval; production work is human-only; repeated failures escalate). `autopilot.py guard` blocks changes that weaken verification. The `autonomous-delivery` skill runs the loop.
+
 ## What changed in 1.8 (summary)
 
 - **Greenfield planning.** The `greenfield-planning` skill turns one product prompt into a brief, `requirements.yml`, ADRs, architecture and a delivery plan; `scripts/plan.py` proves the plan covers every requirement and orders the work. Nothing is coded until a person approves the plan. See `docs/examples/greenfield-employee-management/`.

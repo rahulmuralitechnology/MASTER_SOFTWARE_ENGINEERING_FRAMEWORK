@@ -2,7 +2,22 @@
 
 All notable changes to this framework are documented here. This project follows [Semantic Versioning](https://semver.org/).
 
-## [1.8.0] – 2026-12-15
+## [1.9.0] – 2026-12-15
+
+Autonomous implementation, testing and repair, inside enforced limits.
+
+### Added
+- `scripts/autopilot.py`:
+  - `status` derives every task's state from the approved plan and the latest traceability report: done only when all its requirements are VERIFIED; `awaiting-approval` for C4 tasks until `docs/approvals.yml` names a reviewer and pull request; `human-only` for production, destructive and sign-off work; `escalated` after three failed attempts.
+  - `record` keeps the attempt log.
+  - `guard` fails a change that weakens verification: deleted, skipped or assertion-stripped tests, removed requirement IDs or evidence tags, lowered risk, removed evidence, new waivers, or edits to the framework, gates or CI.
+- Skill **`autonomous-delivery`**: the status → impact → implement → verify → repair → guard → pull request loop, with three autonomy levels.
+- Workflow template `templates/github/workflows/autopilot-guard.yml`: strict on pull requests labelled `autopilot`, warnings otherwise.
+
+### Known limits
+- Approvals in `docs/approvals.yml` are checked for form only; verifying them against GitHub reviews comes in 2.0.
+
+ – 2026-12-15
 
 Greenfield: one prompt to an approved plan, before any code.
 
