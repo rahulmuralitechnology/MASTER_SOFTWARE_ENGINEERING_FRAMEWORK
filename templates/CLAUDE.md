@@ -38,7 +38,7 @@ Each command is marked `# verified YYYY-MM-DD`, `# FAILS: short error`, `# not r
 3. Back every quality, security or compliance claim with evidence (test output, scan output, CI link). Never invent results.
 4. Never delete, skip or weaken tests to make a build pass. Never suppress security findings.
 5. Never commit secrets. Use `.env.example` for configuration keys.
-6. Reference requirement IDs (FR-/NFR-/SEC-/AI-) in commits, PRs and test names.
+6. Reference requirement IDs (FR-/NFR-/SEC-/AI-) in commits, PRs and test names. Declare each test's evidence type (`@pytest.mark.evidence(...)` or `[evidence:TYPE]` in the name). Add new requirements to `docs/requirements.yml` with a risk and the evidence that verifies them. A requirement is done only when the traceability gate reports it VERIFIED. Never list a scanner as the required evidence for authentication, authorization, session, crypto or audit-logging requirements.
 7. Ask for approval before C3+ implementation, destructive actions, schema migrations, dependency major upgrades and anything touching production.
 8. Deviations from these rules require an exception record (`docs/14-governance/exception-register.md`). Never self-approve exceptions.
 9. Do not force-push, rewrite history or delete branches without approval.

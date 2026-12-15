@@ -2,7 +2,9 @@
 
 All notable changes to this framework are documented here. This project follows [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.5.0] – 2026-12-15
+
+Trustworthy evidence: a requirement passes only when the evidence it declares has passed, at the commit being released. Release gates: `docs/releases/1.5.0-readiness.md`.
 
 ### Added
 - Apache-2.0 `LICENSE` and `NOTICE`; SPDX identifiers on every script; README license section (v1.5 spec, PR 1).
@@ -13,6 +15,8 @@ All notable changes to this framework are documented here. This project follows 
 - pytest marker `@pytest.mark.evidence("integration_test")` in the starter and sample `conftest.py`.
 - `AUTO` report binding: coverage, SAST and dependency reports link only to requirements that list their evidence type. Unlinked reports are shown and still fail the gate if they fail. New variables `SAST_REQ`, `DEPENDENCY_REQ` (spec AC-6).
 - **Commit-bound evidence provenance (spec AC-7).** `scripts/evidence_manifest.py`: every gate records each report it writes (SHA-256, tool and version, execution state) in `reports/evidence-manifest.json`, bound to the commit. `traceability.py --manifest` fails reports that are unlisted, modified, written before the run, or from a tool that was skipped or errored, and fails the gate if the manifest is missing, belongs to another commit, or tracked files changed in CI. Local runs are labelled LOCAL. The Java `ALLOW_SKIP_SCA=1` path is now recorded as skipped and can no longer pass as a clean scan. The manifest is included in the signed evidence bundle.
+- **Migration tool** `scripts/migrate_requirements.py`: converts a v1.4.x `requirements.md` to `requirements.yml`, keeps scanner-verified SEC rows only when their text is about scanning, moves other SEC rows to test evidence, and flags every decision it cannot make. CI job `migration-test` proves a v1.4.3 project passes unchanged, migrates and passes again (spec AC-9).
+- Framework Section 27.3 documents requirement contracts, outcomes and provenance; `templates/CLAUDE.md` tells Claude Code to declare evidence types and never mark a requirement done before it is VERIFIED.
 - **Node SAST with Semgrep.** The Node gate has a `sast` step: pinned Semgrep (`scripts/requirements-sast.txt`) with framework-maintained local rules (`templates/semgrep/javascript-security.yml`: eval, `new Function`, vm, shell injection, DOM HTML injection, weak hashes, disabled TLS verification, hard-coded JWT secrets). The rules' SHA-256 is checked before scanning, nothing is downloaded, and the rule version and hash are recorded in the evidence manifest. Each rule has vulnerable and clean fixtures, tested in CI (`tests/semgrep/run.sh`). Node samples and starters gain SEC-002 (sast).
 - Evidence type from the test name, `[evidence:integration_test]`, for node:test, JUnit 5 display names and any runner. Node and Java sample and starter tests declare `unit_test`. Conflicting types on one test are an error.
 - **Negative-test parity.** New cases `node-low-coverage`, `node-sast-finding`, `node-vulnerable-dependency` and a Java suite (`all-java`: failing test, low coverage, SAST finding, vulnerable dependency, untraced requirement, scanner-only authentication) in the CI matrix. Cases can require the expected reason, so a rejection for the wrong reason fails.
@@ -25,6 +29,10 @@ All notable changes to this framework are documented here. This project follows 
 - Gate scripts and reusable workflows use `docs/requirements.yml` when present, else `docs/requirements.md`. Workflow templates name `docs/requirements.yml`.
 - Reusable quality-gate workflows install the framework's pinned script dependencies.
 - Waivers fail closed until approval verification against GitHub reviews is implemented (`--accept-unverified-waivers` for local use).
+
+### Deprecated (removed in 2.0)
+- `docs/requirements.md` tables (compatibility mode).
+- `SECURITY_REQ` (use `SAST_REQ` and `DEPENDENCY_REQ`).
 
 ### Compatibility
 - Projects with `docs/requirements.md` keep the v1.4.3 outcomes and labels unchanged, with a deprecation warning, and do not need PyYAML.
