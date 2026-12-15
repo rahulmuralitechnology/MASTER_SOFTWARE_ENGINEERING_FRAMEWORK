@@ -70,6 +70,7 @@ jobs:
     needs: framework-scripts
     permissions:
       contents: read
+      pull-requests: read
       id-token: write
       attestations: write
     uses: ./.github/workflows/reusable-python-quality-gates.yml
@@ -80,6 +81,7 @@ jobs:
     needs: framework-scripts
     permissions:
       contents: read
+      pull-requests: read
       id-token: write
       attestations: write
     uses: ./.github/workflows/reusable-node-quality-gates.yml
@@ -90,6 +92,7 @@ jobs:
     needs: framework-scripts
     permissions:
       contents: read
+      pull-requests: read
       id-token: write
       attestations: write
     uses: ./.github/workflows/reusable-java-quality-gates.yml

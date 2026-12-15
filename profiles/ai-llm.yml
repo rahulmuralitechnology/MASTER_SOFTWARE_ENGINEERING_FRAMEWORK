@@ -6,4 +6,5 @@ policy:
   partial_blocking_risks: [high, critical]
   control_failed_blocking_risks: [high, critical]
   min_risk: {ai: high, security: high}
+  approvers_required: 1
 standards: [iso-29148, ieee-1012, cyclonedx, cwe, nist-ssdf, owasp-asvs, iso-42001]

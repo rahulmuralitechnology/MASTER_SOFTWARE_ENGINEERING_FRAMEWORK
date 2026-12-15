@@ -37,7 +37,7 @@ COVERAGE_BIND="${COVERAGE_REQ:-AUTO}"
 SAST_BIND="${SAST_REQ:-${SECURITY_REQ:-AUTO}}"
 DEPENDENCY_BIND="${DEPENDENCY_REQ:-${SECURITY_REQ:-AUTO}}"
 if [ -n "${SECURITY_REQ:-}" ]; then
-  echo "WARNING: SECURITY_REQ is deprecated; set SAST_REQ and DEPENDENCY_REQ instead (removed in 2.0)."
+  echo "WARNING: SECURITY_REQ is deprecated; set SAST_REQ and DEPENDENCY_REQ instead (removal no earlier than 3.0)."
 fi
 
 # Evidence manifest (v1.5 AC-7): binds each report to this commit and run.
@@ -58,6 +58,8 @@ traceability_gate() {
   local reqs="$1"; shift
   local args=()
   for spec in "$@"; do args+=(--evidence "$spec"); done
+  # In CI with a token, waivers count only when their GitHub review approval checks out.
+  if [ "${GITHUB_ACTIONS:-}" = true ] && [ -n "${GITHUB_TOKEN:-}" ]; then args+=(--verify-approvals); fi
   python3 "$FRAMEWORK_SCRIPTS/traceability.py" --requirements "$reqs" --junit reports/junit.xml \
     "${args[@]}" --manifest "$MANIFEST" \
     --out-md reports/traceability.md --out-json reports/traceability.json --strict

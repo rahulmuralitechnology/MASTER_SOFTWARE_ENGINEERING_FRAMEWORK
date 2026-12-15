@@ -75,10 +75,12 @@ import sys
 # Bandit: reads XML produced by the project's own CI tools, not user input.
 import xml.etree.ElementTree as ET  # nosec B405
 from collections import Counter
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+import approvals as apv
 import evidence_manifest as em
 import requirements_model as rm
 
@@ -422,6 +424,7 @@ def assess(
     today: dt.date,
     accept_unverified_waivers: bool,
     policy: dict[str, Any] | None = None,
+    waiver_check: Callable[[rm.Waiver], list[str]] | None = None,
 ) -> None:
     """v1.5 rules (spec: Evidence classification, Assurance rules); v1.7 profile policy."""
     spec = row.spec
@@ -488,6 +491,15 @@ def assess(
     if spec.waiver is not None:
         if spec.waiver.expired(today):
             row.errors.append(f"waiver expired on {spec.waiver.expires.isoformat()}")
+        elif waiver_check is not None and row.missing and not verification_failed:
+            problems = waiver_check(spec.waiver)
+            if problems:
+                row.errors += [f"waiver not verified: {p}" for p in problems]
+            else:
+                waiver_ok = True
+                row.warnings.append(
+                    f"waiver verified: approved by {spec.waiver.approved_by} in PR #{spec.waiver.pull_request}"
+                )
         elif accept_unverified_waivers:
             waiver_ok = True
             row.warnings.append(
@@ -496,8 +508,8 @@ def assess(
         elif row.missing and not verification_failed:
             row.errors.append(
                 f"waiver approval by {spec.waiver.approved_by} cannot be verified yet "
-                "(GitHub review check not implemented); pass --accept-unverified-waivers "
-                "to accept it"
+                "here; run the gate in CI with --verify-approvals (GitHub review check), or "
+                "pass --accept-unverified-waivers for a local run"
             )
 
     if verification_failed:
@@ -620,6 +632,36 @@ def render(
     return "\n".join(lines) + "\n", counts
 
 
+def make_waiver_check(
+    requirements: Path, policy: dict[str, Any]
+) -> Callable[[rm.Waiver], list[str]]:
+    """Checks a waiver against its pull request's reviews (approvals.verify)."""
+    repo_path = (
+        em.git("ls-files", "--full-name", str(requirements)) or ""
+    ).strip() or str(requirements)
+    try:
+        fetch, repo = apv.fetch_from_env()
+    except apv.ApprovalError as exc:
+        reason = str(exc)
+        return lambda _w: [reason]
+
+    def check(w: rm.Waiver) -> list[str]:
+        if w.pull_request is None:
+            return [
+                "the waiver names no pull_request, so its approval cannot be checked"
+            ]
+        return apv.verify(
+            fetch,
+            repo,
+            w.pull_request,
+            w.approved_by,
+            repo_path,
+            policy.get("approvers_required", 1),
+        )
+
+    return check
+
+
 # ------------------------------------------------------------------------------ main
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
@@ -652,6 +694,11 @@ def main(argv: list[str] | None = None) -> int:
         help="evidence manifest (scripts/evidence_manifest.py); the gate scripts always pass it",
     )
     ap.add_argument("--commit", help="commit being evaluated (default: git HEAD)")
+    ap.add_argument(
+        "--verify-approvals",
+        action="store_true",
+        help="verify waivers against GitHub pull-request reviews (needs GITHUB_TOKEN, GITHUB_REPOSITORY)",
+    )
     ap.add_argument(
         "--today",
         type=dt.date.fromisoformat,
@@ -715,12 +762,21 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 unknown.append(f"{target} (referenced by evidence {result.path})")
 
+    waiver_check: Callable[[rm.Waiver], list[str]] | None = None
+    if args.verify_approvals and not reqset.legacy:
+        waiver_check = make_waiver_check(args.requirements, reqset.policy)
     ordered = sorted(rows.values(), key=lambda r: r.req_id)
     for row in ordered:
         if reqset.legacy:
             assess_legacy(row)
         else:
-            assess(row, args.today, args.accept_unverified_waivers, reqset.policy)
+            assess(
+                row,
+                args.today,
+                args.accept_unverified_waivers,
+                reqset.policy,
+                waiver_check,
+            )
 
     notes = list(reqset.warnings) + (provenance.warnings if provenance else [])
     md, counts = render(ordered, unknown, reqset.legacy, notes, unbound)

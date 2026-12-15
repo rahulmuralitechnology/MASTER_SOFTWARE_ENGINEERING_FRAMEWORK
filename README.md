@@ -88,6 +88,11 @@ cd my-service && INSTALL=1 engineering-framework/scripts/gates/python.sh .
 
 See `templates/github/README.md` for the gate order, evidence kinds, signing and conventions.
 
+## What changed in 2.0 (summary)
+
+- **End to end.** One prompt (`greenfield-planning`) or an existing codebase (`existing-project-audit`) leads to an approved plan, autonomous delivery within limits (`autonomous-delivery`), and a release decided by evidence (`scripts/release.py`). See `docs/workflows/end-to-end.md`.
+- **Approvals verified on GitHub.** Waivers and C4 task approvals count only when a person other than the author approved the merged pull request that recorded them. The enterprise profile requires two approvers.
+
 ## What changed in 1.9 (summary)
 
 - **Autonomous delivery within limits.** `scripts/autopilot.py status` tells the agent which tasks it may start (done only when VERIFIED; C4 waits for approval; production work is human-only; repeated failures escalate). `autopilot.py guard` blocks changes that weaken verification. The `autonomous-delivery` skill runs the loop.

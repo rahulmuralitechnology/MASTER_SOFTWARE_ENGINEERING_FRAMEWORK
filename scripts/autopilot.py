@@ -42,10 +42,12 @@ import re
 # Bandit: only fixed, read-only git commands.
 import subprocess  # nosec B404
 import sys
+from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+import approvals as apv
 import plan as pl
 import requirements_model as rm
 
@@ -98,6 +100,7 @@ def task_states(
     attempts: dict[str, int],
     max_attempts: int,
     approvals: dict[str, dict[str, Any]] | None = None,
+    approval_check: Callable[[dict[str, Any]], list[str]] | None = None,
 ) -> list[dict[str, Any]]:
     approvals = approvals or {}
     outcomes = {r["id"]: r["outcome"] for r in trace.get("requirements", [])}
@@ -133,10 +136,22 @@ def task_states(
             )
         elif t.get("approval_required"):
             a = approvals[tid]
-            state, why = (
-                "ready",
-                f"approved by {a['approved_by']} in PR #{a['pull_request']} (record)",
-            )
+            problems = approval_check(a) if approval_check else []
+            if problems:
+                state, why = (
+                    "awaiting-approval",
+                    "approval not verified: " + "; ".join(problems),
+                )
+            else:
+                how = (
+                    "verified on GitHub"
+                    if approval_check
+                    else "record only, not verified"
+                )
+                state, why = (
+                    "ready",
+                    f"approved by {a['approved_by']} in PR #{a['pull_request']} ({how})",
+                )
         else:
             state, why = "ready", "dependencies done"
         if not reqs and state in ("ready", "awaiting-approval"):
@@ -174,6 +189,22 @@ def record(log: Path, task: str, result: str, reason: str) -> None:
     }
     with log.open("a", encoding="utf-8") as fh:
         fh.write(json.dumps(entry) + "\n")
+
+
+def make_approval_check(
+    approvals_file: Path, approvers_required: int = 1
+) -> Callable[[dict[str, Any]], list[str]]:
+    repo_path = (
+        git("ls-files", "--full-name", str(approvals_file)) or ""
+    ).strip() or str(approvals_file)
+    try:
+        fetch, repo = apv.fetch_from_env()
+    except apv.ApprovalError as exc:
+        reason = str(exc)
+        return lambda _a: [reason]
+    return lambda a: apv.verify(
+        fetch, repo, a["pull_request"], a["approved_by"], repo_path, approvers_required
+    )
 
 
 # ---------------------------------------------------------------------------- guard
@@ -281,6 +312,12 @@ def main(argv: list[str] | None = None) -> int:
     st.add_argument("--log", type=Path, default=Path("docs/autopilot-log.jsonl"))
     st.add_argument("--max-attempts", type=int, default=3)
     st.add_argument("--approvals", type=Path, default=Path("docs/approvals.yml"))
+    st.add_argument("--requirements", type=Path, default=Path("docs/requirements.yml"))
+    st.add_argument(
+        "--verify-approvals",
+        action="store_true",
+        help="check each approval against its GitHub pull-request reviews",
+    )
     st.add_argument("--json", action="store_true")
     rec = sub.add_parser("record")
     rec.add_argument("--task", required=True)
@@ -326,12 +363,20 @@ def main(argv: list[str] | None = None) -> int:
             f"WARNING: no traceability report at {args.traceability}; nothing counts as done.",
             file=sys.stderr,
         )
+    check: Callable[[dict[str, Any]], list[str]] | None = None
+    if args.verify_approvals:
+        # The profile decides how many people other than the author must approve.
+        required = 1
+        if args.requirements.is_file():
+            required = rm.load(args.requirements).policy.get("approvers_required", 1)
+        check = make_approval_check(args.approvals, required)
     states = task_states(
         plan,
         trace,
         read_attempts(args.log),
         args.max_attempts,
         read_approvals(args.approvals),
+        check,
     )
     if args.json:
         print(json.dumps(states, indent=2))
