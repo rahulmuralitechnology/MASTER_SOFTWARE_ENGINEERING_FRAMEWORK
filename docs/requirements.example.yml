@@ -1,6 +1,7 @@
 # Example requirements file (schema_version 1). Copy to docs/requirements.yml.
 # Spec: docs/specs/v1.5-technical-specification.md. Validate: scripts/requirements_model.py <file>
 schema_version: 1
+profile: production-saas  # optional; enforces the profile policy (profiles/)
 requirements:
   - id: FR-001
     title: Calculate the subtotal of invoice lines

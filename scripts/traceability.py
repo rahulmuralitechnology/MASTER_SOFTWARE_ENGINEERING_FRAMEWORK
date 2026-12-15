@@ -417,11 +417,19 @@ def assess_legacy(row: Row) -> None:
         row.outcome = NO_EVIDENCE
 
 
-def assess(row: Row, today: dt.date, accept_unverified_waivers: bool) -> None:
-    """v1.5 rules (spec: Evidence classification, Assurance rules)."""
+def assess(
+    row: Row,
+    today: dt.date,
+    accept_unverified_waivers: bool,
+    policy: dict[str, Any] | None = None,
+) -> None:
+    """v1.5 rules (spec: Evidence classification, Assurance rules); v1.7 profile policy."""
     spec = row.spec
     risk = spec.risk or "medium"
+    policy = policy or rm.DEFAULT_POLICY
     high = risk in HIGH_RISK
+    partial_blocks = risk in policy["partial_blocking_risks"]
+    control_blocks = risk in policy["control_failed_blocking_risks"]
     contract = spec.contract
     mandatory = set(contract.required).union(*contract.any_of)
 
@@ -509,9 +517,9 @@ def assess(row: Row, today: dt.date, accept_unverified_waivers: bool) -> None:
     elif row.outcome == NO_EVIDENCE:
         effect = "fail" if spec.strict else "warn"
     elif row.outcome == PARTIAL:
-        effect = "fail" if spec.strict and high else "warn"
+        effect = "fail" if spec.strict and partial_blocks else "warn"
     if effect != "fail" and CONTROL_FAILED in row.flags:
-        effect = "fail" if spec.strict and high else "warn"
+        effect = "fail" if spec.strict and control_blocks else "warn"
     row.effect = effect
 
 
@@ -712,7 +720,7 @@ def main(argv: list[str] | None = None) -> int:
         if reqset.legacy:
             assess_legacy(row)
         else:
-            assess(row, args.today, args.accept_unverified_waivers)
+            assess(row, args.today, args.accept_unverified_waivers, reqset.policy)
 
     notes = list(reqset.warnings) + (provenance.warnings if provenance else [])
     md, counts = render(ordered, unknown, reqset.legacy, notes, unbound)
@@ -732,6 +740,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.out_json:
         payload: dict[str, Any] = {
             "mode": "legacy" if reqset.legacy else "v1",
+            "profile": reqset.profile,
             "summary": counts,
             "requirements": [
                 {

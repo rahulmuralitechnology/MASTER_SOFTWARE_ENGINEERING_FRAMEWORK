@@ -2,7 +2,20 @@
 
 All notable changes to this framework are documented here. This project follows [Semantic Versioning](https://semver.org/).
 
-## [1.6.0] – 2026-12-15
+## [1.7.0] – 2026-12-15
+
+Engineering profiles and a focused, verified standards registry.
+
+### Added
+- **Profiles** (`profiles/`): `standard`, `production-saas`, `enterprise-regulated`, `ai-llm`. A `requirements.yml` names one with `profile:`; its policy is enforced: which risks make PARTIAL and CONTROL-FAILED fail the gate (enterprise-regulated also blocks at medium) and minimum risk per category (for example security ≥ high). No profile can relax the high/critical defaults.
+- **Standards registry** (`standards/registry.yml`): 12 standards, each implemented, partial or reference-only, with the framework file that implements every control and the evidence it produces. Editions come from `STANDARDS_REGISTER.md`.
+- `scripts/standards.py validate` keeps registry, register and profiles consistent (unverified editions, missing files, unknown evidence types and over-claimed status all fail); `standards.py coverage --profile NAME` reports what a profile's standards are actually backed by and never claims conformance.
+- IEEE 1012-2024 added to the standards register (verified 2026-12-15).
+
+### Changed
+- Samples and starters declare `profile: standard`; the JSON Schema lists the profiles.
+
+ – 2026-12-15
 
 Brownfield: understand an existing project before changing it.
 

@@ -78,7 +78,13 @@ CATEGORY_DEFAULTS: dict[str, tuple[tuple[str, ...], ...]] = {
     "defect": (("regression_test",),),
 }
 
-TOP_KEYS = {"schema_version", "requirements"}
+TOP_KEYS = {"schema_version", "requirements", "profile"}
+PROFILES_DIR = Path(__file__).resolve().parent.parent / "profiles"
+DEFAULT_POLICY: dict[str, Any] = {
+    "partial_blocking_risks": ["high", "critical"],
+    "control_failed_blocking_risks": ["high", "critical"],
+    "min_risk": {},
+}
 REQ_KEYS = {
     "id",
     "title",
@@ -141,6 +147,8 @@ class RequirementSet:
     legacy: bool
     source: Path
     warnings: list[str] = field(default_factory=list)
+    profile: str | None = None
+    policy: dict[str, Any] = field(default_factory=lambda: dict(DEFAULT_POLICY))
 
 
 # --- YAML loading -------------------------------------------------------------------
@@ -384,6 +392,15 @@ def validate(data: Any, source: Path) -> RequirementSet:
         errors.append(f"{source}: requirements must be a non-empty list")
         raw_reqs = []
 
+    profile = data.get("profile")
+    policy = dict(DEFAULT_POLICY)
+    if profile is not None:
+        path = PROFILES_DIR / f"{profile}.yml" if isinstance(profile, str) else None
+        if path is None or not path.is_file():
+            known = ", ".join(sorted(x.stem for x in PROFILES_DIR.glob("*.yml")))
+            errors.append(f"{source}: unknown profile {profile!r} (known: {known})")
+        else:
+            policy.update(_load_yaml(path).get("policy", {}))
     reqs: dict[str, Requirement] = {}
     seen: set[str] = set()
     for i, raw in enumerate(raw_reqs):
@@ -396,9 +413,22 @@ def validate(data: Any, source: Path) -> RequirementSet:
         req = _requirement(raw, i, errors)  # validate duplicates fully too
         if req is not None and not duplicate:
             reqs[req.id] = req
+    for req in reqs.values():
+        floor = policy.get("min_risk", {}).get(req.category)
+        if floor and req.risk and RISKS.index(req.risk) < RISKS.index(floor):
+            errors.append(
+                f"{req.id}: risk {req.risk} is below the {profile} profile minimum for "
+                f"{req.category} ({floor})"
+            )
     if errors:
         raise RequirementsError(errors)
-    return RequirementSet(reqs, legacy=False, source=source)
+    return RequirementSet(
+        reqs,
+        legacy=False,
+        source=source,
+        profile=profile if isinstance(profile, str) else None,
+        policy=policy,
+    )
 
 
 # --- legacy Markdown ----------------------------------------------------------------

@@ -190,6 +190,15 @@
           }
         }
       }
+    },
+    "profile": {
+      "enum": [
+        "ai-llm",
+        "enterprise-regulated",
+        "production-saas",
+        "standard"
+      ],
+      "description": "Engineering profile in the framework's profiles/ directory; its policy is enforced."
     }
   }
 }
