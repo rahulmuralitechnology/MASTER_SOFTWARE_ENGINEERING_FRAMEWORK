@@ -9,14 +9,9 @@ These gates are **executed, not just described**. On every push, this repository
 
 ## Quick start
 
-```bash
-git clone https://github.com/rahulmuralitechnology/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK framework
-framework/scripts/adopt.sh python my-service                      # new project from a starter
-framework/scripts/connect.sh path/to/project --stack python      # existing project
-cd my-service && INSTALL=1 engineering-framework/scripts/gates/python.sh .
-```
+Paste [CLAUDE_CODE_SETUP_PROMPT.md](../../CLAUDE_CODE_SETUP_PROMPT.md) into Claude Code at your project's root. It scaffolds a new project or connects an existing one, pins everything to one framework commit and runs the gates. To add these gates to an existing project in stages, paste [prompts/adopt-quality-gates.md](../../prompts/adopt-quality-gates.md). Every other process: [prompts/README.md](../../prompts/README.md).
 
-Both scripts pin everything to the framework commit you ran them from. That commit must be on GitHub, so run them from an up-to-date clone of `production`.
+(Underneath, the prompts run `scripts/adopt.sh` or `scripts/connect.sh` from an up-to-date `production` clone, then `engineering-framework/scripts/gates/<stack>.sh`.)
 
 ## Framework updates (Section 45.2)
 
@@ -29,12 +24,7 @@ Both scripts pin everything to the framework commit you ran them from. That comm
 
 When `production` moves, the update workflow merges the new commit into the subtree and repins the manifest and workflows in one commit. It then pushes `automation/framework-update` and opens or updates one PR, which contains the migration report and is labelled `framework-update`, plus `breaking-change` for major versions or "Breaking" changelog sections. **It never merges.** Claude Code applies the project-side migration on that branch, following the CLAUDE.md framework section.
 
-**Token setup (required for CI on update PRs).** Pull requests created with the default `GITHUB_TOKEN` do not trigger workflows. Create a GitHub App, or a fine-grained personal access token, scoped to the one project repository with:
-- Contents: read and write.
-- Pull requests: read and write.
-- Workflows: read and write, because the update repins workflow files.
-
-Store it as the repository secret `FRAMEWORK_UPDATE_TOKEN`. Without it the PR is still opened, with a warning that CI must be started manually.
+**Token (required for CI on update PRs).** Pull requests opened with the default `GITHUB_TOKEN` do not trigger workflows, so the update needs the repository secret `FRAMEWORK_UPDATE_TOKEN`: a fine-grained token or GitHub App scoped to the project with Contents, Pull requests and Workflows read/write. Paste [prompts/enable-automatic-updates.md](../../prompts/enable-automatic-updates.md): Claude Code walks you through it and you paste the token into a terminal prompt, never the chat. Without it the PR is still opened, with a warning that CI must be started manually. Handle each update PR with [prompts/handle-update-pr.md](../../prompts/handle-update-pr.md).
 
 Releases of the framework follow Semantic Versioning. `VERSION` must match the newest CHANGELOG entry, and CI checks this.
 
@@ -91,11 +81,7 @@ Each reusable workflow produces `evidence-out/evidence-bundle.zip`, containing t
 1. **Attests** the zip with `actions/attest` (Sigstore-signed SLSA build provenance), which needs `id-token: write` and `attestations: write`.
 2. **Verifies** it in the same job with `gh attestation verify`, and saves the result as `attestation-verification.json`.
 
-To verify a downloaded bundle yourself:
-
-```bash
-gh attestation verify evidence-bundle.zip --repo <owner>/<repo>
-```
+To verify a downloaded bundle, paste [prompts/verify-evidence.md](../../prompts/verify-evidence.md) into Claude Code (it runs `gh attestation verify` and checks the manifest against the commit).
 
 The attestation proves which repository, workflow and commit produced the bundle. `manifest.json` also records `github.actor` under `unverified_metadata`, because it is the account the CI platform reports, not a verified human identity. Private repositories need a GitHub plan that supports attestations for them. Otherwise set `attest: false`, and the bundle is still hashed but unsigned.
 

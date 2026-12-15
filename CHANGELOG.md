@@ -2,6 +2,15 @@
 
 All notable changes to this framework are documented here. This project follows [Semantic Versioning](https://semver.org/).
 
+## [2.1.0] – 2026-12-15
+
+### Added
+- `prompts/`: one copy-paste Claude Code prompt for every process (verify connection, verify evidence, update, automatic updates, update PRs, assess, adopt gates, migrate requirements, choose profile, plan, deliver, implement, fix a failing gate, approvals and waivers, security review, release, disconnect), with an index. Tests check every prompt is indexed, is a single copy-paste block, names only scripts that exist, and never merges, tags, force-pushes or takes secrets in chat.
+- Section 45.1: processes are started by prompts; docs give no manual setup procedure.
+
+### Changed
+- README, `EXISTING_PROJECT_INTEGRATION.md` and `templates/github/README.md` replace manual setup steps with the prompts. Commands remain only in a "what the prompts run" reference.
+
 ## [2.0.1] – 2026-12-15
 
 ### Changed
