@@ -9,11 +9,11 @@ Follows framework Sections 27, 28 and 29. Needs an **approved** `docs/plan.yml` 
 
 ## Autonomy levels
 
-| Level | What | Who |
-| --- | --- | --- |
-| Autonomous | Ready C1–C3 tasks: code, tests, docs, local runs, pull requests | Agent |
-| Approval required | C4 and `approval_required` tasks, new paid services, security exceptions, waivers | A person approves first (`docs/approvals.yml` names reviewer and PR) |
-| Human-only | Production deployment, destructive data operations, legal or compliance sign-off, formal acceptance | A person does it |
+| Level             | What                                                                                                | Who                                                                  |
+| ----------------- | --------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| Autonomous        | Ready C1–C3 tasks: code, tests, docs, local runs, pull requests                                     | Agent                                                                |
+| Approval required | C4 and `approval_required` tasks, new paid services, security exceptions, waivers                   | A person approves first (`docs/approvals.yml` names reviewer and PR) |
+| Human-only        | Production deployment, destructive data operations, legal or compliance sign-off, formal acceptance | A person does it                                                     |
 
 ## Loop
 
