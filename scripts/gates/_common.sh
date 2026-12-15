@@ -59,7 +59,12 @@ traceability_gate() {
   local args=()
   for spec in "$@"; do args+=(--evidence "$spec"); done
   # In CI with a token, waivers count only when their GitHub review approval checks out.
-  if [ "${GITHUB_ACTIONS:-}" = true ] && [ -n "${GITHUB_TOKEN:-}" ]; then args+=(--verify-approvals); fi
+  if [ "${GITHUB_ACTIONS:-}" = true ] && [ -n "${GITHUB_TOKEN:-}" ]; then
+    args+=(--verify-approvals)
+    echo "Approval verification: ON (waivers are checked against GitHub pull-request reviews)"
+  else
+    echo "Approval verification: OFF (no CI token; waivers fail closed)"
+  fi
   python3 "$FRAMEWORK_SCRIPTS/traceability.py" --requirements "$reqs" --junit reports/junit.xml \
     "${args[@]}" --manifest "$MANIFEST" \
     --out-md reports/traceability.md --out-json reports/traceability.json --strict

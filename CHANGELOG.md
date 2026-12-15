@@ -2,6 +2,11 @@
 
 All notable changes to this framework are documented here. This project follows [Semantic Versioning](https://semver.org/).
 
+## [2.0.1] – 2026-12-15
+
+### Changed
+- The gate states whether approval verification is on or off, and `traceability.json` records `approval_verification`, so the evidence shows how waivers were judged.
+
 ## [2.0.0] – 2026-12-15
 
 Integration: from one prompt or an existing codebase, through autonomous delivery, to a release decided by evidence, with approvals verified on GitHub. End-to-end guide: `docs/workflows/end-to-end.md`.
