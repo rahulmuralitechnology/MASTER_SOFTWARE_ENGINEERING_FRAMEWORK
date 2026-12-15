@@ -2,13 +2,27 @@
 # Negative tests: each case scaffolds a clean starter, breaks it in one specific way, runs the
 # gates and asserts that they REJECT the project at the expected gate (framework Section 30.4).
 #   tests/negative/run.sh <case>     run one case
-#   tests/negative/run.sh all-python | all-node
+#   tests/negative/run.sh all-python | all-node | all-java
 # Python cases need the starter's pinned tools installed; Node cases need npm. Needs a full
 # Git history of the framework (adopt.sh vendors it with git subtree).
 set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 
 py_append() { printf '%s\n' "$2" >> "$1"; }
+
+# Insert text before the last closing brace of a Java class (keeps google-java-format layout).
+java_insert() {
+  python3 - "$1" "$2" <<'PY'
+import sys
+from pathlib import Path
+path, text = Path(sys.argv[1]), sys.argv[2]
+src = path.read_text()
+cut = src.rstrip().rfind("}")
+path.write_text(src[:cut].rstrip("\n") + "\n" + text + "}\n")
+PY
+}
+GREETER=src/main/java/com/example/app/Greeter.java
+GREETER_TEST=src/test/java/com/example/app/GreeterTest.java
 
 setup_case() {  # $1 = case -> echoes "stack expected-gate"
   local dir="$2"
@@ -91,6 +105,129 @@ JS
         '      supporting: [dependency_scan]' >> "$dir/docs/requirements.yml"
       (cd "$dir" && npm ci --no-audit --no-fund -s >/dev/null && npx prettier -w docs/requirements.yml >/dev/null)
       echo "node traceability SEC-003 | Users must authenticate before reading data. | critical | PARTIAL" ;;
+    node-low-coverage)
+      "$root/scripts/adopt.sh" node "$dir" >/dev/null
+      cat >> "$dir/src/greeting.js" <<'JS'
+
+/**
+ * Deliberately untested code that pushes coverage below the threshold.
+ * @param {number[]} values
+ * @returns {number}
+ */
+export function untested(values) {
+  let total = 0;
+  for (const value of values) {
+    if (value > 10) total += value * 2;
+    else if (value > 5) total += value;
+    else total -= 1;
+  }
+  return Math.min(total, 100);
+}
+JS
+      echo "node tests" ;;
+    node-sast-finding)
+      "$root/scripts/adopt.sh" node "$dir" >/dev/null
+      cat >> "$dir/src/greeting.js" <<'JS'
+
+/**
+ * Deliberately unsafe: evaluates its input (code injection). Lint is silenced, so only
+ * the SAST gate can catch it.
+ * @param {string} expression
+ * @returns {unknown}
+ */
+export function calculate(expression) {
+  // eslint-disable-next-line no-eval
+  return eval(expression);
+}
+JS
+      echo "node sast" ;;
+    node-vulnerable-dependency)
+      "$root/scripts/adopt.sh" node "$dir" >/dev/null
+      # lodash 4.17.20 has known high-severity advisories (prototype pollution, command injection).
+      (cd "$dir" && npm install --save-exact --no-audit --no-fund -s lodash@4.17.20 >/dev/null)
+      echo "node dependencies" ;;
+    java-failing-test)
+      "$root/scripts/adopt.sh" java "$dir" >/dev/null
+      sed -i 's/"Hello, "/"Hi, "/' "$dir/$GREETER"
+      echo "java build-and-tests" ;;
+    java-low-coverage)
+      "$root/scripts/adopt.sh" java "$dir" >/dev/null
+      java_insert "$dir/$GREETER" '
+  /**
+   * Deliberately untested code that lowers coverage below the threshold.
+   *
+   * @param values input values
+   * @return a bounded total
+   */
+  public static int untested(int[] values) {
+    int total = 0;
+    for (int value : values) {
+      if (value > 10) {
+        total += value * 2;
+      } else if (value > 5) {
+        total += value;
+      } else {
+        total -= 1;
+      }
+    }
+    return Math.min(total, 100);
+  }
+'
+      echo "java coverage" ;;
+    java-sast-finding)
+      "$root/scripts/adopt.sh" java "$dir" >/dev/null
+      # MD5 is a FindSecBugs finding; the test keeps coverage up so only SAST can reject.
+      java_insert "$dir/$GREETER" '
+  /**
+   * Returns an MD5 fingerprint of a name (deliberately weak hash).
+   *
+   * @param name the name
+   * @return the digest
+   * @throws java.security.NoSuchAlgorithmException never for MD5
+   */
+  public static byte[] fingerprint(String name) throws java.security.NoSuchAlgorithmException {
+    return java.security.MessageDigest.getInstance("MD5")
+        .digest(name.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+  }
+'
+      java_insert "$dir/$GREETER_TEST" '
+  @Test
+  @DisplayName("[FR-001] [evidence:unit_test] fingerprints a name")
+  void fingerprintsName() throws Exception {
+    assertEquals(16, Greeter.fingerprint("Asha").length);
+  }
+'
+      echo "java sast" ;;
+    java-vulnerable-dependency)
+      "$root/scripts/adopt.sh" java "$dir" >/dev/null
+      # commons-collections 3.2.1 has a critical deserialization vulnerability (CVE-2015-7501).
+      python3 - "$dir/pom.xml" <<'PY'
+import sys
+from pathlib import Path
+pom = Path(sys.argv[1])
+dep = """    <dependency>
+      <groupId>commons-collections</groupId>
+      <artifactId>commons-collections</artifactId>
+      <version>3.2.1</version>
+    </dependency>
+  </dependencies>
+
+  <build>"""
+text = pom.read_text()
+assert text.count("  </dependencies>\n\n  <build>") == 1
+pom.write_text(text.replace("  </dependencies>\n\n  <build>", dep, 1))
+PY
+      echo "java dependencies" ;;
+    java-untraced-requirement)
+      "$root/scripts/adopt.sh" java "$dir" >/dev/null
+      printf '  - id: FR-003\n    title: Deliberately untested requirement.\n    risk: medium\n' >> "$dir/docs/requirements.yml"
+      echo "java traceability FR-003 | Deliberately untested requirement. | medium | NO EVIDENCE" ;;
+    java-scanner-only-auth)
+      "$root/scripts/adopt.sh" java "$dir" >/dev/null
+      printf '%s\n' '  - id: SEC-003' '    title: Users must authenticate before reading data.' \
+        '    risk: critical' '    verification:' '      required: [integration_test]' \
+        '      supporting: [sast, dependency_scan]' >> "$dir/docs/requirements.yml"
+      echo "java traceability SEC-003 | Users must authenticate before reading data. | critical | PARTIAL" ;;
     *) echo "unknown case $1" >&2; exit 2 ;;
   esac
 }
@@ -118,9 +255,12 @@ run_case() {
   fi
 }
 
-case "${1:?usage: run.sh <case>|all-python|all-node}" in
+case "${1:?usage: run.sh <case>|all-python|all-node|all-java}" in
   all-python) cases=(py-failing-test py-low-coverage py-sast-finding py-untraced-requirement py-scanner-only-auth py-framework-drift) ;;
-  all-node) cases=(node-failing-test node-untraced-requirement node-scanner-only-auth) ;;
+  all-node) cases=(node-failing-test node-low-coverage node-sast-finding node-vulnerable-dependency
+                  node-untraced-requirement node-scanner-only-auth) ;;
+  all-java) cases=(java-failing-test java-low-coverage java-sast-finding java-vulnerable-dependency
+                  java-untraced-requirement java-scanner-only-auth) ;;
   *) cases=("$1") ;;
 esac
 failures=0

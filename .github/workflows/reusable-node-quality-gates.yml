@@ -58,7 +58,10 @@ jobs:
           cache: npm
           cache-dependency-path: ${{ inputs.app-dir }}/package-lock.json
       - name: Framework script dependencies (pinned)
-        run: python3 -m pip install -r "${{ github.workspace }}/${{ inputs.framework-scripts-dir }}/requirements.txt"
+        run: >-
+          python3 -m pip install
+          -r "${{ github.workspace }}/${{ inputs.framework-scripts-dir }}/requirements.txt"
+          -r "${{ github.workspace }}/${{ inputs.framework-scripts-dir }}/requirements-sast.txt"
       - name: Quality gates
         env:
           REQUIREMENTS: ${{ inputs.requirements-file }}

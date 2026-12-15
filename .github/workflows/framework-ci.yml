@@ -47,6 +47,10 @@ jobs:
           [ "$(cat VERSION)" = "$top" ]
       - name: Unit tests for traceability and evidence bundle
         run: pytest -q tests/scripts -p no:cacheprovider
+      - name: Semgrep rules flag every vulnerable fixture and no clean one
+        run: |
+          python3 -m pip install -r scripts/requirements-sast.txt
+          tests/semgrep/run.sh
 
   secret-scan:
     permissions:
@@ -119,6 +123,9 @@ jobs:
         uses: anchore/scan-action/download-grype@82049099348cd4edcc94d22cafd8f1e9f8493321 # v7.4.3
       - name: Framework script dependencies (pinned)
         run: python3 -m pip install -r scripts/requirements.txt
+      - name: Semgrep for Node SAST (pinned)
+        if: matrix.stack == 'node'
+        run: python3 -m pip install -r scripts/requirements-sast.txt
       - name: Scaffold a fresh project outside the framework tree
         run: scripts/adopt.sh "${{ matrix.stack }}" "$RUNNER_TEMP/new-project"
       - name: Run the scaffolded project's own gates
@@ -139,11 +146,11 @@ jobs:
   negative-tests:
     needs: framework-scripts
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        suite: [all-python, all-node]
+        suite: [all-python, all-node, all-java]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -160,7 +167,23 @@ jobs:
           node-version: "22"
       - name: Framework script dependencies (pinned)
         run: python3 -m pip install -r scripts/requirements.txt
+      - name: Semgrep for Node SAST (pinned)
+        if: matrix.suite == 'all-node'
+        run: python3 -m pip install -r scripts/requirements-sast.txt
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        if: matrix.suite == 'all-java'
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: templates/starters/java/pom.xml
+      - name: Download Grype
+        if: matrix.suite == 'all-java'
+        id: grype
+        uses: anchore/scan-action/download-grype@82049099348cd4edcc94d22cafd8f1e9f8493321 # v7.4.3
       - name: Deliberately broken projects must be rejected at the expected gate
+        env:
+          GRYPE: ${{ steps.grype.outputs.cmd }}
         run: tests/negative/run.sh "${{ matrix.suite }}" | tee -a "$GITHUB_STEP_SUMMARY"
 
   update-test:
