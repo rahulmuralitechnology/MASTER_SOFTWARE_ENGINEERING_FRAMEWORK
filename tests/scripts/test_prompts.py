@@ -69,3 +69,18 @@ def test_user_docs_have_no_manual_setup_steps() -> None:
         ("templates README", gh),
     ):
         assert "```bash" not in text, f"{name} has a manual command block"
+
+
+def test_start_here_prompt_routes_to_existing_procedures() -> None:
+    text = (ROOT / "START_HERE_PROMPT.md").read_text()
+    assert text.count("```text") == 1
+    block = text.split("```text", 1)[1].split("```", 1)[0]
+    routed = set(re.findall(r"prompts/([\w-]+\.md)", block))
+    assert routed == {p.name for p in FILES} - {
+        "disconnect.md",
+        "record-approval.md",
+        "verify-evidence.md",
+    }
+    assert "CLAUDE_CODE_SETUP_PROMPT.md" in block
+    for forbidden in ("gh pr merge", "git tag", "git push --force"):
+        assert forbidden not in block

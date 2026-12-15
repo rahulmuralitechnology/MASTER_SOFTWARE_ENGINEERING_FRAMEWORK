@@ -1,5 +1,7 @@
 # Claude Code prompts
 
+> **Most of the time you need only one prompt: [START_HERE_PROMPT.md](../START_HERE_PROMPT.md).** It works out which of the steps below the project needs and runs them in order. Use a prompt from this list only when you want just that one step.
+
 Every process in this framework is one copy-paste prompt. Open Claude Code at your project's root (run `claude`), paste the prompt and answer its questions. You don't run commands or edit configuration yourself. Each prompt does the work, stops before anything only you should decide, and never merges, tags, deploys or handles secrets for you.
 
 | I want to… | Prompt |
