@@ -254,6 +254,12 @@ run_case() {
     echo "OK: rejected at gate '$expected'${reason:+ (${reason})}"
   else
     echo "FAIL: rejected, but not at gate '$expected':"; grep -E "GATE (FAILED|PASSED)" "$log" || tail -30 "$log"
+    echo "--- output of gate '$expected':"
+    sed -n "/::group::gate ${expected}\$/,/GATE [A-Z]*: ${expected} /p" "$log" | tail -25
+    if [ -f "$dir/reports/traceability.md" ]; then
+      echo "--- traceability findings:"
+      grep -E "\| (FAIL|WARN) \||^- " "$dir/reports/traceability.md" | head -20
+    fi
     return 1
   fi
 }
