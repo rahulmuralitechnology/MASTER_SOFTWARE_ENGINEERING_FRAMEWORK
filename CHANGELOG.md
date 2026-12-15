@@ -7,6 +7,17 @@ All notable changes to this framework are documented here. This project follows 
 ### Added
 - Apache-2.0 `LICENSE` and `NOTICE`; SPDX identifiers on every script; README license section (v1.5 spec, PR 1).
 - `framework_check.py` fails when a vendored framework of 1.5 or later has no `LICENSE`.
+- Structured requirements: `docs/requirements.yml` (schema_version 1), `schemas/requirements.schema.json`, validated loader `scripts/requirements_model.py`; pinned PyYAML in `scripts/requirements.txt`.
+- **Typed-evidence traceability (v1.5 core).** With `requirements.yml`, a requirement is VERIFIED only when every evidence type it declares as mandatory passes. New outcomes PARTIAL and WAIVED; CONTROL-FAILED flag for failed supporting evidence; risk-based enforcement (PARTIAL fails at high/critical, warns at low/medium).
+- Scanner and coverage reports can never verify a test-type requirement: `--evidence ID=KIND@TYPE:...` accepts only technical or governance types, and SARIF reports must declare one.
+- pytest marker `@pytest.mark.evidence("integration_test")` in the starter and sample `conftest.py`.
+
+### Changed
+- Reusable quality-gate workflows install the framework's pinned script dependencies.
+- Waivers fail closed until approval verification against GitHub reviews is implemented (`--accept-unverified-waivers` for local use).
+
+### Compatibility
+- Projects with `docs/requirements.md` keep the v1.4.3 outcomes and labels unchanged, with a deprecation warning, and do not need PyYAML.
 
 ## [1.4.3] – 2026-12-14
 

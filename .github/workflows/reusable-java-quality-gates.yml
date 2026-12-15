@@ -61,6 +61,8 @@ jobs:
       - name: Download Grype (dependency scanner)
         id: grype
         uses: anchore/scan-action/download-grype@82049099348cd4edcc94d22cafd8f1e9f8493321 # v7.4.3
+      - name: Framework script dependencies (pinned)
+        run: python3 -m pip install -r "${{ github.workspace }}/${{ inputs.framework-scripts-dir }}/requirements.txt"
       - name: Quality gates
         env:
           GRYPE: ${{ steps.grype.outputs.cmd }}

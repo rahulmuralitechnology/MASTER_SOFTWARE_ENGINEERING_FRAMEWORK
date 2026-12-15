@@ -1,98 +1,104 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Requirements traceability gate (framework Section 27.3). Standard library only.
+"""Requirements traceability gate (framework Section 27.3; v1.5 typed evidence).
 
-Links requirements to two kinds of evidence and checks them:
+Links requirements to evidence and decides, per requirement, whether the evidence it
+declares as mandatory has passed (docs/specs/v1.5-technical-specification.md).
 
-1. Tests, from JUnit XML (any test runner). A testcase is linked to requirement IDs
-   found in its name (for example "[FR-001] ...") or in a JUnit property named
-   "requirements" (for example written by pytest @pytest.mark.req via conftest.py).
+Evidence
+  Tests, from JUnit XML. A testcase links to requirement IDs in its name ("[FR-001] ...")
+  or in a JUnit property "requirements". Its evidence type comes from a JUnit property
+  "evidence_type" (for example integration_test).
 
-2. Gate reports, passed as --evidence ID=KIND:PATH[:PARAM]. The report is PARSED and
-   the gate passes only if the content meets the rule for its kind:
+  Gate reports, passed as --evidence ID=KIND[@TYPE]:PATH[:PARAM]. The report is PARSED:
 
-   cobertura:PATH[:MIN]   Cobertura XML (coverage.py, many tools). Line rate >= MIN % (default 90)
-   lcov:PATH[:MIN]        LCOV (Node, many tools). Lines hit / lines found >= MIN % (default 90)
-   jacoco:PATH[:MIN]      JaCoCo XML (Java). Report-level LINE counter >= MIN % (default 90)
-   bandit:PATH[:LEVEL]    Bandit JSON. No finding at or above LEVEL (LOW|MEDIUM|HIGH, default MEDIUM)
-   pip-audit:PATH         pip-audit JSON. No dependency with a known vulnerability
-   npm-audit:PATH[:LEVEL] npm audit JSON. No vulnerability at or above LEVEL
-                          (low|moderate|high|critical, default high)
-   sarif:PATH[:LEVEL]     SARIF 2.1 (Grype, Semgrep, Gitleaks, CodeQL...). No result at or
-                          above LEVEL (note|warning|error, default error)
-   file:PATH              Existence only. Produces EVIDENCE LINKED, never GATE-VERIFIED.
+   cobertura / lcov / jacoco:PATH[:MIN]   coverage >= MIN % (default 90)    type coverage
+   bandit:PATH[:LEVEL]                     no finding >= LEVEL (MEDIUM)      type sast
+   pip-audit:PATH                          no vulnerable dependency           type dependency_scan
+   npm-audit:PATH[:LEVEL]                  no vulnerability >= LEVEL (high)   type dependency_scan
+   sarif:PATH[:LEVEL]                      no result >= LEVEL (error)         type must be given:
+                                           sarif@sast, sarif@dependency_scan, sarif@secret_scan
+   file:PATH                               existence only                     type document
 
-A report that is missing or cannot be parsed makes its gate FAIL. It never passes.
+  @TYPE may name a technical or governance type only. Verification types (unit_test,
+  integration_test, ...) come from test results, never from reports.
 
-Each requirement gets exactly one outcome:
+  A missing or unparseable report FAILS. It never passes.
 
-   FAILED          any linked test failed or errored, or any linked gate failed
-   GATE-VERIFIED   no failures, and at least one passing test or passing parsed gate
-   EVIDENCE LINKED no failures and no passing gate, but at least one file: evidence
-   NO EVIDENCE     nothing linked (skipped tests do not count)
+Requirements file
+  docs/requirements.yml (schema_version 1, see scripts/requirements_model.py) selects the
+  v1.5 rules below. A legacy requirements.md selects compatibility mode: the v1.4.3 rules
+  and labels (GATE-VERIFIED, EVIDENCE LINKED) apply unchanged, with a deprecation warning.
 
-GATE-VERIFIED means "the linked automated checks passed for this run". It is evidence,
-not proof that the requirement is correctly implemented; reviewers still judge whether
-the linked tests and gates actually exercise the requirement.
+Outcomes (v1.5), first match wins
+  FAILED       linked verification evidence failed (a test, or a technical check the
+               requirement lists as mandatory)
+  VERIFIED     every required type and every any_of group has passing evidence
+  WAIVED       contract unmet, but a valid waiver covers the missing evidence
+  PARTIAL      some evidence passed, but a required type is missing
+  NO EVIDENCE  nothing passed
 
---strict fails on FAILED, NO EVIDENCE or IDs referenced but not defined.
---require-gate additionally fails on EVIDENCE LINKED.
+  Flag CONTROL-FAILED: supporting evidence (not in the contract) failed. It never changes
+  the outcome. Untyped tests count as unit_test at low/medium risk (warning) and as no
+  evidence at high/critical risk (error).
+
+Gate (--strict)
+  Fails on: FAILED; configuration errors; undefined IDs; expired waivers; NO EVIDENCE;
+  PARTIAL or CONTROL-FAILED at high/critical risk. At low/medium risk, PARTIAL and
+  CONTROL-FAILED warn. With enforcement.strict: false, only FAILED and
+  errors fail. Waiver approvals are not yet verified against GitHub reviews, so WAIVED
+  fails closed unless --accept-unverified-waivers is given.
 """
 
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import json
 import re
 import sys
 
 # Bandit: reads XML produced by the project's own CI tools, not user input.
 import xml.etree.ElementTree as ET  # nosec B405
+from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+import requirements_model as rm
+
 ID_PATTERN = re.compile(r"\b(?:BR|FR|NFR|SEC|AI|DEF)-\d{3,}\b")
 
-GATE_VERIFIED = "GATE-VERIFIED"
-EVIDENCE_LINKED = "EVIDENCE LINKED"
+# v1.5 outcomes
+VERIFIED = "VERIFIED"
+WAIVED = "WAIVED"
+PARTIAL = "PARTIAL"
 FAILED = "FAILED"
 NO_EVIDENCE = "NO EVIDENCE"
-OUTCOMES = (GATE_VERIFIED, EVIDENCE_LINKED, FAILED, NO_EVIDENCE)
+OUTCOMES = (FAILED, VERIFIED, WAIVED, PARTIAL, NO_EVIDENCE)
+CONTROL_FAILED = "CONTROL-FAILED"
+
+# Legacy (requirements.md) outcomes, unchanged from v1.4.3
+GATE_VERIFIED = "GATE-VERIFIED"
+EVIDENCE_LINKED = "EVIDENCE LINKED"
+LEGACY_OUTCOMES = (GATE_VERIFIED, EVIDENCE_LINKED, FAILED, NO_EVIDENCE)
+
+# Default evidence type per report kind. sarif has none: SARIF is used by SAST,
+# dependency and secret scanners alike, so the type must be declared.
+KIND_TYPES = {
+    "cobertura": "coverage",
+    "lcov": "coverage",
+    "jacoco": "coverage",
+    "bandit": "sast",
+    "pip-audit": "dependency_scan",
+    "npm-audit": "dependency_scan",
+    "file": "document",
+}
+HIGH_RISK = ("high", "critical")
 
 BANDIT_LEVELS = {"LOW": 1, "MEDIUM": 2, "HIGH": 3}
 NPM_LEVELS = {"info": 0, "low": 1, "moderate": 2, "high": 3, "critical": 4}
 SARIF_LEVELS = {"none": 0, "note": 1, "warning": 2, "error": 3}
-
-
-@dataclass
-class GateResult:
-    kind: str
-    path: str
-    passed: bool | None  # None = existence-only evidence
-    detail: str
-
-
-@dataclass
-class Requirement:
-    req_id: str
-    text: str
-    tests: list[tuple[str, str]] = field(default_factory=list)  # (test name, outcome)
-    gates: list[GateResult] = field(default_factory=list)
-
-    @property
-    def outcome(self) -> str:
-        if any(o in ("failed", "error") for _, o in self.tests) or any(
-            g.passed is False for g in self.gates
-        ):
-            return FAILED
-        if any(o == "passed" for _, o in self.tests) or any(
-            g.passed for g in self.gates
-        ):
-            return GATE_VERIFIED
-        if any(g.passed is None for g in self.gates):
-            return EVIDENCE_LINKED
-        return NO_EVIDENCE
 
 
 class EvidenceError(Exception):
@@ -248,39 +254,59 @@ CHECKERS = {
 }
 
 
+# ------------------------------------------------------------------------- evidence
+@dataclass
+class GateResult:
+    kind: str
+    path: str
+    passed: bool | None  # None = existence-only evidence
+    detail: str
+    evidence_type: str | None = None
+
+
+@dataclass
+class TestResult:
+    name: str
+    outcome: str  # passed | failed | error | skipped
+    evidence_type: str | None = None  # None = not declared
+
+
 def evaluate(spec: str) -> tuple[str, GateResult]:
-    """Parse 'ID=KIND:PATH[:PARAM]' and evaluate the gate."""
+    """Parse 'ID=KIND[@TYPE]:PATH[:PARAM]' and evaluate the gate."""
     req_id, sep, rest = spec.partition("=")
-    kind, sep2, tail = rest.partition(":")
+    kind_part, sep2, tail = rest.partition(":")
     if not sep or not sep2 or not req_id or not tail:
-        raise SystemExit(f"Bad --evidence {spec!r}; expected ID=KIND:PATH[:PARAM]")
+        raise SystemExit(
+            f"Bad --evidence {spec!r}; expected ID=KIND[@TYPE]:PATH[:PARAM]"
+        )
+    kind, _, declared = kind_part.partition("@")
     if kind != "file" and kind not in CHECKERS:
         raise SystemExit(f"Unknown evidence kind {kind!r} in {spec!r}")
+    if declared and declared not in rm.EVIDENCE_TYPES:
+        raise SystemExit(f"Unknown evidence type {declared!r} in {spec!r}")
+    if declared in rm.VERIFICATION_TYPES:
+        # AC-5: only test results carry verification types. A scanner or coverage
+        # report must never be relabelled as a test.
+        raise SystemExit(
+            f"Report evidence cannot have verification type {declared!r} in {spec!r}; "
+            "verification types come from test results (JUnit evidence_type)"
+        )
+    etype = declared or KIND_TYPES.get(kind)
     path_str, _, param = tail.partition(":")
     path = Path(path_str)
     if kind == "file":
         if not path.is_file():
-            return req_id, GateResult(kind, path_str, False, "file not found")
-        return req_id, GateResult(kind, path_str, None, "exists (not parsed)")
+            return req_id, GateResult(kind, path_str, False, "file not found", etype)
+        return req_id, GateResult(kind, path_str, None, "exists (not parsed)", etype)
     if not path.is_file():
-        return req_id, GateResult(kind, path_str, False, "report not found")
+        return req_id, GateResult(kind, path_str, False, "report not found", etype)
     try:
         passed, detail = CHECKERS[kind](path, param)
     except EvidenceError as exc:
-        return req_id, GateResult(kind, path_str, False, f"invalid report: {exc}")
-    return req_id, GateResult(kind, path_str, passed, detail)
-
-
-# ----------------------------------------------------------------------- requirements
-def read_requirements(path: Path) -> dict[str, Requirement]:
-    reqs: dict[str, Requirement] = {}
-    for line in path.read_text(encoding="utf-8").splitlines():
-        cells = [c.strip() for c in line.strip().strip("|").split("|")]
-        if len(cells) >= 2 and ID_PATTERN.fullmatch(cells[0]):
-            reqs[cells[0]] = Requirement(cells[0], cells[1])
-    if not reqs:
-        raise SystemExit(f"No requirement IDs found in {path}")
-    return reqs
+        return req_id, GateResult(
+            kind, path_str, False, f"invalid report: {exc}", etype
+        )
+    return req_id, GateResult(kind, path_str, passed, detail, etype)
 
 
 def outcome_of(case: ET.Element) -> str:
@@ -293,7 +319,23 @@ def outcome_of(case: ET.Element) -> str:
     return "passed"
 
 
-def link_tests(reqs: dict[str, Requirement], junit_paths: list[Path]) -> list[str]:
+# ------------------------------------------------------------------- assessment rows
+@dataclass
+class Row:
+    req_id: str
+    text: str
+    spec: rm.Requirement
+    tests: list[TestResult] = field(default_factory=list)
+    gates: list[GateResult] = field(default_factory=list)
+    errors: list[str] = field(default_factory=list)
+    warnings: list[str] = field(default_factory=list)
+    outcome: str = NO_EVIDENCE
+    flags: list[str] = field(default_factory=list)
+    missing: list[str] = field(default_factory=list)
+    effect: str = "ok"  # ok | warn | fail
+
+
+def link_tests(rows: dict[str, Row], junit_paths: list[Path]) -> list[str]:
     unknown: list[str] = []
     for jp in junit_paths:
         try:
@@ -303,52 +345,211 @@ def link_tests(reqs: dict[str, Requirement], junit_paths: list[Path]) -> list[st
         for case in root.iter("testcase"):
             name = f"{case.get('classname', '')}::{case.get('name', '')}".strip(":")
             ids = set(ID_PATTERN.findall(case.get("name", "")))
+            etype: str | None = None
             for prop in case.iter("property"):
                 if prop.get("name") == "requirements":
                     ids.update(ID_PATTERN.findall(prop.get("value", "")))
+                elif prop.get("name") == "evidence_type":
+                    etype = (prop.get("value") or "").strip() or None
             for req_id in sorted(ids):
-                if req_id in reqs:
-                    reqs[req_id].tests.append((name, outcome_of(case)))
+                if req_id in rows:
+                    rows[req_id].tests.append(TestResult(name, outcome_of(case), etype))
                 else:
                     unknown.append(f"{req_id} (referenced by test {name})")
     return unknown
 
 
-# ------------------------------------------------------------------------------ main
-def render(rows: list[Requirement], unknown: list[str]) -> tuple[str, dict[str, int]]:
-    counts = {o: sum(r.outcome == o for r in rows) for o in OUTCOMES}
-    lines = [
-        "# Requirements Traceability Matrix",
+def assess_legacy(row: Row) -> None:
+    """v1.4.3 rules, unchanged: any passing link verifies."""
+    if any(t.outcome in ("failed", "error") for t in row.tests) or any(
+        g.passed is False for g in row.gates
+    ):
+        row.outcome = FAILED
+    elif any(t.outcome == "passed" for t in row.tests) or any(
+        g.passed for g in row.gates
+    ):
+        row.outcome = GATE_VERIFIED
+    elif any(g.passed is None for g in row.gates):
+        row.outcome = EVIDENCE_LINKED
+    else:
+        row.outcome = NO_EVIDENCE
+
+
+def assess(row: Row, today: dt.date, accept_unverified_waivers: bool) -> None:
+    """v1.5 rules (spec: Evidence classification, Assurance rules)."""
+    spec = row.spec
+    risk = spec.risk or "medium"
+    high = risk in HIGH_RISK
+    contract = spec.contract
+    mandatory = set(contract.required).union(*contract.any_of)
+
+    # (type, status, source); status "pass" | "fail" | None (skipped / existence only)
+    items: list[tuple[str, str | None, str]] = []
+    for t in row.tests:
+        etype = t.evidence_type
+        if etype is None:
+            if high:
+                row.errors.append(
+                    f"test {t.name} declares no evidence_type; untyped tests count as "
+                    f"no evidence at {risk} risk"
+                )
+                continue
+            etype = "unit_test"
+            row.warnings.append(
+                f"test {t.name} declares no evidence_type; counted as unit_test"
+            )
+        elif etype not in rm.EVIDENCE_TYPES:
+            row.errors.append(f"test {t.name}: unknown evidence_type {etype!r}")
+            continue
+        status = {"passed": "pass", "failed": "fail", "error": "fail"}.get(t.outcome)
+        items.append((etype, status, f"test {t.name}"))
+    for g in row.gates:
+        if g.evidence_type is None:
+            row.errors.append(
+                f"{g.kind} report {g.path} has no evidence type; declare it as {g.kind}@TYPE"
+            )
+            continue
+        status = "pass" if g.passed else "fail" if g.passed is False else None
+        items.append((g.evidence_type, status, f"{g.kind} {g.path}"))
+
+    def verifying(etype: str) -> bool:
+        return etype in mandatory or etype in rm.VERIFICATION_TYPES
+
+    verification_failed = [
+        src for et, st, src in items if st == "fail" and verifying(et)
+    ]
+    supporting_failed = [
+        src for et, st, src in items if st == "fail" and not verifying(et)
+    ]
+    satisfied = {et for et, st, _ in items if st == "pass" and verifying(et)}
+
+    row.missing = [t for t in contract.required if t not in satisfied] + [
+        " or ".join(group) for group in contract.any_of if not set(group) & satisfied
+    ]
+    if supporting_failed:
+        row.flags.append(CONTROL_FAILED)
+
+    waiver_ok = False
+    if spec.waiver is not None:
+        if spec.waiver.expired(today):
+            row.errors.append(f"waiver expired on {spec.waiver.expires.isoformat()}")
+        elif accept_unverified_waivers:
+            waiver_ok = True
+            row.warnings.append(
+                f"waiver approval by {spec.waiver.approved_by} accepted without verification"
+            )
+        elif row.missing and not verification_failed:
+            row.errors.append(
+                f"waiver approval by {spec.waiver.approved_by} cannot be verified yet "
+                "(GitHub review check not implemented); pass --accept-unverified-waivers "
+                "to accept it"
+            )
+
+    if verification_failed:
+        row.outcome = FAILED
+    elif not row.missing:
+        row.outcome = VERIFIED
+    elif waiver_ok:
+        row.outcome = WAIVED
+    elif any(st == "pass" for _, st, _ in items):
+        row.outcome = PARTIAL
+    else:
+        row.outcome = NO_EVIDENCE
+
+    effect = "ok"
+    if row.outcome == FAILED or row.errors:
+        effect = "fail"
+    elif row.outcome == NO_EVIDENCE:
+        effect = "fail" if spec.strict else "warn"
+    elif row.outcome == PARTIAL:
+        effect = "fail" if spec.strict and high else "warn"
+    if effect != "fail" and CONTROL_FAILED in row.flags:
+        effect = "fail" if high else "warn"
+    row.effect = effect
+
+
+# ------------------------------------------------------------------------- reporting
+def _test_summary(row: Row) -> str:
+    by_type: dict[str, Counter[str]] = {}
+    for t in row.tests:
+        by_type.setdefault(t.evidence_type or "untyped", Counter())[t.outcome] += 1
+    parts = [
+        f"{etype} {c['passed']}/{c['failed'] + c['error']}/{c['skipped']}"
+        for etype, c in sorted(by_type.items())
+    ]
+    return "<br>".join(parts) or "–"
+
+
+def _gate_summary(row: Row) -> str:
+    return (
+        "<br>".join(
+            f"{'PASS' if g.passed else 'FAIL' if g.passed is False else 'LINKED'} "
+            f"{g.evidence_type or g.kind}: {g.detail} (`{g.path}`)"
+            for g in row.gates
+        )
+        or "–"
+    )
+
+
+def render(
+    rows: list[Row], unknown: list[str], legacy: bool, notes: list[str]
+) -> tuple[str, dict[str, int]]:
+    outcomes = LEGACY_OUTCOMES if legacy else OUTCOMES
+    counts = {o: sum(r.outcome == o for r in rows) for o in outcomes}
+    lines = ["# Requirements Traceability Matrix", ""]
+    if legacy:
+        lines += [
+            "Compatibility mode (requirements.md, v1.4.3 rules). GATE-VERIFIED means the",
+            "linked automated checks passed in this run; it is evidence, not proof of",
+            "correctness. Convert to requirements.yml for typed, requirement-specific checks.",
+        ]
+    else:
+        lines += [
+            "VERIFIED means every evidence type the requirement declares as mandatory passed",
+            "in this run. Supporting evidence never verifies; its failure sets CONTROL-FAILED.",
+        ]
+    lines += [
         "",
-        "Generated by `scripts/traceability.py` from test results and parsed gate reports.",
-        "GATE-VERIFIED means the linked automated checks passed in this run. It is evidence,",
-        "not proof of correctness.",
-        "",
-        " · ".join(f"**{o}:** {counts[o]}" for o in OUTCOMES)
+        " · ".join(f"**{o}:** {counts[o]}" for o in outcomes)
         + f" · **Total:** {len(rows)}",
         "",
-        "| ID | Requirement | Outcome | Tests (passed/failed/skipped) | Gates |",
-        "|---|---|---|---|---|",
     ]
-    for r in rows:
-        p = sum(o == "passed" for _, o in r.tests)
-        f = sum(o in ("failed", "error") for _, o in r.tests)
-        s = sum(o == "skipped" for _, o in r.tests)
-        gates = (
-            "<br>".join(
-                f"{'PASS' if g.passed else 'FAIL' if g.passed is False else 'LINKED'} "
-                f"{g.kind}: {g.detail} (`{g.path}`)"
-                for g in r.gates
+    if legacy:
+        lines += [
+            "| ID | Requirement | Outcome | Tests (passed/failed/skipped) | Gates |",
+            "|---|---|---|---|---|",
+        ]
+        for r in rows:
+            p = sum(t.outcome == "passed" for t in r.tests)
+            f = sum(t.outcome in ("failed", "error") for t in r.tests)
+            s = sum(t.outcome == "skipped" for t in r.tests)
+            lines.append(
+                f"| {r.req_id} | {r.text} | {r.outcome} | {p}/{f}/{s} | {_gate_summary(r)} |"
             )
-            or "–"
-        )
-        lines.append(f"| {r.req_id} | {r.text} | {r.outcome} | {p}/{f}/{s} | {gates} |")
+    else:
+        lines += [
+            "| ID | Requirement | Risk | Outcome | Gate | Missing | Tests by type (pass/fail/skip) | Reports |",
+            "|---|---|---|---|---|---|---|---|",
+        ]
+        for r in rows:
+            outcome = r.outcome + (f" ({', '.join(r.flags)})" if r.flags else "")
+            lines.append(
+                f"| {r.req_id} | {r.text} | {r.spec.risk} | {outcome} | {r.effect.upper()} "
+                f"| {', '.join(r.missing) or '–'} | {_test_summary(r)} | {_gate_summary(r)} |"
+            )
+    problems = [f"{r.req_id}: {e}" for r in rows for e in r.errors]
+    warns = notes + [f"{r.req_id}: {w}" for r in rows for w in r.warnings]
+    if problems:
+        lines += ["", "## Errors", ""] + [f"- {p}" for p in problems]
     if unknown:
         lines += ["", "## IDs referenced but not defined in requirements", ""]
         lines += [f"- {u}" for u in unknown]
+    if warns:
+        lines += ["", "## Warnings", ""] + [f"- {w}" for w in warns]
     return "\n".join(lines) + "\n", counts
 
 
+# ------------------------------------------------------------------------------ main
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawTextHelpFormatter
@@ -356,47 +557,92 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--requirements", required=True, type=Path)
     ap.add_argument("--junit", required=True, type=Path, nargs="+")
     ap.add_argument(
-        "--evidence", action="append", default=[], metavar="ID=KIND:PATH[:PARAM]"
+        "--evidence",
+        action="append",
+        default=[],
+        metavar="ID=KIND[@TYPE]:PATH[:PARAM]",
     )
     ap.add_argument("--out-md", type=Path, required=True)
     ap.add_argument("--out-json", type=Path)
     ap.add_argument("--strict", action="store_true")
-    ap.add_argument("--require-gate", action="store_true")
+    ap.add_argument(
+        "--require-gate",
+        action="store_true",
+        help="compatibility mode only: also fail on EVIDENCE LINKED",
+    )
+    ap.add_argument(
+        "--accept-unverified-waivers",
+        action="store_true",
+        help="accept waivers before GitHub review verification exists (not for CI)",
+    )
+    ap.add_argument(
+        "--today",
+        type=dt.date.fromisoformat,
+        default=dt.datetime.now(tz=dt.UTC).date(),
+        help="date used for waiver expiry (YYYY-MM-DD; default: today in UTC)",
+    )
     args = ap.parse_args(argv)
 
-    reqs = read_requirements(args.requirements)
-    unknown = link_tests(reqs, args.junit)
+    try:
+        reqset = rm.load(args.requirements)
+    except rm.RequirementsError as exc:
+        for err in exc.errors:
+            print(f"ERROR: {err}", file=sys.stderr)
+        print("Traceability gate FAILED: invalid requirements file.", file=sys.stderr)
+        return 1
+    for warning in reqset.warnings:
+        print(f"WARNING: {warning}", file=sys.stderr)
+
+    rows = {rid: Row(rid, req.title, req) for rid, req in reqset.requirements.items()}
+    unknown = link_tests(rows, args.junit)
     for spec in args.evidence:
         req_id, result = evaluate(spec)
-        if req_id in reqs:
-            reqs[req_id].gates.append(result)
+        if req_id in rows:
+            rows[req_id].gates.append(result)
         else:
             unknown.append(f"{req_id} (referenced by evidence {result.path})")
 
-    rows = sorted(reqs.values(), key=lambda r: r.req_id)
-    md, counts = render(rows, unknown)
+    ordered = sorted(rows.values(), key=lambda r: r.req_id)
+    for row in ordered:
+        if reqset.legacy:
+            assess_legacy(row)
+        else:
+            assess(row, args.today, args.accept_unverified_waivers)
+
+    md, counts = render(ordered, unknown, reqset.legacy, reqset.warnings)
     args.out_md.parent.mkdir(parents=True, exist_ok=True)
     args.out_md.write_text(md, encoding="utf-8")
     if args.out_json:
-        payload = {
+        payload: dict[str, Any] = {
+            "mode": "legacy" if reqset.legacy else "v1",
             "summary": counts,
             "requirements": [
                 {
                     "id": r.req_id,
+                    "risk": r.spec.risk,
                     "outcome": r.outcome,
-                    "tests": [{"name": n, "outcome": o} for n, o in r.tests],
+                    "flags": r.flags,
+                    "gate": r.effect,
+                    "missing": r.missing,
+                    "errors": r.errors,
+                    "warnings": r.warnings,
+                    "tests": [t.__dict__ for t in r.tests],
                     "gates": [g.__dict__ for g in r.gates],
                 }
-                for r in rows
+                for r in ordered
             ],
             "unknown_references": unknown,
+            "warnings": reqset.warnings,
         }
         args.out_json.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
     print(md)
 
-    problems = counts[FAILED] + counts[NO_EVIDENCE] + len(unknown)
-    if args.require_gate:
-        problems += counts[EVIDENCE_LINKED]
+    if reqset.legacy:
+        problems = counts[FAILED] + counts[NO_EVIDENCE] + len(unknown)
+        if args.require_gate:
+            problems += counts[EVIDENCE_LINKED]
+    else:
+        problems = sum(r.effect == "fail" for r in ordered) + len(unknown)
     if args.strict and problems:
         print("Traceability gate FAILED.", file=sys.stderr)
         return 1
