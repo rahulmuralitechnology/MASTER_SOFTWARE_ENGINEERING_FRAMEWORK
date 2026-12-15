@@ -133,6 +133,10 @@ See `templates/github/README.md` for the gate order, evidence kinds, signing and
 
 See [CHANGELOG.md](CHANGELOG.md) for details.
 
+## License
+
+Licensed under the [Apache License, Version 2.0](LICENSE). See [NOTICE](NOTICE). Projects that vendor the framework with `git subtree` keep `LICENSE` in the vendored folder; `framework_check.py` verifies this from 1.5 onwards.
+
 ## Important
 
 ISO alignment and documented processes do **not** establish ISO certification. Formal conformity requires assessment by an accredited body and supporting evidence. Verify standard editions in `STANDARDS_REGISTER.md` before citing them.

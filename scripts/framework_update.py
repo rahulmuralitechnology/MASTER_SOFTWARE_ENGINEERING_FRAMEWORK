@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Framework Update Manager (framework Section 45.2). Standard library only.
 
 Run in a consuming project's root, on a fresh update branch. It:

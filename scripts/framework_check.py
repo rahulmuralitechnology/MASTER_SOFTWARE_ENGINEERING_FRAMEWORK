@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Framework version consistency gate (framework Section 45.1). Standard library only.
 
-Run in a consuming project's root. Fails unless all three name the same framework version:
+Run in a consuming project's root. Fails unless all of these hold:
 
   1. `.engineering-framework.json` (version + commit),
   2. the vendored subtree: <prefix>/VERSION equals the manifest version, and the last
      `git subtree --squash` commit for <prefix> records `git-subtree-split: <manifest commit>`,
-  3. every reusable-workflow reference to the framework in .github/workflows pins the
+  3. the vendored subtree still carries the framework's LICENSE (Apache-2.0, since 1.5),
+  4. every reusable-workflow reference to the framework in .github/workflows pins the
      manifest commit (no branches, tags or placeholders).
 
 This stops a project from silently running new scripts against an old policy, or the reverse.
@@ -29,6 +31,15 @@ from framework_common import (
 )
 
 
+def license_required(version: str) -> bool:
+    """The framework ships a LICENSE from 1.5.0; older vendored copies have none."""
+    try:
+        major, minor = (int(part) for part in version.split(".")[:2])
+    except ValueError:
+        return True  # unparseable version: fail closed
+    return (major, minor) >= (1, 5)
+
+
 def check(root: Path) -> list[str]:
     manifest = load_manifest(root / MANIFEST_NAME)
     commit, version, prefix = (
@@ -45,6 +56,16 @@ def check(root: Path) -> list[str]:
         )
     elif (found := version_file.read_text(encoding="utf-8").strip()) != version:
         problems.append(f"{prefix}/VERSION is {found} but the manifest says {version}")
+
+    license_file = root / prefix / "LICENSE"
+    if (
+        version_file.is_file()
+        and license_required(version)
+        and not license_file.is_file()
+    ):
+        problems.append(
+            f"{prefix}/LICENSE not found; the framework's license must stay with the vendored copy"
+        )
 
     try:
         shallow = git("rev-parse", "--is-shallow-repository", cwd=root) == "true"

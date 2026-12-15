@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
 # Java (Maven) quality gates (framework Sections 27, 28, 30). Run from anywhere:
 #   scripts/gates/java.sh <app-dir>
 # Expects a pom.xml wired like examples/java-service: Spotless check, compile, Surefire JUnit

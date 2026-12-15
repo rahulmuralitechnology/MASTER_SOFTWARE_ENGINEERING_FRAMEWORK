@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 # Shared helpers for the gate scripts (framework Section 30). Source, do not execute.
 # Each gate runs in order; the first failing gate stops the run and is named in the output
 # as "GATE FAILED: <name>", so CI logs and negative tests can tell which gate rejected.

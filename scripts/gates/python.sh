@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
 # Python quality gates (framework Sections 27, 28, 30). Run from anywhere:
 #   scripts/gates/python.sh <app-dir>
 # Expects the conventions in templates/github/README.md and the tools from requirements-dev.txt.

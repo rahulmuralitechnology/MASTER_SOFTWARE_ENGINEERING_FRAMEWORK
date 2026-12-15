@@ -2,6 +2,12 @@
 
 All notable changes to this framework are documented here. This project follows [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- Apache-2.0 `LICENSE` and `NOTICE`; SPDX identifiers on every script; README license section (v1.5 spec, PR 1).
+- `framework_check.py` fails when a vendored framework of 1.5 or later has no `LICENSE`.
+
 ## [1.4.3] – 2026-12-14
 
 ### Added

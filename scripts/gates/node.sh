@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
 # Node.js quality gates (framework Sections 27, 28, 30). Run from anywhere:
 #   scripts/gates/node.sh <app-dir>
 # Expects package-lock.json and npm scripts: format:check, lint, typecheck, test (writes

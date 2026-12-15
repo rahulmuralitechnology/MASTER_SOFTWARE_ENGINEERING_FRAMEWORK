@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Shared helpers for the framework version manifest (framework Section 45.1). Standard library only.
 
 A consuming project records which framework version it uses in `.engineering-framework.json`:

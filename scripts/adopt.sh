@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
 # Scaffold a NEW project from a framework starter (framework Section 0, Mode A; Section 45).
 #   scripts/adopt.sh <python|node|java> <target-dir> [--ref <commit-or-branch>] [--source <path-or-url>]
 # Creates <target-dir> (empty, or a fresh repository with only README/LICENSE/.gitignore) with the
