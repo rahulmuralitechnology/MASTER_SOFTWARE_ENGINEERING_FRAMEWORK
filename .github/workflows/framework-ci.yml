@@ -161,6 +161,7 @@ jobs:
       - name: Framework script dependencies (pinned)
         run: python3 -m pip install -r scripts/requirements.txt
       - name: Deliberately broken projects must be rejected at the expected gate
+        shell: bash # -eo pipefail: a failing suite must fail the job through tee
         run: tests/negative/run.sh "${{ matrix.suite }}" | tee -a "$GITHUB_STEP_SUMMARY"
 
   update-test:
@@ -175,4 +176,5 @@ jobs:
       - name: Git identity for scaffolding commits
         run: git config --global user.name ci && git config --global user.email ci@example.invalid
       - name: Upgrade a connected project to synthetic newer framework releases
+        shell: bash # -eo pipefail: a failing suite must fail the job through tee
         run: tests/update/run.sh | tee -a "$GITHUB_STEP_SUMMARY"

@@ -83,7 +83,7 @@ jobs:
                  --tool "pip-audit=$(python3 -m pip show pip-audit | awk '/^Version/{print $2}')")
           python3 "$SCRIPTS/evidence_bundle.py" --out evidence-out --name python-gates "${tools[@]}" \
             reports/junit.xml reports/coverage.xml reports/bandit.json reports/pip-audit.json \
-            reports/sbom.cdx.json reports/traceability.md reports/traceability.json
+            reports/sbom.cdx.json reports/traceability.md reports/traceability.json reports/evidence-manifest.json
       - name: Attest evidence bundle (Sigstore, SLSA provenance)
         if: inputs.attest
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2

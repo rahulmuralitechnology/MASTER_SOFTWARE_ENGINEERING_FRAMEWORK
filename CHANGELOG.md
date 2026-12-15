@@ -12,6 +12,7 @@ All notable changes to this framework are documented here. This project follows 
 - Scanner and coverage reports can never verify a test-type requirement: `--evidence ID=KIND@TYPE:...` accepts only technical or governance types, and SARIF reports must declare one.
 - pytest marker `@pytest.mark.evidence("integration_test")` in the starter and sample `conftest.py`.
 - `AUTO` report binding: coverage, SAST and dependency reports link only to requirements that list their evidence type. Unlinked reports are shown and still fail the gate if they fail. New variables `SAST_REQ`, `DEPENDENCY_REQ` (spec AC-6).
+- **Commit-bound evidence provenance (spec AC-7).** `scripts/evidence_manifest.py`: every gate records each report it writes (SHA-256, tool and version, execution state) in `reports/evidence-manifest.json`, bound to the commit. `traceability.py --manifest` fails reports that are unlisted, modified, written before the run, or from a tool that was skipped or errored, and fails the gate if the manifest is missing, belongs to another commit, or tracked files changed in CI. Local runs are labelled LOCAL. The Java `ALLOW_SKIP_SCA=1` path is now recorded as skipped and can no longer pass as a clean scan. The manifest is included in the signed evidence bundle.
 - Negative tests `py-scanner-only-auth` and `node-scanner-only-auth`: a clean scan must not verify an authentication requirement (spec AC-5).
 
 ### Changed

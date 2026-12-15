@@ -48,6 +48,13 @@ Outcomes (v1.5), first match wins
   the outcome. Untyped tests count as unit_test at low/medium risk (warning) and as no
   evidence at high/critical risk (error).
 
+Provenance (--manifest, AC-7)
+  Every parsed report and JUnit file must be listed in the evidence manifest written by
+  scripts/evidence_manifest.py, with a matching SHA-256 and execution state "ran", and
+  written during this run. Otherwise the report FAILS. The manifest must belong to the
+  commit being evaluated (--commit, default git HEAD); in CI a dirty tree fails. Local
+  runs are labelled LOCAL and must not be bundled or attested.
+
 Gate (--strict)
   Fails on: FAILED; configuration errors; undefined IDs; expired waivers; NO EVIDENCE;
   PARTIAL or CONTROL-FAILED at high/critical risk. At low/medium risk, PARTIAL and
@@ -71,6 +78,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+import evidence_manifest as em
 import requirements_model as rm
 
 ID_PATTERN = re.compile(r"\b(?:BR|FR|NFR|SEC|AI|DEF)-\d{3,}\b")
@@ -620,6 +628,12 @@ def main(argv: list[str] | None = None) -> int:
         help="accept waivers before GitHub review verification exists (not for CI)",
     )
     ap.add_argument(
+        "--manifest",
+        type=Path,
+        help="evidence manifest (scripts/evidence_manifest.py); the gate scripts always pass it",
+    )
+    ap.add_argument("--commit", help="commit being evaluated (default: git HEAD)")
+    ap.add_argument(
         "--today",
         type=dt.date.fromisoformat,
         default=dt.datetime.now(tz=dt.UTC).date(),
@@ -637,11 +651,38 @@ def main(argv: list[str] | None = None) -> int:
     for warning in reqset.warnings:
         print(f"WARNING: {warning}", file=sys.stderr)
 
+    provenance: em.Provenance | None = None
+    provenance_errors: list[str] = []
+    if args.manifest is not None:
+        try:
+            provenance = em.verify(args.manifest, args.commit)
+        except em.ProvenanceError as exc:
+            provenance_errors.append(str(exc))
+        else:
+            provenance_errors += provenance.errors
+            for jp in args.junit:
+                reason = provenance.check_report(jp)
+                if reason:
+                    provenance_errors.append(f"JUnit report {jp}: {reason}")
+
     rows = {rid: Row(rid, req.title, req) for rid, req in reqset.requirements.items()}
     unknown = link_tests(rows, args.junit)
     unbound: list[GateResult] = []
     for spec in args.evidence:
         req_id, result = evaluate(spec)
+        if (
+            args.manifest is not None
+            and result.kind != "file"
+            and result.passed is not False
+        ):
+            reason = (
+                provenance.check_report(Path(result.path))
+                if provenance is not None
+                else "evidence manifest unavailable"
+            )
+            if reason:
+                result.passed = False
+                result.detail = f"provenance: {reason}"
         targets = (
             resolve_auto(result, reqset.requirements, reqset.legacy)
             if req_id == AUTO
@@ -662,7 +703,19 @@ def main(argv: list[str] | None = None) -> int:
         else:
             assess(row, args.today, args.accept_unverified_waivers)
 
-    md, counts = render(ordered, unknown, reqset.legacy, reqset.warnings, unbound)
+    notes = list(reqset.warnings) + (provenance.warnings if provenance else [])
+    md, counts = render(ordered, unknown, reqset.legacy, notes, unbound)
+    if provenance_errors:
+        md += "\n## Provenance errors\n\n" + "".join(
+            f"- {e}\n" for e in provenance_errors
+        )
+    if provenance is not None:
+        md = md.replace(
+            "# Requirements Traceability Matrix\n",
+            f"# Requirements Traceability Matrix\n\nRun: **{provenance.mode.upper()}** at commit "
+            f"`{provenance.data.get('commit')}`\n",
+            1,
+        )
     args.out_md.parent.mkdir(parents=True, exist_ok=True)
     args.out_md.write_text(md, encoding="utf-8")
     if args.out_json:
@@ -686,13 +739,20 @@ def main(argv: list[str] | None = None) -> int:
             ],
             "unknown_references": unknown,
             "unbound_reports": [g.__dict__ for g in unbound],
+            "provenance": {
+                "mode": provenance.mode if provenance else None,
+                "commit": provenance.data.get("commit") if provenance else None,
+                "errors": provenance_errors,
+            },
             "warnings": reqset.warnings,
         }
         args.out_json.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
     print(md)
 
     if reqset.legacy:
-        problems = counts[FAILED] + counts[NO_EVIDENCE] + len(unknown)
+        problems = (
+            counts[FAILED] + counts[NO_EVIDENCE] + len(unknown) + len(provenance_errors)
+        )
         if args.require_gate:
             problems += counts[EVIDENCE_LINKED]
     else:
@@ -700,6 +760,7 @@ def main(argv: list[str] | None = None) -> int:
             sum(r.effect == "fail" for r in ordered)
             + len(unknown)
             + sum(g.passed is False for g in unbound)
+            + len(provenance_errors)
         )
     if args.strict and problems:
         print("Traceability gate FAILED.", file=sys.stderr)
