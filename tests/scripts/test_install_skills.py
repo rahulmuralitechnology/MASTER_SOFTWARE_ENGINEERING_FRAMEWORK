@@ -12,6 +12,7 @@ EXPECTED = {
     "ai-feature-evaluation",
     "existing-project-audit",
     "greenfield-planning",
+    "autonomous-delivery",
     "feature-delivery",
     "release-readiness",
     "security-review",
