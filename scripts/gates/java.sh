@@ -57,7 +57,10 @@ cp target/bom.json reports/sbom.cdx.json
 record_report sbom cyclonedx-maven "$MAVEN_VERSION" reports/sbom.cdx.json
 sca() {
   if [ -n "${GRYPE:-}" ]; then
-    "$GRYPE" sbom:reports/sbom.cdx.json -o sarif --file reports/grype.sarif --fail-on "$GRYPE_FAIL_ON"
+    # Inside gate (an `if` context) set -e does not apply: propagate Grype's exit status
+    # explicitly, or a vulnerable project would pass this gate.
+    "$GRYPE" sbom:reports/sbom.cdx.json -o sarif --file reports/grype.sarif --fail-on "$GRYPE_FAIL_ON" \
+      || return 1
     record_report dependencies grype "$(tool_version "$GRYPE" version)" reports/grype.sarif
   elif [ "${ALLOW_SKIP_SCA:-0}" = 1 ]; then
     echo "WARNING: dependency scan SKIPPED (ALLOW_SKIP_SCA=1). Not valid for CI evidence."
