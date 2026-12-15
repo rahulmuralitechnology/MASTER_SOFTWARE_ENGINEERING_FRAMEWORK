@@ -54,8 +54,15 @@ PY
       echo "python sast" ;;
     py-untraced-requirement)
       "$root/scripts/adopt.sh" python "$dir" >/dev/null
-      echo '| FR-003 | Deliberately untested requirement. | Automated test |' >> "$dir/docs/requirements.md"
-      echo "python traceability" ;;
+      printf '  - id: FR-003\n    title: Deliberately untested requirement.\n    risk: medium\n' >> "$dir/docs/requirements.yml"
+      echo "python traceability FR-003 | Deliberately untested requirement. | medium | NO EVIDENCE" ;;
+    py-scanner-only-auth)
+      # AC-5: a clean SAST and dependency scan must not verify an authentication requirement.
+      "$root/scripts/adopt.sh" python "$dir" >/dev/null
+      printf '%s\n' '  - id: SEC-003' '    title: Users must authenticate before reading invoices.' \
+        '    risk: critical' '    verification:' '      required: [integration_test]' \
+        '      supporting: [sast, dependency_scan]' >> "$dir/docs/requirements.yml"
+      echo "python traceability SEC-003 | Users must authenticate before reading invoices. | critical | PARTIAL" ;;
     py-framework-drift)
       "$root/scripts/adopt.sh" python "$dir" >/dev/null
       # Hand-edit one reusable-workflow pin so it no longer matches the manifest and subtree.
@@ -72,24 +79,39 @@ JS
       echo "node tests" ;;
     node-untraced-requirement)
       "$root/scripts/adopt.sh" node "$dir" >/dev/null
-      echo '| FR-003 | Deliberately untested requirement. | Automated test |' >> "$dir/docs/requirements.md"
+      printf '  - id: FR-003\n    title: Deliberately untested requirement.\n    risk: medium\n' >> "$dir/docs/requirements.yml"
       # Keep the format gate green so the traceability gate is the one that must reject.
-      (cd "$dir" && npm ci --no-audit --no-fund -s >/dev/null && npx prettier -w docs/requirements.md >/dev/null)
-      echo "node traceability" ;;
+      (cd "$dir" && npm ci --no-audit --no-fund -s >/dev/null && npx prettier -w docs/requirements.yml >/dev/null)
+      echo "node traceability FR-003 | Deliberately untested requirement. | medium | NO EVIDENCE" ;;
+    node-scanner-only-auth)
+      # AC-5: a clean dependency scan must not verify an authentication requirement.
+      "$root/scripts/adopt.sh" node "$dir" >/dev/null
+      printf '%s\n' '  - id: SEC-003' '    title: Users must authenticate before reading data.' \
+        '    risk: critical' '    verification:' '      required: [integration_test]' \
+        '      supporting: [dependency_scan]' >> "$dir/docs/requirements.yml"
+      (cd "$dir" && npm ci --no-audit --no-fund -s >/dev/null && npx prettier -w docs/requirements.yml >/dev/null)
+      echo "node traceability SEC-003 | Users must authenticate before reading data. | critical | PARTIAL" ;;
     *) echo "unknown case $1" >&2; exit 2 ;;
   esac
 }
 
 run_case() {
-  local name="$1" dir log stack expected
+  local name="$1" dir log stack expected reason
   dir="$(mktemp -d)/$name"; log="$(mktemp)"
-  read -r stack expected < <(setup_case "$name" "$dir")
+  # setup_case prints: stack expected-gate [text that must appear in reports/traceability.md]
+  read -r stack expected reason < <(setup_case "$name" "$dir")
   echo "=== $name: expecting gate '$expected' to reject the project"
   if INSTALL=$([ "$stack" = python ] && echo 1 || echo 0) "$dir/engineering-framework/scripts/gates/$stack.sh" "$dir" >"$log" 2>&1; then
     echo "FAIL: gates passed a deliberately broken project ($name)"; tail -30 "$log"; return 1
   fi
   if grep -q "GATE FAILED: ${expected} " "$log"; then
-    echo "OK: rejected at gate '$expected'"
+    # A rejection for the wrong reason (missing tool, bad config) must not count as a pass.
+    if [ -n "$reason" ] && ! grep -qF "$reason" "$dir/reports/traceability.md" 2>/dev/null; then
+      echo "FAIL: rejected at gate '$expected', but not for the expected reason: '$reason'"
+      grep -E "ERROR|GATE FAILED" "$log" | head -5
+      return 1
+    fi
+    echo "OK: rejected at gate '$expected'${reason:+ (${reason})}"
   else
     echo "FAIL: rejected, but not at gate '$expected':"; grep -E "GATE (FAILED|PASSED)" "$log" || tail -30 "$log"
     return 1
@@ -97,8 +119,8 @@ run_case() {
 }
 
 case "${1:?usage: run.sh <case>|all-python|all-node}" in
-  all-python) cases=(py-failing-test py-low-coverage py-sast-finding py-untraced-requirement py-framework-drift) ;;
-  all-node) cases=(node-failing-test node-untraced-requirement) ;;
+  all-python) cases=(py-failing-test py-low-coverage py-sast-finding py-untraced-requirement py-scanner-only-auth py-framework-drift) ;;
+  all-node) cases=(node-failing-test node-untraced-requirement node-scanner-only-auth) ;;
   *) cases=("$1") ;;
 esac
 failures=0

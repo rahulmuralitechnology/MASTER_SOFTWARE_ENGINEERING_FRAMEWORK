@@ -11,8 +11,13 @@ All notable changes to this framework are documented here. This project follows 
 - **Typed-evidence traceability (v1.5 core).** With `requirements.yml`, a requirement is VERIFIED only when every evidence type it declares as mandatory passes. New outcomes PARTIAL and WAIVED; CONTROL-FAILED flag for failed supporting evidence; risk-based enforcement (PARTIAL fails at high/critical, warns at low/medium).
 - Scanner and coverage reports can never verify a test-type requirement: `--evidence ID=KIND@TYPE:...` accepts only technical or governance types, and SARIF reports must declare one.
 - pytest marker `@pytest.mark.evidence("integration_test")` in the starter and sample `conftest.py`.
+- `AUTO` report binding: coverage, SAST and dependency reports link only to requirements that list their evidence type. Unlinked reports are shown and still fail the gate if they fail. New variables `SAST_REQ`, `DEPENDENCY_REQ` (spec AC-6).
+- Negative tests `py-scanner-only-auth` and `node-scanner-only-auth`: a clean scan must not verify an authentication requirement (spec AC-5).
 
 ### Changed
+- **No implicit `SEC-001`.** Gate scripts no longer bind scanner reports to `SEC-001` by default; `SECURITY_REQ` is deprecated (removed in 2.0).
+- Sample projects and starters use `docs/requirements.yml`; the former single SEC-001 is split into SEC-001 (dependency_scan) and SEC-002 (sast). Python sample and starter tests declare `unit_test`.
+- Gate scripts and reusable workflows use `docs/requirements.yml` when present, else `docs/requirements.md`. Workflow templates name `docs/requirements.yml`.
 - Reusable quality-gate workflows install the framework's pinned script dependencies.
 - Waivers fail closed until approval verification against GitHub reviews is implemented (`--accept-unverified-waivers` for local use).
 

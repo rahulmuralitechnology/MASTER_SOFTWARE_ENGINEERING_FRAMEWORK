@@ -3,20 +3,22 @@
 # Python quality gates (framework Sections 27, 28, 30). Run from anywhere:
 #   scripts/gates/python.sh <app-dir>
 # Expects the conventions in templates/github/README.md and the tools from requirements-dev.txt.
-# Environment: COVERAGE_REQ (default NFR-001) and SECURITY_REQ (default SEC-001) name the
-#              requirements the coverage and security gates verify. SOURCE_DIR (default src), REQUIREMENTS (default docs/requirements.md),
-#              MIN_COVERAGE (default 90), BANDIT_LEVEL (default MEDIUM), INSTALL=1 to pip install first.
+# Environment: COVERAGE_REQ, SAST_REQ, DEPENDENCY_REQ name the requirements each report is
+#              linked to (default: requirements whose contract lists the report's type; see
+#              _common.sh). SOURCE_DIR (default src), REQUIREMENTS (default docs/requirements.yml,
+#              else docs/requirements.md), MIN_COVERAGE (default 90), BANDIT_LEVEL (default MEDIUM),
+#              INSTALL=1 to pip install first.
 source "$(dirname "${BASH_SOURCE[0]}")/_common.sh"
 cd "${1:-.}"
 SOURCE_DIR="${SOURCE_DIR:-src}"
-REQUIREMENTS="${REQUIREMENTS:-docs/requirements.md}"
+REQUIREMENTS="$(requirements_file)"
 MIN_COVERAGE="${MIN_COVERAGE:-90}"
 BANDIT_LEVEL="${BANDIT_LEVEL:-MEDIUM}"
 rm -rf reports && mkdir -p reports
 
 framework_version_gate
 if [ "${INSTALL:-0}" = 1 ]; then  # optional: install pinned tooling and the project first
-  gate install bash -c "python3 -m pip install -q -r requirements-dev.txt && python3 -m pip install -q -e ."
+  gate install bash -c "python3 -m pip install -q -r \"$FRAMEWORK_SCRIPTS/requirements.txt\" -r requirements-dev.txt && python3 -m pip install -q -e ."
 fi
 gate format ruff format --check .
 gate lint ruff check .
@@ -29,7 +31,7 @@ gate coverage python3 -m coverage report --fail-under="$MIN_COVERAGE"
 gate dependencies pip-audit --skip-editable --progress-spinner off -f json -o reports/pip-audit.json
 gate sbom cyclonedx-py environment --of JSON -o reports/sbom.cdx.json
 gate traceability traceability_gate "$REQUIREMENTS" \
-  "${COVERAGE_REQ:-NFR-001}=cobertura:reports/coverage.xml:$MIN_COVERAGE" \
-  "${SECURITY_REQ:-SEC-001}=bandit:reports/bandit.json:$BANDIT_LEVEL" \
-  "${SECURITY_REQ:-SEC-001}=pip-audit:reports/pip-audit.json"
+  "$COVERAGE_BIND=cobertura:reports/coverage.xml:$MIN_COVERAGE" \
+  "$SAST_BIND=bandit:reports/bandit.json:$BANDIT_LEVEL" \
+  "$DEPENDENCY_BIND=pip-audit:reports/pip-audit.json"
 echo "ALL GATES PASSED"

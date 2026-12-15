@@ -408,3 +408,71 @@ def test_report_explains_outcome(tmp_path: Path) -> None:
         "| SEC-001 | Authentication | critical | PARTIAL | FAIL | integration_test, security_test or e2e_test |"
         in md
     )
+
+
+# --- AC-6: explicit bindings ---------------------------------------------------------------
+def test_ac6_auto_binds_only_to_requirements_that_list_the_type(tmp_path: Path) -> None:
+    reqs = AUTH + textwrap.indent(
+        textwrap.dedent("""\
+        - id: SEC-004
+          title: No known vulnerable dependencies
+          risk: high
+          verification: {required: [dependency_scan]}
+        """),
+        "  ",
+    )
+    pip = write(tmp_path / "p.json", PIP_CLEAN)
+    cases = [case("SEC-001", "integration_test"), case("SEC-001", "security_test")]
+    _, data = run(tmp_path, reqs, cases, [f"AUTO=pip-audit:{pip}"])
+    assert [g["path"] for g in req(data, "SEC-004")["gates"]] == [str(pip)]
+    assert [g["path"] for g in req(data, "SEC-001")["gates"]] == [
+        str(pip)
+    ]  # supporting
+    assert req(data, "SEC-004")["outcome"] == t.VERIFIED
+
+
+def test_ac6_no_implicit_sec_001(tmp_path: Path) -> None:
+    reqs = """
+    schema_version: 1
+    requirements:
+      - {id: SEC-001, title: Authentication, risk: critical}
+    """
+    sarif = write(tmp_path / "s.sarif", SARIF_CLEAN)
+    _, data = run(tmp_path, reqs, [], [f"AUTO=sarif@sast:{sarif}"])
+    assert req(data, "SEC-001")["gates"] == []
+    assert [g["path"] for g in data["unbound_reports"]] == [str(sarif)]
+
+
+def test_ac6_failing_unbound_report_still_fails_the_gate(tmp_path: Path) -> None:
+    reqs = """
+    schema_version: 1
+    requirements:
+      - {id: FR-001, title: Login, risk: low}
+    """
+    sarif = write(tmp_path / "s.sarif", SARIF_FINDING)
+    code, _ = run(
+        tmp_path, reqs, [case("FR-001", "unit_test")], [f"AUTO=sarif@sast:{sarif}"]
+    )
+    assert code == 1
+    assert "Reports not linked to any requirement" in (tmp_path / "out.md").read_text()
+
+
+def test_ac6_auto_sarif_needs_a_type(tmp_path: Path) -> None:
+    sarif = write(tmp_path / "s.sarif", SARIF_CLEAN)
+    with pytest.raises(SystemExit, match="needs a declared type"):
+        run(tmp_path, AUTH, [], [f"AUTO=sarif:{sarif}"])
+
+
+def test_legacy_auto_keeps_v143_defaults(tmp_path: Path) -> None:
+    md = write(tmp_path / "req.md", "| SEC-001 | deps |\n| NFR-001 | cov |\n")
+    junit = write(tmp_path / "junit.xml", "<testsuites/>")
+    pip = write(tmp_path / "p.json", PIP_CLEAN)
+    cov = write(tmp_path / "c.xml", '<coverage line-rate="0.95"/>')
+    t.main(
+        ["--requirements", str(md), "--junit", str(junit), "--out-md", str(tmp_path / "o.md"),
+         "--out-json", str(tmp_path / "o.json"), "--evidence", f"AUTO=pip-audit:{pip}",
+         "--evidence", f"AUTO=cobertura:{cov}"]
+    )  # fmt: skip
+    data = json.loads((tmp_path / "o.json").read_text())
+    assert req(data, "SEC-001")["outcome"] == t.GATE_VERIFIED
+    assert req(data, "NFR-001")["outcome"] == t.GATE_VERIFIED

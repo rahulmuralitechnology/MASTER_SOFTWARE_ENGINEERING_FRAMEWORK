@@ -25,6 +25,12 @@ Evidence
 
   A missing or unparseable report FAILS. It never passes.
 
+  ID may be AUTO: the report links to every requirement whose contract (required, any_of
+  or supporting) lists the report's evidence type. If none does, the report is unbound:
+  it is still parsed, shown in the report, and a failing unbound report fails the gate.
+  There is no implicit default such as SEC-001 (spec AC-6). In compatibility mode AUTO
+  keeps the v1.4.3 defaults: coverage -> NFR-001, everything else -> SEC-001.
+
 Requirements file
   docs/requirements.yml (schema_version 1, see scripts/requirements_model.py) selects the
   v1.5 rules below. A legacy requirements.md selects compatibility mode: the v1.4.3 rules
@@ -95,6 +101,8 @@ KIND_TYPES = {
     "file": "document",
 }
 HIGH_RISK = ("high", "critical")
+AUTO = "AUTO"
+LEGACY_AUTO = {"coverage": "NFR-001"}  # any other type -> SEC-001 (v1.4.3 defaults)
 
 BANDIT_LEVELS = {"LOW": 1, "MEDIUM": 2, "HIGH": 3}
 NPM_LEVELS = {"info": 0, "low": 1, "moderate": 2, "high": 3, "critical": 4}
@@ -319,6 +327,26 @@ def outcome_of(case: ET.Element) -> str:
     return "passed"
 
 
+def resolve_auto(
+    result: GateResult, requirements: dict[str, rm.Requirement], legacy: bool
+) -> list[str]:
+    """Requirements an AUTO report links to. No implicit defaults outside legacy mode."""
+    etype = result.evidence_type
+    if legacy:
+        return [LEGACY_AUTO.get(etype or "", "SEC-001")]
+    if etype is None:
+        raise SystemExit(
+            f"AUTO evidence {result.kind}:{result.path} needs a declared type ({result.kind}@TYPE)"
+        )
+    return sorted(
+        rid
+        for rid, req in requirements.items()
+        if etype in req.contract.required
+        or etype in req.contract.supporting
+        or any(etype in group for group in req.contract.any_of)
+    )
+
+
 # ------------------------------------------------------------------- assessment rows
 @dataclass
 class Row:
@@ -492,7 +520,11 @@ def _gate_summary(row: Row) -> str:
 
 
 def render(
-    rows: list[Row], unknown: list[str], legacy: bool, notes: list[str]
+    rows: list[Row],
+    unknown: list[str],
+    legacy: bool,
+    notes: list[str],
+    unbound: list[GateResult] | None = None,
 ) -> tuple[str, dict[str, int]]:
     outcomes = LEGACY_OUTCOMES if legacy else OUTCOMES
     counts = {o: sum(r.outcome == o for r in rows) for o in outcomes}
@@ -544,6 +576,18 @@ def render(
     if unknown:
         lines += ["", "## IDs referenced but not defined in requirements", ""]
         lines += [f"- {u}" for u in unknown]
+    if unbound:
+        lines += [
+            "",
+            "## Reports not linked to any requirement",
+            "",
+            "No requirement lists these evidence types. They still fail the gate if they fail.",
+            "",
+        ]
+        lines += [
+            f"- {'PASS' if g.passed else 'FAIL'} {g.evidence_type}: {g.detail} (`{g.path}`)"
+            for g in unbound
+        ]
     if warns:
         lines += ["", "## Warnings", ""] + [f"- {w}" for w in warns]
     return "\n".join(lines) + "\n", counts
@@ -595,12 +639,21 @@ def main(argv: list[str] | None = None) -> int:
 
     rows = {rid: Row(rid, req.title, req) for rid, req in reqset.requirements.items()}
     unknown = link_tests(rows, args.junit)
+    unbound: list[GateResult] = []
     for spec in args.evidence:
         req_id, result = evaluate(spec)
-        if req_id in rows:
-            rows[req_id].gates.append(result)
-        else:
-            unknown.append(f"{req_id} (referenced by evidence {result.path})")
+        targets = (
+            resolve_auto(result, reqset.requirements, reqset.legacy)
+            if req_id == AUTO
+            else [req_id]
+        )
+        if not targets:
+            unbound.append(result)
+        for target in targets:
+            if target in rows:
+                rows[target].gates.append(result)
+            else:
+                unknown.append(f"{target} (referenced by evidence {result.path})")
 
     ordered = sorted(rows.values(), key=lambda r: r.req_id)
     for row in ordered:
@@ -609,7 +662,7 @@ def main(argv: list[str] | None = None) -> int:
         else:
             assess(row, args.today, args.accept_unverified_waivers)
 
-    md, counts = render(ordered, unknown, reqset.legacy, reqset.warnings)
+    md, counts = render(ordered, unknown, reqset.legacy, reqset.warnings, unbound)
     args.out_md.parent.mkdir(parents=True, exist_ok=True)
     args.out_md.write_text(md, encoding="utf-8")
     if args.out_json:
@@ -632,6 +685,7 @@ def main(argv: list[str] | None = None) -> int:
                 for r in ordered
             ],
             "unknown_references": unknown,
+            "unbound_reports": [g.__dict__ for g in unbound],
             "warnings": reqset.warnings,
         }
         args.out_json.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
@@ -642,7 +696,11 @@ def main(argv: list[str] | None = None) -> int:
         if args.require_gate:
             problems += counts[EVIDENCE_LINKED]
     else:
-        problems = sum(r.effect == "fail" for r in ordered) + len(unknown)
+        problems = (
+            sum(r.effect == "fail" for r in ordered)
+            + len(unknown)
+            + sum(g.passed is False for g in unbound)
+        )
     if args.strict and problems:
         print("Traceability gate FAILED.", file=sys.stderr)
         return 1
