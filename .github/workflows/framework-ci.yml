@@ -218,4 +218,5 @@ jobs:
         with:
           python-version: "3.13"
       - name: A v1.4.3 requirements.md project still passes, then migrates (AC-9)
+        shell: bash # -eo pipefail: a failing suite must fail the job through tee
         run: tests/migration/run.sh | tee -a "$GITHUB_STEP_SUMMARY"
