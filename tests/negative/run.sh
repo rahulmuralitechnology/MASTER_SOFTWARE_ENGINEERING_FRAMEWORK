@@ -100,6 +100,9 @@ run_case() {
   dir="$(mktemp -d)/$name"; log="$(mktemp)"
   # setup_case prints: stack expected-gate [text that must appear in reports/traceability.md]
   read -r stack expected reason < <(setup_case "$name" "$dir")
+  # Commit the deliberate break: in CI the provenance gate refuses uncommitted changes, and a
+  # committed defect is the realistic case the gates must reject.
+  git -C "$dir" add -A && git -C "$dir" commit -qm "Deliberately broken: $name" --allow-empty
   echo "=== $name: expecting gate '$expected' to reject the project"
   if INSTALL=$([ "$stack" = python ] && echo 1 || echo 0) "$dir/engineering-framework/scripts/gates/$stack.sh" "$dir" >"$log" 2>&1; then
     echo "FAIL: gates passed a deliberately broken project ($name)"; tail -30 "$log"; return 1
