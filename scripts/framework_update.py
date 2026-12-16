@@ -93,6 +93,23 @@ def install_skills_from_new_version(root: Path, prefix: str, previous: Path) -> 
     return result.stdout.strip()
 
 
+def sync_claude_md(root: Path, prefix: str) -> str:
+    """Refresh CLAUDE.md with the NEW version's sync script (2.5+), so new rules arrive with it."""
+    script = root / prefix / "scripts" / "claude_md.py"
+    if not script.is_file():
+        return "CLAUDE.md: unchanged (the new version has no claude_md.py)."
+    # Bandit: fixed argv, the vendored script just merged in, no shell.
+    done = subprocess.run(  # nosec B603
+        [sys.executable, str(script), "--root", str(root)],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    if done.returncode != 0:
+        raise FrameworkError(f"claude_md.py failed: {done.stderr.strip()}")
+    return done.stdout.strip()
+
+
 def build_report(
     *,
     root: Path,
@@ -105,6 +122,7 @@ def build_report(
     diffstat: str,
     repinned: list[str],
     skills_log: str,
+    claude_log: str = "",
 ) -> str:
     lines = [
         f"## Framework update: {old['version']} → {new_version}",
@@ -139,6 +157,15 @@ def build_report(
         "",
         "```",
         skills_log or "(none)",
+        "```",
+        "",
+        "### CLAUDE.md",
+        "",
+        "The framework and operating-mode sections are regenerated from the new version.",
+        "Everything else in CLAUDE.md is the project's own and was not changed.",
+        "",
+        "```",
+        claude_log or "(no change)",
         "```",
     ]
     lines += [
@@ -209,7 +236,10 @@ def run(args: argparse.Namespace) -> int:
     save_manifest(manifest_path, manifest)
     repinned = repin_workflows(root, manifest["workflow_repository"], new_commit)
     skills_log = install_skills_from_new_version(root, prefix, previous_skills)
+    claude_log = sync_claude_md(root, prefix)
     git("add", MANIFEST_NAME, *repinned, cwd=root)
+    if (root / "CLAUDE.md").is_file():
+        git("add", "CLAUDE.md", cwd=root)
     if (root / ".claude" / "skills").is_dir():
         git("add", ".claude/skills", cwd=root)
     git(
@@ -246,6 +276,7 @@ def run(args: argparse.Namespace) -> int:
         diffstat=diffstat,
         repinned=repinned,
         skills_log=skills_log,
+        claude_log=claude_log,
     )
     args.report.parent.mkdir(parents=True, exist_ok=True)
     args.report.write_text(report, encoding="utf-8")
