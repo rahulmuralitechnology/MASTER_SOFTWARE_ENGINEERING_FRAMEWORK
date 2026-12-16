@@ -38,3 +38,7 @@ jobs:
       source-dir: src
       framework-scripts-dir: scripts
       attest: true
+      # Optional: browser or other tests whose JUnit reports the traceability gate should read.
+      # extra-tests: python3 -m playwright install --with-deps chromium && python3 -m pytest e2e --junitxml=reports/e2e-junit.xml
+      # extra-junit: reports/e2e-junit.xml
+      # timeout-minutes: 30

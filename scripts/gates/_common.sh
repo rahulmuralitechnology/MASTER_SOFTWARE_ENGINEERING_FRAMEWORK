@@ -65,7 +65,14 @@ traceability_gate() {
   else
     echo "Approval verification: OFF (no CI token; waivers fail closed)"
   fi
-  python3 "$FRAMEWORK_SCRIPTS/traceability.py" --requirements "$reqs" --junit reports/junit.xml \
+  # EXTRA_JUNIT: more JUnit reports (space-separated paths), e.g. from browser tests. Each must
+  # exist; a listed report that is missing fails the gate rather than being skipped.
+  local junit=(reports/junit.xml)
+  for jp in ${EXTRA_JUNIT:-}; do
+    if [ ! -f "$jp" ]; then echo "EXTRA_JUNIT report not found: $jp"; return 1; fi
+    junit+=("$jp")
+  done
+  python3 "$FRAMEWORK_SCRIPTS/traceability.py" --requirements "$reqs" --junit "${junit[@]}" \
     "${args[@]}" --manifest "$MANIFEST" \
     --out-md reports/traceability.md --out-json reports/traceability.json --strict
 }
