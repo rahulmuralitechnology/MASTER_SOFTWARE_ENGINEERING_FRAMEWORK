@@ -2,6 +2,17 @@
 
 All notable changes to this framework are documented here. This project follows [Semantic Versioning](https://semver.org/).
 
+## [2.5.0] – 2026-12-16
+
+### Added
+- `scripts/claude_md.py`: generates and refreshes the framework and operating-mode sections of a project's `CLAUDE.md`, from `operating_mode` in `.engineering-framework.json` (`autonomous` by default, or `review`). Project text outside the marked blocks is never changed. Older unmarked mode sections are adopted with their mode. `--mode` switches the mode.
+- It runs automatically: `connect.sh` at setup (and so `adopt.sh` for new projects), `framework_update.py` on every update (running the NEW version's copy, so new rules reach projects without anyone pasting them; reported in the migration report), and STEP 0 of `START_HERE_PROMPT.md` for projects updating from 2.4 or earlier.
+- The autonomous section now routes any request to the matching skill or prompt (features, new apps or frontends, audits, security, releases, AI features, framework tasks) and starts each session with a short health check: framework version, the agent's own unmerged pull requests, failing CI.
+- `templates/claude/operating-mode-review.md` for review mode.
+
+### Changed
+- The `CLAUDE.md` template no longer embeds the mode section; it is generated. The framework section no longer forbids merging breaking updates in autonomous mode.
+
 ## [2.4.0] – 2026-12-16
 
 ### Fixed

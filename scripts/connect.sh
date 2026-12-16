@@ -72,13 +72,9 @@ if [ "$stack" != none ]; then
 fi
 pin "$prefix/templates/github/workflows/framework-update.yml" .github/workflows/framework-update.yml
 
-section="$prefix/templates/claude/framework-section.md"
-if [ ! -f CLAUDE.md ]; then
-  sed "s#docs/framework/#$prefix/#g" "$prefix/templates/CLAUDE.md" > CLAUDE.md
-fi
-if ! grep -q "BEGIN engineering-framework" CLAUDE.md; then
-  { echo; sed "s#engineering-framework/#$prefix/#g" "$section"; } >> CLAUDE.md
-fi
+# CLAUDE.md: create it if missing, then add or refresh the framework and operating-mode
+# sections (autonomous by default; see operating_mode in the manifest and Section 45.3).
+python3 "$prefix/scripts/claude_md.py" --root .
 
 # Claude Code skills (feature delivery, audit, security review, release readiness, AI evaluation).
 # Idempotent: existing project skills with the same name are kept, never overwritten.
@@ -89,5 +85,4 @@ git -c user.name="${GIT_AUTHOR_NAME:-framework-connect}" -c user.email="${GIT_AU
   commit -q -m "chore(framework): pin manifest, workflows and CLAUDE.md to $version (${sha:0:12})"
 python3 "$prefix/scripts/framework_check.py" --root .
 echo "Connected $(pwd) to framework $version ($sha) at $prefix/."
-echo "Next: push, then add an UPDATE token (GitHub App or fine-grained PAT) as the secret"
-echo "FRAMEWORK_UPDATE_TOKEN so update pull requests trigger CI (see $prefix/templates/github/README.md)."
+echo "Next: open Claude Code here and ask for anything; CLAUDE.md tells it how to work."

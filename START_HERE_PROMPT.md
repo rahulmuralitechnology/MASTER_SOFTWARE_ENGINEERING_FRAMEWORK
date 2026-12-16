@@ -41,12 +41,12 @@ NEVER, IN ANY MODE:
   uncommitted work (commit it to a branch first).
 - Ask for a token, password or key in this chat, or print one.
 
-STEP 0 – Make the mode permanent. Once the framework is connected (STEP 2 item 1), make sure
-  CLAUDE.md contains the section from engineering-framework/templates/claude/
-  operating-mode-autonomous.md, placed after the "## Project" section. Insert it if missing;
-  replace an older "## Operating mode: autonomous" section with the current text; leave a
-  "## Operating mode: review" section alone. This makes every later request, typed in any
-  session (for example "build the frontend in React"), run under these autonomous rules.
+STEP 0 – Make the mode permanent. Once the framework is connected and up to date (STEP 2
+  items 1–2), run python3 engineering-framework/scripts/claude_md.py and commit what it changes.
+  It writes the operating-mode section into CLAUDE.md from operating_mode in
+  .engineering-framework.json (autonomous unless the project chose review), so every later
+  request in any session runs under these rules. Later framework updates refresh it by
+  themselves.
 
 STEP 1 – Find out where the project stands. Check, without changing anything:
   a) Git repository? Empty, new skeleton, or existing code? Which stack? On GitHub?
