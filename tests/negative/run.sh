@@ -228,6 +228,20 @@ PY
         '    risk: critical' '    verification:' '      required: [integration_test]' \
         '      supporting: [sast, dependency_scan]' >> "$dir/docs/requirements.yml"
       echo "java traceability SEC-003 | Users must authenticate before reading data. | critical | PARTIAL" ;;
+    py-extra-tests-fail)
+      # Extra tests (e.g. browser tests) that fail must stop the run at their own gate.
+      "$root/scripts/adopt.sh" python "$dir" >/dev/null
+      mkdir -p "$dir/extra"
+      printf '%s\n' 'def test_deliberately_failing_extra() -> None:' '    raise AssertionError("deliberately failing extra test")' \
+        > "$dir/extra/test_extra.py"
+      printf '%s\n' 'EXTRA_TESTS="python3 -m pytest -q extra --junitxml=reports/extra-junit.xml"' \
+        'EXTRA_JUNIT=reports/extra-junit.xml' > "$dir/.gate-env"
+      echo "python extra-tests" ;;
+    py-extra-junit-missing)
+      # A listed extra report that was never written must fail, not be skipped silently.
+      "$root/scripts/adopt.sh" python "$dir" >/dev/null
+      printf '%s\n' 'EXTRA_TESTS=true' 'EXTRA_JUNIT=reports/never-written.xml' > "$dir/.gate-env"
+      echo "python traceability" ;;
     *) echo "unknown case $1" >&2; exit 2 ;;
   esac
 }
@@ -241,7 +255,10 @@ run_case() {
   # committed defect is the realistic case the gates must reject.
   git -C "$dir" add -A && git -C "$dir" commit -qm "Deliberately broken: $name" --allow-empty
   echo "=== $name: expecting gate '$expected' to reject the project"
-  if INSTALL=$([ "$stack" = python ] && echo 1 || echo 0) "$dir/engineering-framework/scripts/gates/$stack.sh" "$dir" >"$log" 2>&1; then
+  # A case may set gate environment (EXTRA_TESTS, EXTRA_JUNIT) in .gate-env.
+  if (if [ -f "$dir/.gate-env" ]; then set -a; . "$dir/.gate-env"; set +a; fi
+      INSTALL=$([ "$stack" = python ] && echo 1 || echo 0) \
+        "$dir/engineering-framework/scripts/gates/$stack.sh" "$dir") >"$log" 2>&1; then
     echo "FAIL: gates passed a deliberately broken project ($name)"; tail -30 "$log"; return 1
   fi
   if grep -q "GATE FAILED: ${expected} " "$log"; then
@@ -265,7 +282,8 @@ run_case() {
 }
 
 case "${1:?usage: run.sh <case>|all-python|all-node|all-java}" in
-  all-python) cases=(py-failing-test py-low-coverage py-sast-finding py-untraced-requirement py-scanner-only-auth py-framework-drift) ;;
+  all-python) cases=(py-failing-test py-low-coverage py-sast-finding py-untraced-requirement py-scanner-only-auth py-framework-drift
+                    py-extra-tests-fail py-extra-junit-missing) ;;
   all-node) cases=(node-failing-test node-low-coverage node-sast-finding node-vulnerable-dependency
                   node-untraced-requirement node-scanner-only-auth) ;;
   all-java) cases=(java-failing-test java-low-coverage java-sast-finding java-vulnerable-dependency
