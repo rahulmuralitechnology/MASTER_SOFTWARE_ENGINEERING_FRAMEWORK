@@ -2,6 +2,11 @@
 
 All notable changes to this framework are documented here. This project follows [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- **Extra JUnit reports for traceability (Python):** the reusable Python workflow takes `extra-tests` (a command run after the unit tests, such as browser tests) and `extra-junit` (the reports it writes). `python.sh` runs the command as the `extra-tests` gate and records each report in the evidence manifest; the traceability gate reads them with `reports/junit.xml`, so `e2e_test` evidence can verify requirements. A listed report that is missing fails the gate. New `timeout-minutes` input (default 20) for slower suites. Configured through the `EXTRA_TESTS` and `EXTRA_JUNIT` environment variables for local runs.
+
 ## [2.4.0] – 2026-12-16
 
 ### Fixed

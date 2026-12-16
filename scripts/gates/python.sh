@@ -7,7 +7,9 @@
 #              linked to (default: requirements whose contract lists the report's type; see
 #              _common.sh). SOURCE_DIR (default src), REQUIREMENTS (default docs/requirements.yml,
 #              else docs/requirements.md), MIN_COVERAGE (default 90), BANDIT_LEVEL (default MEDIUM),
-#              INSTALL=1 to pip install first.
+#              INSTALL=1 to pip install first. EXTRA_TESTS: a command run after the unit tests
+#              (e.g. browser tests); EXTRA_JUNIT: the JUnit reports it writes, read by the
+#              traceability gate with reports/junit.xml.
 source "$(dirname "${BASH_SOURCE[0]}")/_common.sh"
 cd "${1:-.}"
 SOURCE_DIR="${SOURCE_DIR:-src}"
@@ -31,6 +33,12 @@ gate tests pytest --cov --cov-report=xml:reports/coverage.xml --cov-fail-under=0
   --junitxml=reports/junit.xml
 record_report tests pytest "$(tool_version pytest --version)" reports/junit.xml
 record_report tests coverage.py "$(tool_version python3 -m coverage --version)" reports/coverage.xml
+if [ -n "${EXTRA_TESTS:-}" ]; then
+  gate extra-tests bash -c "$EXTRA_TESTS"
+fi
+for jp in ${EXTRA_JUNIT:-}; do
+  if [ -f "$jp" ]; then record_report extra-tests junit "n/a" "$jp"; fi
+done
 gate coverage python3 -m coverage report --fail-under="$MIN_COVERAGE"
 gate dependencies pip-audit --skip-editable --progress-spinner off -f json -o reports/pip-audit.json
 record_report dependencies pip-audit "$(tool_version pip-audit --version)" reports/pip-audit.json
