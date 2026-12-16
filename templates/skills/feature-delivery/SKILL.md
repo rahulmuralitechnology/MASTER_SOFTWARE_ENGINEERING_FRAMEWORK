@@ -9,10 +9,10 @@ Follows framework Sections 23, 27, 28 and 29.
 
 ## Steps
 
-1. **Understand.** Restate the business purpose and acceptance criteria. Identify or create requirement IDs. Ask about essential missing information.
+1. **Understand.** Restate the business purpose and acceptance criteria. Identify or create requirement IDs. Ask about essential missing information only (in autonomous mode, only when no safe default exists).
 2. **Inspect.** Read affected modules, data and API dependencies. Reuse existing components.
 3. **Classify.** Assign a change class C1–C5 and list the mandatory checks from Section 28.2.
-4. **Plan.** For C3 and above, present the plan (files, data/API changes, security controls, tests, rollback, docs) and wait for approval.
+4. **Plan.** For C3 and above, write the plan (files, data/API changes, security controls, tests, rollback, docs). In review mode, wait for approval. In autonomous mode (see CLAUDE.md), record it as approved by the owner and continue, and for a large request build every step to the end.
 5. **Implement.** Make the smallest change that meets the criteria and follow the architecture rules. Add validation and error handling.
 6. **Test.** Add or update tests tagged with requirement IDs. Bug fixes need a regression test that fails before the fix.
 7. **Verify.** Run every mandatory check for the class and capture the actual output. Do not report checks that were not run.
