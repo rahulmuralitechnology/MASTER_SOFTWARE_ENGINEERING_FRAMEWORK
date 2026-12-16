@@ -1,6 +1,6 @@
 # Master Software Engineering Framework for Claude Code
 
-**Version 2.3.0** · [Changelog](CHANGELOG.md) · [Standards register](STANDARDS_REGISTER.md) · [Apache-2.0](LICENSE) · [![framework-ci](https://github.com/rahulmuralitechnology/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK/actions/workflows/framework-ci.yml/badge.svg?branch=production)](https://github.com/rahulmuralitechnology/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK/actions/workflows/framework-ci.yml)
+**Version 2.4.0** · [Changelog](CHANGELOG.md) · [Standards register](STANDARDS_REGISTER.md) · [Apache-2.0](LICENSE) · [![framework-ci](https://github.com/rahulmuralitechnology/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK/actions/workflows/framework-ci.yml/badge.svg?branch=production)](https://github.com/rahulmuralitechnology/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK/actions/workflows/framework-ci.yml)
 
 An engineering framework that makes Claude Code build software the way a disciplined engineering organisation would. It covers requirements, architecture, secure development, testing, CI/CD, releases and operations, for new and existing projects.
 
@@ -26,6 +26,8 @@ That's it. There is no setup: no tokens to create, no settings to change, no pul
 3. **Merges its own work:** each step is a pull request that it merges once every required check has passed. Decisions it would otherwise ask you about, it takes with the framework's recommended default and records in `docs/decisions.md`.
 4. **Keeps going** until the project is complete or genuinely blocked, then gives you one summary: what it merged, what it decided, what's blocked and why.
 
+**It stays that way.** The prompt writes an *Operating mode: autonomous* section into your project's `CLAUDE.md`, which Claude Code reads on every request. So afterwards you can simply type what you want in any session, such as *"build the frontend in React"*, and it plans it, builds all of it, merges each step once its checks pass, and reports at the end.
+
 The only question you may get is at the start, when it can't proceed without an answer (for an empty folder: what to build). Paste the prompt again any time to carry the project forward, for example after a new framework version.
 
 ### Limits that always apply
@@ -39,7 +41,7 @@ Autonomous mode (the default) means you delegate decisions and merges to Claude 
 
 High-risk (C4) changes are approved by you as owner, verified automatically on GitHub. The `enterprise-regulated` profile doesn't allow that: there, a second administrator must approve them.
 
-To review every pull request yourself instead, switch the prompt to `MODE: review` (see [START_HERE_PROMPT.md](START_HERE_PROMPT.md)).
+To review every pull request yourself instead, change the heading in `CLAUDE.md` to `## Operating mode: review`.
 
 ---
 
@@ -175,6 +177,7 @@ On every push, this repository's CI (14 jobs) runs the gates on the three sample
 
 | Version | Highlights |
 | --- | --- |
+| 2.4 | Autonomous mode persists in `CLAUDE.md`, so any request in any session is planned and built in full without approval stops |
 | 2.3 | Fully autonomous one prompt (owner-approved decisions and merges); project requirement IDs (`AUTH-01`); no update token needed |
 | 2.2 | One prompt for every situation ([START_HERE_PROMPT.md](START_HERE_PROMPT.md)) |
 | 2.1 | Every process is a copy-paste prompt ([prompts/](prompts/README.md)); no manual setup steps |

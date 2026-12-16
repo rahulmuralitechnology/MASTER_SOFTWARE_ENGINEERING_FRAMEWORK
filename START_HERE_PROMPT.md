@@ -41,6 +41,13 @@ NEVER, IN ANY MODE:
   uncommitted work (commit it to a branch first).
 - Ask for a token, password or key in this chat, or print one.
 
+STEP 0 – Make the mode permanent. Once the framework is connected (STEP 2 item 1), make sure
+  CLAUDE.md contains the section from engineering-framework/templates/claude/
+  operating-mode-autonomous.md, placed after the "## Project" section. Insert it if missing;
+  replace an older "## Operating mode: autonomous" section with the current text; leave a
+  "## Operating mode: review" section alone. This makes every later request, typed in any
+  session (for example "build the frontend in React"), run under these autonomous rules.
+
 STEP 1 – Find out where the project stands. Check, without changing anything:
   a) Git repository? Empty, new skeleton, or existing code? Which stack? On GitHub?
   b) Framework connected (.engineering-framework.json, engineering-framework/)? Its version, and
@@ -85,7 +92,8 @@ STEP 3 – Final summary:
   - Blocked: what, why, and the single thing that would unblock it.
   - Current state: framework version, requirement outcomes (VERIFIED / PARTIAL / NO EVIDENCE
     counts), last release.
-If I give a specific request below, do it after items 1–5 using prompts/implement-change.md.
+If I give a specific request below, do it after items 1–5: write its plan, then build all of it
+to the end under the autonomous rules, using prompts/implement-change.md for each step.
 
 My request (optional):
 ```

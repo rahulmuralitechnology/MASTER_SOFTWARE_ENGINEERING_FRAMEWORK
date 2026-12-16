@@ -7,6 +7,18 @@ All notable changes to this framework are documented here. This project follows 
 ### Added
 - **Extra JUnit reports for traceability (Python):** the reusable Python workflow takes `extra-tests` (a command run after the unit tests, such as browser tests) and `extra-junit` (the reports it writes). `python.sh` runs the command as the `extra-tests` gate and records each report in the evidence manifest; the traceability gate reads them with `reports/junit.xml`, so `e2e_test` evidence can verify requirements. A listed report that is missing fails the gate. New `timeout-minutes` input (default 20) for slower suites. Configured through the `EXTRA_TESTS` and `EXTRA_JUNIT` environment variables for local runs.
 
+## [2.4.0] – 2026-12-16
+
+### Fixed
+- **Autonomous mode only applied inside the START_HERE prompt.** A request typed later, such as "build the frontend in React", fell back to the framework's review rules: it asked questions, asked before every commit and pull request, and stopped for an ADR reviewer and C4 reviewers the owner had already delegated.
+
+### Added
+- `templates/claude/operating-mode-autonomous.md`: an *Operating mode* section for `CLAUDE.md`. `START_HERE_PROMPT.md` (new STEP 0) installs or refreshes it, so every request in every session runs autonomously: large requests are planned and built in full, plan, ADR and C4 approvals are given as owner (still written as evidence), and pull requests are merged once their checks pass. Framework Section 45.3 defines both modes.
+
+### Changed
+- Sections 28.2 (C4 review), 32.3 (ADR review), Phase E and 45 Step 8, the `feature-delivery`, `greenfield-planning` and `autonomous-delivery` skills, the `CLAUDE.md` template (rule 7, C4 row) and the setup prompt defer to the operating mode. Review mode keeps the old behaviour. Waivers, exceptions, enterprise-regulated C4 changes, deployments, force-push and secrets are unchanged.
+- The template's Section 0 mode bullet is renamed "Project mode" to avoid confusion with the operating mode.
+
 ## [2.3.0] – 2026-12-15
 
 ### Added
