@@ -29,7 +29,7 @@ No application code is written in this skill. It ends with a pull request that a
    - The first task connects the framework and its gates, so every later task is verified from the start.
    - Validate: `python3 engineering-framework/scripts/plan.py validate --plan docs/plan.yml --requirements docs/requirements.yml`, then render with `plan.py render`.
 7. **Open one pull request** with the brief, requirements, ADRs, architecture and plan, all marked DRAFT. Summarise the assumptions and the C4 tasks for the reviewer.
-8. **Stop.** Implementation starts only after a person other than the author merges the plan. Then each task goes through `feature-delivery`, and a task is done only when its requirements are VERIFIED by the traceability gate.
+8. **Stop (review mode).** Implementation starts only after a person other than the author merges the plan. In autonomous mode (see CLAUDE.md), the owner's standing approval covers it: merge the plan once its checks pass and continue with `autonomous-delivery`. Then each task goes through `feature-delivery`, and a task is done only when its requirements are VERIFIED by the traceability gate.
 
 ## Never
 

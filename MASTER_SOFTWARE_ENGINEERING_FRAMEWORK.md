@@ -3,7 +3,7 @@
 
 **VERSION:** 1.4.3  
 **RELEASE DATE:** 2026-12-14  
-**CHANGES:** See CHANGELOG.md. Version 2.3 makes the one prompt fully autonomous (owner-approved decisions and merges, project requirement IDs, no update token). Version 2.2 adds one prompt for every situation (`START_HERE_PROMPT.md`). Version 2.1 makes every process a copy-paste Claude Code prompt (`prompts/`). Version 2.0 connects the lifecycle end to end (`docs/workflows/end-to-end.md`): greenfield planning, brownfield discovery, autonomous delivery within enforced limits, approvals verified against GitHub reviews, and release readiness decided from evidence. Version 1.5 makes traceability trustworthy: each requirement declares the evidence that verifies it, scanners can no longer verify functional requirements, and every report is bound to the commit and run that produced it (Section 27.3). Version 1.4 adds the Framework Update Manager: projects vendor the framework at one exact commit and receive updates only as reviewed pull requests (Section 45.1–45.2). Version 1.3 parses gate reports instead of checking that they exist, signs evidence bundles with Sigstore attestations, adds Java, starter projects, adoption tests and negative tests. Version 1.2 made the framework executable and verifiable. It adds CI templates that this repository runs on its own sample services, scripts that generate traceability and evidence, a fully verified standards register, and new rules for accessibility conformance evidence, API compatibility, migration rehearsal, monitoring SBOMs after release, flaky-test recovery and AI evaluation thresholds. Version 1.1 added automatic project-state detection, evidence-based enforcement, risk-based execution, Definitions of Done, measurable KPIs, AI/LLM engineering, data and multi-tenant governance, operational resilience, supply-chain evidence, exception management and a standards register, while preserving the Version 1.0 structure.  
+**CHANGES:** See CHANGELOG.md. Version 2.4 makes the mode persistent in `CLAUDE.md`, so every request runs autonomously (Section 45.3). Version 2.3 makes the one prompt fully autonomous (owner-approved decisions and merges, project requirement IDs, no update token). Version 2.2 adds one prompt for every situation (`START_HERE_PROMPT.md`). Version 2.1 makes every process a copy-paste Claude Code prompt (`prompts/`). Version 2.0 connects the lifecycle end to end (`docs/workflows/end-to-end.md`): greenfield planning, brownfield discovery, autonomous delivery within enforced limits, approvals verified against GitHub reviews, and release readiness decided from evidence. Version 1.5 makes traceability trustworthy: each requirement declares the evidence that verifies it, scanners can no longer verify functional requirements, and every report is bound to the commit and run that produced it (Section 27.3). Version 1.4 adds the Framework Update Manager: projects vendor the framework at one exact commit and receive updates only as reviewed pull requests (Section 45.1–45.2). Version 1.3 parses gate reports instead of checking that they exist, signs evidence bundles with Sigstore attestations, adds Java, starter projects, adoption tests and negative tests. Version 1.2 made the framework executable and verifiable. It adds CI templates that this repository runs on its own sample services, scripts that generate traceability and evidence, a fully verified standards register, and new rules for accessibility conformance evidence, API compatibility, migration rehearsal, monitoring SBOMs after release, flaky-test recovery and AI evaluation thresholds. Version 1.1 added automatic project-state detection, evidence-based enforcement, risk-based execution, Definitions of Done, measurable KPIs, AI/LLM engineering, data and multi-tenant governance, operational resilience, supply-chain evidence, exception management and a standards register, while preserving the Version 1.0 structure.  
 **FRAMEWORK TYPE:** Universal, Reusable, Project-Level Engineering Framework  
 **EXECUTION ENVIRONMENT:** Claude Code  
 **APPLICABILITY:** Web Applications, Mobile Applications, Desktop Software, Enterprise Systems, SaaS, APIs, Microservices, ERP, CRM, Cloud Applications, Embedded Software and AI-Based Applications.
@@ -1401,7 +1401,7 @@ Prepare:
 
 ## Phase E — Approval
 
-For substantial changes, present the plan and obtain approval before implementation.
+For substantial changes, present the plan and obtain approval before implementation. In autonomous mode (Section 45.3) the owner's standing approval covers this: write the plan, record it as approved by the owner, and proceed.
 
 Small, reversible, clearly requested changes can proceed without unnecessary approval.
 
@@ -1706,7 +1706,7 @@ Classify every change before implementation:
 | Threat model update | – | – | if new surface | ✓ | after |
 | Performance check | – | – | if hot path | ✓ | – |
 | Migration + rollback rehearsal | – | – | if schema | ✓ | if schema |
-| Human code review | optional | ✓ | ✓ | ✓ (2 reviewers or security reviewer) | ✓ (retrospective allowed) |
+| Human code review | optional | ✓ | ✓ | ✓ (2 reviewers or security reviewer; autonomous mode: owner approval, Section 45.3) | ✓ (retrospective allowed) |
 | Plan approval before coding | – | – | ✓ | ✓ | after |
 
 ## 28.3 Risk-based test selection
@@ -1890,7 +1890,7 @@ Automate architecture checks and run them in CI:
 
 ## 32.3 Architecture review
 
-- Significant changes require an ADR and review before implementation.
+- Significant changes require an ADR and review before implementation. In autonomous mode (Section 45.3) the owner's standing approval is the review, except under the enterprise-regulated profile.
 - Review architecture rules at least once per major release.
 - Record accepted architecture drift as technical debt with an owner.
 
@@ -2301,7 +2301,14 @@ Prepare a concise project CLAUDE.md, relevant skills (Section 44), permissions, 
 Present the project discovery report, risk assessment, recommendations and proposed execution plan.
 
 ### STEP 8 – APPROVAL
-Wait for approval before making major architectural changes or undertaking significant implementation.
+Wait for approval before making major architectural changes or undertaking significant implementation, unless the project is in autonomous mode (Section 45.3).
+
+## 45.3 Operating modes
+
+- A project runs in **autonomous** mode (the default set by `START_HERE_PROMPT.md`) or **review** mode. The mode is a section in the project's `CLAUDE.md` (`templates/claude/operating-mode-autonomous.md`), so it applies to every request in every session, not only to the prompt that set it.
+- Autonomous mode: the repository owner's standing approval satisfies plan approval, ADR review, C4 reviewer requirements and merges after all required checks pass. Plans, ADRs, threat models and rollback notes are still written as evidence and marked as approved by the owner. Large requests are planned and then delivered in full.
+- Always excluded: waivers and exception records (never self-approved); weakening tests or gates; force-push, history rewrites, data deletion, deployment commands and secrets in chat. Under the enterprise-regulated profile, C4 changes and ADRs need a second administrator.
+- Review mode: Claude Code asks before C3+ work and never merges.
 
 ## 45.1 Connecting a project to the framework
 

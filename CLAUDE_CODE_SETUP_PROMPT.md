@@ -100,7 +100,8 @@ Branch to use: production
      installed skills), the verification results, the CLAUDE.md facts with their sources, and
      every TODO(confirm) question.
    - Next steps for me:
-     (a) push the branch and open a pull request. Ask me first; do not push on your own.
+     (a) push the branch and open a pull request. In review mode ask me first; in autonomous
+         mode (START_HERE_PROMPT.md) do it and merge once the checks pass.
      (b) nothing else is needed for updates: the daily check opens an issue when a new framework
          version is available, and START_HERE_PROMPT.md applies it. (An optional
          FRAMEWORK_UPDATE_TOKEN secret makes the check open the update pull request itself.)
@@ -112,8 +113,8 @@ Branch to use: production
      procedure in engineering-framework/EXISTING_SOFTWARE_PROJECT.md). Write the findings to
      docs/00-project-audit/ and propose a staged adoption plan.
    - NEW project: run Project Discovery for Mode A (framework Section 45, Steps 0–7).
-   In both cases, present the report and plan and WAIT for my approval before implementing
-   anything.
+   In both cases, present the report and plan. In review mode, WAIT for my approval before
+   implementing anything; in autonomous mode, follow the Operating mode section of CLAUDE.md.
 
 Rules throughout: never rewrite the application, remove functionality, change public APIs or
 database schemas, edit files under engineering-framework/, change the framework version by

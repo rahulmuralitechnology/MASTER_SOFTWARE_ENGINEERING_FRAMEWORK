@@ -89,3 +89,21 @@ def test_start_here_prompt_routes_to_existing_procedures() -> None:
         assert forbidden not in block
     for rule in ("add waivers", "Weaken tests", "Force-push", "deployment commands"):
         assert rule in block
+
+
+def test_autonomous_mode_is_persisted_in_claude_md() -> None:
+    """2.4: the mode lives in CLAUDE.md so plain requests in later sessions use it."""
+    section = (ROOT / "templates/claude/operating-mode-autonomous.md").read_text()
+    assert section.startswith("## Operating mode: autonomous\n")
+    template = (ROOT / "templates/CLAUDE.md").read_text()
+    assert section in template, "templates/CLAUDE.md must carry the current section"
+    start = (ROOT / "START_HERE_PROMPT.md").read_text()
+    assert "templates/claude/" in start and "operating-mode-autonomous.md" in start
+    for limit in (
+        "never self-approved",
+        "weaken",
+        "force-push",
+        "deployment commands",
+        "enterprise-regulated",
+    ):
+        assert limit in section, limit
