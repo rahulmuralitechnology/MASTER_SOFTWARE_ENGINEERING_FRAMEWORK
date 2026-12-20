@@ -242,6 +242,8 @@ def run(args: argparse.Namespace) -> int:
         git("add", "CLAUDE.md", cwd=root)
     if (root / ".claude" / "skills").is_dir():
         git("add", ".claude/skills", cwd=root)
+    if (root / ".claude" / "settings.json").is_file():
+        git("add", ".claude/settings.json", cwd=root)
     git(
         "commit",
         "--quiet",

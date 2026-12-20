@@ -25,6 +25,7 @@ EXPECTED_TEMPLATE = {
     "<convention>",
     "<Conventional Commits with requirement ID, e.g. `feat(FR-012): ...`>",
     "<link or summary>",
+    "<code map>",
 }
 
 
@@ -47,6 +48,7 @@ def test_prompt_covers_each_template_area() -> None:
     for phrase in (
         "Project:",
         "Commands:",
+        "Code map:",
         "Conventions:",
         "Where things live:",
         "Facts last verified:",
