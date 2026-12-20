@@ -126,3 +126,36 @@ def test_autonomous_section_routes_every_kind_of_request() -> None:
     ):
         assert skill in body, skill
     assert "At the start of every session" in body
+
+
+def test_settings_deny_rules_added_and_kept_idempotent(tmp_path: Path) -> None:
+    root = project(tmp_path, None)
+    (root / ".claude").mkdir()
+    own = {"permissions": {"allow": ["Bash(make:*)"], "deny": ["Read(./secret/**)"]}}
+    (root / ".claude" / "settings.json").write_text(json.dumps(own))
+    assert cm.sync_settings(root, TEMPLATES)
+    data = json.loads((root / ".claude" / "settings.json").read_text())
+    deny = data["permissions"]["deny"]
+    assert deny[0] == "Read(./secret/**)"
+    assert data["permissions"]["allow"] == ["Bash(make:*)"]
+    assert "Read(./**/node_modules/**)" in deny
+    assert "Read(./engineering-framework/tests/**)" in deny
+    assert cm.sync_settings(root, TEMPLATES) == []
+
+
+def test_settings_use_custom_prefix_and_skip_invalid_json(tmp_path: Path) -> None:
+    root = project(tmp_path, None)
+    data = manifest(root)
+    data["prefix"] = "vendor/fw"
+    (root / ".engineering-framework.json").write_text(json.dumps(data))
+    cm.sync_settings(root, TEMPLATES)
+    deny = json.loads((root / ".claude" / "settings.json").read_text())["permissions"]["deny"]
+    assert "Read(./vendor/fw/tests/**)" in deny
+    (root / ".claude" / "settings.json").write_text("{not json")
+    assert "not valid JSON" in cm.sync_settings(root, TEMPLATES)[0]
+
+
+def test_framework_section_has_token_budget() -> None:
+    body = (TEMPLATES / "claude" / "framework-section.md").read_text()
+    assert "### Token budget" in body
+    assert "## Code map" in (TEMPLATES / "CLAUDE.md").read_text()

@@ -2,6 +2,13 @@
 
 All notable changes to this framework are documented here. This project follows [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- **Token budget for Claude Code.** The generated framework section of `CLAUDE.md` gains a "Token budget" block: start from the Code map, search narrowly, read large files in parts, run quiet single-file tests and the full suite only before commit, cap long output, never re-read unchanged files, read the framework by section, delegate wide searches to a subagent, and keep replies short. It reaches connected projects on their next framework update.
+- **Code map** section in the `CLAUDE.md` template (`<code map>`), filled by step 6 of `CLAUDE_CODE_SETUP_PROMPT.md`, so Claude opens the right files instead of exploring. The Commands section now asks for quiet single-file and full-suite test commands.
+- `templates/claude/settings-deny.json`: Read deny rules for dependencies, virtualenvs, build output, coverage, logs, minified files, lock files and the vendored framework's tests, examples, starters and changelog. `scripts/claude_md.py` merges them into `.claude/settings.json` (rules are only added, never removed; invalid JSON is left alone and reported), and `framework_update.py` commits the file.
+
 ## [2.5.0] – 2026-12-16
 
 ### Added

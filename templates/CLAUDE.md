@@ -10,8 +10,15 @@
 - **Critical user journeys:** <list 3–6>
 - **Facts last verified:** <date> at commit <short SHA> (re-verify after major changes)
 
+## Code map
+
+Where things are, so Claude opens the right file first instead of exploring. Keep to about 15 lines; update it in the same change when modules move.
+
+<code map>
+
 ## Commands
 
+Prefer quiet, targeted commands (`-q`, `-x`, one test file). Run the full suite only before commit.
 Each command is marked `# verified YYYY-MM-DD`, `# FAILS: short error`, `# not run: reason` or `# none found`.
 
 ```
@@ -19,7 +26,9 @@ Each command is marked `# verified YYYY-MM-DD`, `# FAILS: short error`, `# not r
 <command>
 # run locally
 <command>
-# unit tests
+# unit tests: one file, quiet (e.g. pytest -q -x tests/test_x.py)
+<command>
+# unit tests: full suite, quiet (before commit)
 <command>
 # integration / e2e (headless)
 <command>

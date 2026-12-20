@@ -11,6 +11,9 @@ Writes or refreshes two marked blocks in CLAUDE.md:
 Everything outside the blocks belongs to the project and is never changed. An unmarked
 "## Operating mode: …" section written by an earlier version is adopted: its mode is kept
 (written to the manifest if the manifest has none) and it is replaced by the marked block.
+Also merges the framework's Read deny rules (templates/claude/settings-deny.json) into
+.claude/settings.json, so Claude Code does not spend context on dependencies, build output,
+logs, lock files or the framework's own tests. Rules are only added, never removed.
 Called by connect.sh, framework_update.py and START_HERE_PROMPT.md, so every project gets the
 current rules without anyone pasting them. Prints what changed; exits 0.
 """
@@ -140,6 +143,39 @@ def sync(root: Path, templates: Path | None = None) -> list[str]:
     return changes
 
 
+def sync_settings(root: Path, templates: Path | None = None) -> list[str]:
+    """Add the framework's Read deny rules to .claude/settings.json. Never removes anything."""
+    manifest = json.loads((root / MANIFEST).read_text(encoding="utf-8"))
+    prefix = manifest.get("prefix", "engineering-framework")
+    templates = templates or root / prefix / "templates"
+    source = templates / "claude" / "settings-deny.json"
+    if not source.is_file():
+        return []
+    wanted = [
+        _prefixed(rule, prefix)
+        for rule in json.loads(source.read_text(encoding="utf-8"))["deny"]
+    ]
+    path = root / ".claude" / "settings.json"
+    if path.is_file():
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            return [f"{path.relative_to(root)}: not valid JSON; deny rules not added"]
+        if not isinstance(data, dict):
+            return [f"{path.relative_to(root)}: not a JSON object; deny rules not added"]
+    else:
+        data = {}
+    perms = data.setdefault("permissions", {})
+    deny = perms.setdefault("deny", [])
+    added = [rule for rule in wanted if rule not in deny]
+    if not added:
+        return []
+    deny.extend(added)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    return [f".claude/settings.json: added {len(added)} Read deny rule(s) to save context"]
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--root", type=Path, default=Path("."))
@@ -158,7 +194,7 @@ def main(argv: list[str] | None = None) -> int:
         data = json.loads(path.read_text(encoding="utf-8"))
         data["operating_mode"] = args.mode
         path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
-    changes = sync(root, args.templates)
+    changes = sync(root, args.templates) + sync_settings(root, args.templates)
     print("\n".join(changes) if changes else "CLAUDE.md is up to date.")
     return 0
 

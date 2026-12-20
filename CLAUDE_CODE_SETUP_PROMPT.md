@@ -73,7 +73,12 @@ Branch to use: production
    - Project: name, purpose (1–2 sentences), the operating mode and evidence from step 1,
      stack (languages, frameworks, database, hosting), and 3–6 critical user journeys.
      Mark anything inferred rather than stated as "(inferred: please confirm)".
-   - Commands: fill in each one from the real scripts. Run every command that is safe to run
+   - Code map: replace <code map> with at most 15 lines, one per top-level source folder or
+     key module (`path/` — what lives there), plus the entry point, main config file and test
+     folder. Take it from the real directory tree; skip dependencies, build output and generated
+     code. For a NEW project, list the starter's folders.
+   - Commands: fill in each one from the real scripts. For tests, give both a quiet
+     single-file command and a quiet full-suite command (for example `pytest -q -x`). Run every command that is safe to run
      locally (install, unit tests, lint, format check, type check, security scans) and mark it
      `# verified <today>`, or `# FAILS: <short error>`. Do not run commands that deploy, migrate
      or delete data, touch production, need secrets you don't have, or start long-running
