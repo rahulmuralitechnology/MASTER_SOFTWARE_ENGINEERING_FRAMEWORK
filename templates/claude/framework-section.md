@@ -6,7 +6,7 @@ This project follows the Master Software Engineering Framework, vendored at `eng
 
 ### What to read, and when (keeps context small)
 
-- **Every task:** this CLAUDE.md, and the sections of `engineering-framework/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK.md` that the task needs. Section 28 classifies the change; Section 29 gives the Definition of Done. Do not load the whole framework (about 90 KB) for routine work; see Token budget rule 5.
+- **Every task:** this CLAUDE.md, and only the framework sections the task needs, from `engineering-framework/sections/` (`INDEX.md` lists them with their size). Section 28 (`sections/28-*.md`) classifies the change; Section 29 (`sections/29-*.md`) gives the Definition of Done. A reference such as "Section 9.2" is in the Section 9 file. Do not open `MASTER_SOFTWARE_ENGINEERING_FRAMEWORK.md` (about 25k tokens) for routine work.
 - **New project, audit or major change:** the full framework, starting at Section 0.
 - **Standards questions:** `engineering-framework/STANDARDS_REGISTER.md`. Cite only editions marked Verified there.
 - **CI and evidence:** `engineering-framework/templates/github/README.md`.
@@ -20,7 +20,7 @@ Context is the main cost of a session. Spend it on the code being changed, not o
 2. **Read files in parts.** For files over about 300 lines, search for the symbol first, then read only that range.
 3. **Keep command output short.** Use the quiet test commands in the Commands section and run only the tests for the files you changed (`pytest -q -x tests/test_x.py`, `npx vitest run src/x.test.ts`, `mvn -q -Dtest=XTest test`). Run the full suite once, before commit. Pipe long output through `tail -n 40` or `grep -E "FAIL|Error"`. Never print whole logs, lock files, generated or minified files.
 4. **Do not re-read** a file you already read in this session unless it changed. Do not re-run a passing command to "confirm".
-5. **Use the framework by section, not whole.** Find a section with `grep -n "^## 28" engineering-framework/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK.md`, then read only that range.
+5. **Use the framework by section, not whole.** Open `engineering-framework/sections/NN-*.md` for Section NN. Read the whole framework file only for a new project, an audit or a major change.
 6. **Delegate wide searches** (audits, "where is X used everywhere") to a subagent and keep only its summary.
 7. **Keep replies short:** what changed, the evidence, what remains. No restating of code or plans already shown.
 8. **Keep the Code map current.** When you add or move a module, update the Code map in the same change.

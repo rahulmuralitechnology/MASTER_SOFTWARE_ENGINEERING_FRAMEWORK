@@ -162,7 +162,9 @@ def sync_settings(root: Path, templates: Path | None = None) -> list[str]:
         except json.JSONDecodeError:
             return [f"{path.relative_to(root)}: not valid JSON; deny rules not added"]
         if not isinstance(data, dict):
-            return [f"{path.relative_to(root)}: not a JSON object; deny rules not added"]
+            return [
+                f"{path.relative_to(root)}: not a JSON object; deny rules not added"
+            ]
     else:
         data = {}
     perms = data.setdefault("permissions", {})
@@ -173,7 +175,9 @@ def sync_settings(root: Path, templates: Path | None = None) -> list[str]:
     deny.extend(added)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
-    return [f".claude/settings.json: added {len(added)} Read deny rule(s) to save context"]
+    return [
+        f".claude/settings.json: added {len(added)} Read deny rule(s) to save context"
+    ]
 
 
 def main(argv: list[str] | None = None) -> int:

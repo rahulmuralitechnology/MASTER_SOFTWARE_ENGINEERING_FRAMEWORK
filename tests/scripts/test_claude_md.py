@@ -149,7 +149,9 @@ def test_settings_use_custom_prefix_and_skip_invalid_json(tmp_path: Path) -> Non
     data["prefix"] = "vendor/fw"
     (root / ".engineering-framework.json").write_text(json.dumps(data))
     cm.sync_settings(root, TEMPLATES)
-    deny = json.loads((root / ".claude" / "settings.json").read_text())["permissions"]["deny"]
+    deny = json.loads((root / ".claude" / "settings.json").read_text())["permissions"][
+        "deny"
+    ]
     assert "Read(./vendor/fw/tests/**)" in deny
     (root / ".claude" / "settings.json").write_text("{not json")
     assert "not valid JSON" in cm.sync_settings(root, TEMPLATES)[0]
