@@ -16,16 +16,16 @@ Open only the section a task needs. Section numbers match the references in CLAU
 | 6 | SYSTEM ARCHITECTURE AND DESIGN | `06-system-architecture-and-design.md` | 237 |
 | 7 | CLAUDE CODE ENVIRONMENT AND CONFIGURATION | `07-claude-code-environment-and-configuration.md` | 314 |
 | 8 | DEVELOPMENT ENVIRONMENT AND CODING STANDARDS | `08-development-environment-and-coding-standards.md` | 468 |
-| 9 | DATABASE, DATA AND API ENGINEERING | `09-database-data-and-api-engineering.md` | 936 |
+| 9 | DATABASE, DATA AND API ENGINEERING | `09-database-data-and-api-engineering.md` | 1,164 |
 | 10 | USER INTERFACE AND USER EXPERIENCE | `10-user-interface-and-user-experience.md` | 1,369 |
 | 11 | MANDATORY QUALITY ASSURANCE AND SOFTWARE TESTING | `11-mandatory-quality-assurance-and-software-testing.md` | 1,640 |
-| 12 | APPLICATION SECURITY AND SECURE SDLC | `12-application-security-and-secure-sdlc.md` | 839 |
+| 12 | APPLICATION SECURITY AND SECURE SDLC | `12-application-security-and-secure-sdlc.md` | 887 |
 | 13 | THIRD-PARTY DEPENDENCIES AND SOFTWARE SUPPLY CHAIN | `13-third-party-dependencies-and-software-supply-chain.md` | 202 |
 | 14 | SPECIALIZED PROJECT REQUIREMENTS | `14-specialized-project-requirements.md` | 474 |
 | 15 | CI/CD, DEVOPS AND INFRASTRUCTURE | `15-ci-cd-devops-and-infrastructure.md` | 297 |
 | 16 | OBSERVABILITY, MONITORING AND SITE RELIABILITY | `16-observability-monitoring-and-site-reliability.md` | 233 |
 | 17 | CHANGE, CONFIGURATION AND VERSION MANAGEMENT | `17-change-configuration-and-version-management.md` | 421 |
-| 18 | DOCUMENTATION AND KNOWLEDGE MANAGEMENT | `18-documentation-and-knowledge-management.md` | 845 |
+| 18 | DOCUMENTATION AND KNOWLEDGE MANAGEMENT | `18-documentation-and-knowledge-management.md` | 1,054 |
 | 19 | LEGAL, REGULATORY AND COMPLIANCE MANAGEMENT | `19-legal-regulatory-and-compliance-management.md` | 280 |
 | 20 | RISK, DEFECT AND ISSUE MANAGEMENT | `20-risk-defect-and-issue-management.md` | 147 |
 | 21 | RELEASE AND PRODUCTION READINESS | `21-release-and-production-readiness.md` | 639 |

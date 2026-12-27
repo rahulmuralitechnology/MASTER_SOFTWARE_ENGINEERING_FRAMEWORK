@@ -44,6 +44,8 @@ def test_framework_has_new_subsections() -> None:
         "## 12.7 Audit and access by construction",
         "## 17.1 Build journal and daily checkpoint",
         "## 18.4 One home per fact",
+        "## 9.4 API contract and conventions",
+        "## 18.5 README as the front door",
     ):
         assert heading in FRAMEWORK, heading
 

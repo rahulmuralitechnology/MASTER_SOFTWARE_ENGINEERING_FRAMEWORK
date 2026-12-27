@@ -544,6 +544,17 @@ A migration without a rehearsal record is not release-ready.
 
 ---
 
+## 9.4 API contract and conventions
+
+- **Contract first.** The API contract (for example `api/openapi.yaml`) is written or changed before the code; server stubs and the typed client are generated from it (Section 8.1).
+- Keep one conventions document (`docs/05-data-and-integration/api-conventions.md`) that every endpoint follows:
+  - one response shape for success and for lists;
+  - errors as Problem Details (RFC 9457) with a stable `type` or code, a human `title` and `detail`, and per-field validation errors that the client maps to form fields;
+  - a status-code table (which codes the API returns, and when);
+  - naming for paths, fields and enums;
+  - pagination with a maximum page size;
+  - **optimistic concurrency**: updates carry the record's version (`If-Match` or a `version` field), the server checks it in the locking read, and a stale write returns 409 or 412 instead of silently overwriting.
+
 ## 9.3 Database roles and migration discipline
 
 - **Least-privilege database roles.** The application connects as a role that cannot change schema (no DDL) and, where records are deactivated rather than deleted, cannot `DELETE`. Migrations and bootstrap run as a separate migrator role. Audit storage uses its own writer and reader roles.
@@ -972,6 +983,7 @@ Make the secure path the only path, so a forgotten check fails loudly instead of
 - **Every write is audited or fails.** All database writes go through one audited transaction helper that refuses to commit without an audit record. Events with no write use an explicit emit call.
 - **Audit action names are constants**, `<module>.<entity>.<verb>` (for example `directory.department.deactivate`), declared per module and checked by a test for pattern and uniqueness. They are append-only: never rename or remove one, because stored events refer to it; mark retired ones deprecated.
 - **Before and after values** come from the locking read the update already performs and from the values being written. Store changed fields only, with secrets redacted. Never add a query only for the audit.
+- **Audit lives apart from the application data**, in its own database or schema with its own writer and reader roles. The application can append audit records but cannot change or delete them.
 - **Every API operation declares its access** in the API contract (for example `public`, `session`, `module:<m>`, `capability:<c>`). The server refuses to start if any operation lacks one. Deny by default.
 
 # SECTION 13 — THIRD-PARTY DEPENDENCIES AND SOFTWARE SUPPLY CHAIN
@@ -1285,6 +1297,18 @@ Never write passwords, tokens, keys or recovery codes into any tracked file, doc
 - **Documents carry frontmatter** (`id`, `kind`, `title`, `status`, `part_of`) and may declare a closed set of edges (`depends_on`, `affects`, `triggers`, `consumes`), pointing outward only, so tooling can build the document graph and find what a change touches.
 - **Every documentation folder has an index**, one row per file, newest first where dated. Create a document only when there is something real to record.
 - **Writing style:** plain English, sentence case, IDs, code, paths and values in code format, tables for structured facts, no marketing tone.
+
+## 18.5 README as the front door
+
+The repository README is short and is the index a person or agent reads first:
+
+- what the system is, in two or three lines, and the main user journeys;
+- **related repositories and their roles**, for example the requirements and mock-screen repository as the functional source of truth, a proof-of-concept repository as prior art only (never copied without review), and this repository as the live application;
+- the stack at a glance, with a link to the architecture document;
+- the repository layout, one line per top-level folder;
+- a documentation index: one row per document family, with its index file and what it holds;
+- how to set up a fresh clone (hooks, environment) and how to push;
+- current status in one line, pointing to the latest checkpoint (Section 17.1) rather than repeating it.
 
 # SECTION 19 — LEGAL, REGULATORY AND COMPLIANCE MANAGEMENT
 

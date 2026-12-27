@@ -73,6 +73,17 @@ A migration without a rehearsal record is not release-ready.
 
 ---
 
+## 9.4 API contract and conventions
+
+- **Contract first.** The API contract (for example `api/openapi.yaml`) is written or changed before the code; server stubs and the typed client are generated from it (Section 8.1).
+- Keep one conventions document (`docs/05-data-and-integration/api-conventions.md`) that every endpoint follows:
+  - one response shape for success and for lists;
+  - errors as Problem Details (RFC 9457) with a stable `type` or code, a human `title` and `detail`, and per-field validation errors that the client maps to form fields;
+  - a status-code table (which codes the API returns, and when);
+  - naming for paths, fields and enums;
+  - pagination with a maximum page size;
+  - **optimistic concurrency**: updates carry the record's version (`If-Match` or a `version` field), the server checks it in the locking read, and a stale write returns 409 or 412 instead of silently overwriting.
+
 ## 9.3 Database roles and migration discipline
 
 - **Least-privilege database roles.** The application connects as a role that cannot change schema (no DDL) and, where records are deactivated rather than deleted, cannot `DELETE`. Migrations and bootstrap run as a separate migrator role. Audit storage uses its own writer and reader roles.
