@@ -2,6 +2,16 @@
 
 All notable changes to this framework are documented here. This project follows [Semantic Versioning](https://semver.org/).
 
+## [2.9.0] – 2026-12-27
+
+### Added
+- **Rules flow back from projects, by review** (Section 44.6).
+  - `scripts/rules_harvest.py` collects what a project added on top of the framework (its own `CLAUDE.md` text, new or changed skills, other tools' own rule files, sub-folder `CLAUDE.md` files), redacts secrets, emails, IP addresses and home-folder paths, and proposes only what was not proposed before.
+  - New `contribute-upstream` skill: generalises the harvest, shows the owner exactly what will be shared, and with their yes opens one pull request adding a file under `proposals/inbox/`.
+  - New `collect-proposals` workflow and `scripts/collect_proposals.py`: weekly collection from projects listed in `proposals/sources.yml` with recorded consent; public repositories need nothing, private ones `FRAMEWORK_COLLECT_TOKEN`.
+  - New `review-proposals` skill in this repository: turns what generalises into framework text, templates and skills, and records each outcome in `proposals/accepted/` or `proposals/declined/`.
+  - `proposals/` is in the Read deny list, so no project's AI tool reads it.
+
 ## [2.8.0] – 2026-12-27
 
 ### Added

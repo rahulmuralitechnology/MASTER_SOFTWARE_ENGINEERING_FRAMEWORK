@@ -16,7 +16,7 @@ How to connect an **existing** project to the Master Software Engineering Framew
 | `framework-version` gate | `engineering-framework/scripts/framework_check.py` | Fails if the manifest, subtree and CI pins disagree |
 | Claude Code instructions | `CLAUDE.md` (framework section appended) | Layered framework loading, no-edit rule, update handling |
 | Other AI tools' rules | `AGENTS.md`, plus `GEMINI.md`, `.cursor/rules/`, `.github/copilot-instructions.md`, `.windsurf/rules/`, `.clinerules/` and ignore files for the tools the project uses | Generated from `CLAUDE.md` by `scripts/agent_files.py`; never edit the generated block |
-| Claude Code skills | `.claude/skills/` | Step-by-step workflows: `feature-delivery`, `existing-project-audit`, `greenfield-planning`, `autonomous-delivery`, `security-review`, `release-readiness`, `ai-feature-evaluation`, `independent-verification` |
+| Claude Code skills | `.claude/skills/` | Step-by-step workflows: `feature-delivery`, `existing-project-audit`, `greenfield-planning`, `autonomous-delivery`, `security-review`, `release-readiness`, `ai-feature-evaluation`, `independent-verification`, `contribute-upstream` |
 | Update workflow | `.github/workflows/framework-update.yml` | Applies non-breaking framework updates automatically after CI passes; otherwise opens one issue or pull request |
 | Project CI | Your workflows plus the reusable gates | Regression, quality and security checks, with signed evidence |
 
@@ -61,6 +61,7 @@ The skills in `.claude/skills/` hold the step-by-step workflows that Claude Code
 | `release-readiness` | Preparing a release or deployment. |
 | `ai-feature-evaluation` | Features that use AI or LLM models. |
 | `independent-verification` | A finished module, tested by a separate verifier agent in its own sandbox. |
+| `contribute-upstream` | Sharing the project's own rules back to the framework, with the owner's approval. |
 
 Edit them freely for your project. Updates never overwrite a skill you have changed; they report it in the update PR instead.
 

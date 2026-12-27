@@ -11,6 +11,7 @@ FRAMEWORK_SKILLS = Path(__file__).resolve().parents[2] / "templates" / "skills"
 EXPECTED = {
     "ai-feature-evaluation",
     "independent-verification",
+    "contribute-upstream",
     "existing-project-audit",
     "greenfield-planning",
     "autonomous-delivery",

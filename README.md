@@ -1,6 +1,6 @@
 # Master Software Engineering Framework for AI coding tools
 
-**Version 2.8.0** · [Changelog](CHANGELOG.md) · [Standards register](STANDARDS_REGISTER.md) · [Apache-2.0](LICENSE) · [![framework-ci](https://github.com/rahulmuralitechnology/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK/actions/workflows/framework-ci.yml/badge.svg?branch=production)](https://github.com/rahulmuralitechnology/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK/actions/workflows/framework-ci.yml)
+**Version 2.9.0** · [Changelog](CHANGELOG.md) · [Standards register](STANDARDS_REGISTER.md) · [Apache-2.0](LICENSE) · [![framework-ci](https://github.com/rahulmuralitechnology/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK/actions/workflows/framework-ci.yml/badge.svg?branch=production)](https://github.com/rahulmuralitechnology/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK/actions/workflows/framework-ci.yml)
 
 An engineering framework that makes Claude Code build software the way a disciplined engineering organisation would. It covers requirements, architecture, secure development, testing, CI/CD, releases and operations, for new and existing projects.
 
@@ -137,6 +137,10 @@ A connected project vendors the framework in `engineering-framework/` at one exa
 
 `CLAUDE.md` is the single source of each project's agent rules. Setup and every update write each tool's own file from it, for the tools the project uses: `AGENTS.md` for every tool, `GEMINI.md`, Cursor and Windsurf rules, Copilot instructions and Cline rules, plus ignore files that keep dependencies and build output out of every tool's context. The tools are detected from their configuration folders and recorded in `.engineering-framework.json`; add one with `python3 engineering-framework/scripts/agent_files.py --agents gemini`. CI fails when a generated file falls out of step with `CLAUDE.md`. Framework Section 44.4.
 
+### Rules flow back from projects
+
+Projects can share the rules they added: the `contribute-upstream` skill collects them, removes secrets and personal details, generalises them, and with the owner's approval opens a pull request that adds one file to [proposals/](proposals/README.md). Projects that agree can instead be listed in `proposals/sources.yml` for weekly collection. The `review-proposals` skill turns what generalises into framework changes, which reach every project through the normal update. Framework Section 44.6.
+
 ### Skills
 
 Setup installs these into `.claude/skills/` as plain Markdown, so every AI tool can follow them. Updates never overwrite a skill you have customised.
@@ -151,6 +155,7 @@ Setup installs these into `.claude/skills/` as plain Markdown, so every AI tool 
 | `release-readiness` | Deciding whether a version can ship |
 | `ai-feature-evaluation` | Features that use AI models |
 | `independent-verification` | A finished module, tested by a separate verifier agent |
+| `contribute-upstream` | Sharing the project's own rules back to the framework, with the owner's approval |
 
 ---
 
@@ -182,6 +187,7 @@ On every push, this repository's CI (14 jobs) runs the gates on the three sample
 
 | Version | Highlights |
 | --- | --- |
+| 2.9 | Rules flow back from projects: harvest with redaction, owner-approved `contribute-upstream` pull requests, weekly collection from opted-in projects, `review-proposals` skill |
 | 2.8 | Works with any AI coding tool: `AGENTS.md`, `GEMINI.md`, Cursor, Copilot, Windsurf and Cline rule files and ignore files generated from `CLAUDE.md` for the tools each project uses |
 | 2.7 | Non-breaking framework updates merge automatically after the project's CI passes, with no token or setting |
 | 2.6 | Lower token use (token budget, per-section framework files, Read deny rules, code map); delivery practices (acceptance-test completion, documentation map, production card, design system, audit by construction, API conventions); `independent-verification` skill and verifier agent |
