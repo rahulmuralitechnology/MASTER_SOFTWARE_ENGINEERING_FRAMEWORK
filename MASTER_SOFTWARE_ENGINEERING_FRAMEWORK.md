@@ -2409,6 +2409,7 @@ Place detailed, task-specific procedures in `.claude/skills/<skill-name>/SKILL.m
 - `security-review` – threat model, OWASP checks, exception handling.
 - `release-readiness` – Sections 21, 29.4, 29.5 and 36.
 - `ai-feature-evaluation` – Section 33 checks.
+- `contribute-upstream` – Section 44.6: share the project's own rules back to the framework, with the owner's approval.
 - `independent-verification` – Section 11.9: a separate verifier agent tests a finished module in its own sandbox and never edits app code (agent template `templates/agents/verifier.md`).
 
 ## 44.3 Keep instructions current
@@ -2444,6 +2445,16 @@ A rule that applies only to part of the code loads only there, so it costs no co
 - **Cursor:** give the rule file `globs` (for example `"**/*.tsx"`) and set `alwaysApply: false` unless it truly applies to every file.
 - Every rule file starts with a one-line description of when it applies, so a tool or a person can decide whether to load it.
 - Product-wide rules (completion, documentation map, production card) stay in the root file.
+
+## 44.6 Rules flow back from projects
+
+Projects learn rules the framework does not yet have. They come back by review, never automatically, and never without the project owner's agreement:
+
+- **Harvest.** `scripts/rules_harvest.py` collects what a project added on top of the framework: `CLAUDE.md` text outside the generated blocks, skills that are new or changed from the framework's version, other AI tools' own rule files, and sub-folder `CLAUDE.md` files. It replaces secrets, emails, IP addresses and home-folder paths with placeholders, and proposes only items not proposed before (digests in the manifest's `contributed`).
+- **From a project:** the `contribute-upstream` skill generalises the harvest, shows the owner exactly what will be shared, and with their yes opens one pull request to the framework that adds one file under `proposals/inbox/`, using the owner's own login (a fork if they cannot push).
+- **Collected weekly:** for projects listed in the framework's `proposals/sources.yml` with their owner's recorded consent, the `collect-proposals` workflow runs the harvest and opens one pull request (or an issue) with the new proposals. Public repositories need nothing; private ones need the framework secret `FRAMEWORK_COLLECT_TOKEN` with read access.
+- **Review.** In the framework repository, the `review-proposals` skill keeps only what generalises, does not duplicate the framework and weakens no gate, approval or security rule; writes it into the right section, template or skill; and moves each proposal to `proposals/accepted/` or `proposals/declined/` with the outcome per item. A maintainer reviews that pull request. Once merged into `production`, every connected project receives it through the normal update (Section 45.2).
+- Proposals are public in the framework repository. Projects never read `proposals/` (it is in the deny list).
 
 # SECTION 45 — FINAL INITIALIZATION INSTRUCTIONS
 

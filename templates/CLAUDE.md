@@ -86,4 +86,4 @@ Use framework Section 29 for: feature · bug fix · security fix · release · p
 
 ## Skills
 
-Specialized workflows are in `.claude/skills/`: `feature-delivery`, `existing-project-audit`, `greenfield-planning`, `autonomous-delivery`, `security-review`, `release-readiness`, `ai-feature-evaluation`, `independent-verification`.
+Specialized workflows are in `.claude/skills/`: `feature-delivery`, `existing-project-audit`, `greenfield-planning`, `autonomous-delivery`, `security-review`, `release-readiness`, `ai-feature-evaluation`, `independent-verification`, `contribute-upstream`.

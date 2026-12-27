@@ -57,7 +57,7 @@ Branch to use: production
    - Every MASTER_SOFTWARE_ENGINEERING_FRAMEWORK workflow reference in .github/workflows ends
      in the commit recorded in .engineering-framework.json.
    - .claude/skills/ contains the framework skills (feature-delivery, existing-project-audit, greenfield-planning, autonomous-delivery,
-     security-review, release-readiness, ai-feature-evaluation, independent-verification). If setup printed a WARNING that
+     security-review, release-readiness, ai-feature-evaluation, independent-verification, contribute-upstream). If setup printed a WARNING that
      a skill of ours with the same name was kept, show me the difference; do not overwrite it.
    - For a NEW project, also run engineering-framework/scripts/gates/<stack>.sh . (set
      INSTALL=1 for Python) and report each gate result.

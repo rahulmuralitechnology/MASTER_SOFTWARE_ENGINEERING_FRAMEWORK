@@ -5,6 +5,7 @@
     "Read(./engineering-framework/examples/**)",
     "Read(./engineering-framework/templates/starters/**)",
     "Read(./engineering-framework/CHANGELOG.md)",
+    "Read(./engineering-framework/proposals/**)",
     "Read(./**/node_modules/**)",
     "Read(./**/.venv/**)",
     "Read(./**/venv/**)",
