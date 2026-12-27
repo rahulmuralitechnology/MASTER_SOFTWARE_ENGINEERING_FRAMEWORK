@@ -36,7 +36,7 @@ Open only the section a task needs. Section numbers match the references in CLAU
 | 26 | REQUIRED PROJECT DIRECTORY STRUCTURE | `26-required-project-directory-structure.md` | 283 |
 | 27 | EVIDENCE-BASED ENGINEERING AND TRACEABILITY | `27-evidence-based-engineering-and-traceability.md` | 1,685 |
 | 28 | RISK-BASED EXECUTION AND CHANGE CLASSIFICATION | `28-risk-based-execution-and-change-classification.md` | 534 |
-| 29 | DEFINITIONS OF DONE | `29-definitions-of-done.md` | 837 |
+| 29 | DEFINITIONS OF DONE | `29-definitions-of-done.md` | 1,364 |
 | 30 | AUTOMATED ENFORCEMENT AND CI/CD POLICY GATES | `30-automated-enforcement-and-ci-cd-policy-gates.md` | 935 |
 | 31 | ENGINEERING METRICS AND KPIs | `31-engineering-metrics-and-kpis.md` | 652 |
 | 32 | ARCHITECTURE GOVERNANCE AND FITNESS FUNCTIONS | `32-architecture-governance-and-fitness-functions.md` | 285 |

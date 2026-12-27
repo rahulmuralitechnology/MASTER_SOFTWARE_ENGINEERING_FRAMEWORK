@@ -72,6 +72,7 @@ if [ "$stack" != none ]; then
   fi
 fi
 pin "$prefix/templates/github/workflows/framework-update.yml" .github/workflows/framework-update.yml
+pin "$prefix/templates/github/workflows/merge-authority.yml" .github/workflows/merge-authority.yml
 
 # CLAUDE.md: create it if missing, then add or refresh the framework and operating-mode
 # sections (autonomous by default; see operating_mode in the manifest and Section 45.3).
