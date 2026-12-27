@@ -492,6 +492,12 @@ def test_evidence_tag_in_test_name(tmp_path: Path) -> None:
     assert req(data, "SEC-001")["outcome"] == t.VERIFIED
 
 
+def test_every_evidence_type_can_be_a_name_tag() -> None:
+    # e2e_test contains a digit; the pattern once accepted letters only and dropped the tag.
+    for etype in t.rm.VERIFICATION_TYPES:
+        assert t.EVIDENCE_TAG.findall(f"[FR-001] [evidence:{etype}] x") == [etype]
+
+
 def test_conflicting_evidence_types_are_an_error(tmp_path: Path) -> None:
     cases = [
         named("[SEC-001] [evidence:integration_test] [evidence:security_test] both")
