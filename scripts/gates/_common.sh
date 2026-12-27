@@ -77,6 +77,12 @@ traceability_gate() {
     --out-md reports/traceability.md --out-json reports/traceability.json --strict
 }
 
+# Independent verification gate (2.11, Section 11.9): enforced-risk requirements that the
+# traceability report marks VERIFIED need a passing, current, independent verifier report.
+independent_verification_gate() {
+  python3 "$FRAMEWORK_SCRIPTS/verification_gate.py" --root . --traceability reports/traceability.json
+}
+
 # Framework version gate: only in projects connected with scripts/connect.sh (they have a manifest).
 framework_version_gate() {
   if [ -f .engineering-framework.json ]; then

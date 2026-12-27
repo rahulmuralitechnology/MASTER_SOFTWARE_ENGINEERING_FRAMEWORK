@@ -48,4 +48,5 @@ gate traceability traceability_gate "$REQUIREMENTS" \
   "$COVERAGE_BIND=cobertura:reports/coverage.xml:$MIN_COVERAGE" \
   "$SAST_BIND=bandit:reports/bandit.json:$BANDIT_LEVEL" \
   "$DEPENDENCY_BIND=pip-audit:reports/pip-audit.json"
+gate independent-verification independent_verification_gate
 echo "ALL GATES PASSED"

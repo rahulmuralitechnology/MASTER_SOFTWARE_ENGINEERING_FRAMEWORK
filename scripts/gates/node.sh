@@ -46,4 +46,5 @@ gate traceability traceability_gate "$REQUIREMENTS" \
   "$COVERAGE_BIND=lcov:reports/lcov.info:$MIN_COVERAGE" \
   "$SAST_BIND=sarif@sast:reports/semgrep.sarif:error" \
   "$DEPENDENCY_BIND=npm-audit:reports/npm-audit.json:$AUDIT_LEVEL"
+gate independent-verification independent_verification_gate
 echo "ALL GATES PASSED"
