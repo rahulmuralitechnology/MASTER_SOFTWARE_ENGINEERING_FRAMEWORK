@@ -60,7 +60,9 @@ expect "manifest commit is new commit"   '[ "$(manifest commit)" = "$v2_commit" 
 expect "manifest version is $v2"         '[ "$(manifest version)" = "$v2" ]'
 expect "subtree VERSION is $v2"          '[ "$(cat "$proj/engineering-framework/VERSION")" = "$v2" ]'
 expect "subtree has the new file"        '[ -f "$proj/engineering-framework/templates/NEW-IN-NEXT.md" ]'
-expect "all workflow pins moved"         '! grep -h "MASTER_SOFTWARE_ENGINEERING_FRAMEWORK/.github/workflows" "$proj"/.github/workflows/*.yml | grep -vq "@$v2_commit"'
+expect "reusable workflows unchanged"    '[ "$(out workflows_changed)" = false ]'
+expect "workflow files untouched"        '[ -z "$(git -C "$proj" diff --name-only main -- .github/workflows)" ]'
+expect "workflow_commit kept"            '[ "$(manifest workflow_commit)" = "$start_commit" ]'
 expect "report flags breaking"           'grep -q "Breaking change: \*\*YES" "$work/report.md"'
 expect "report includes changelog"       'grep -q "Synthetic breaking change" "$work/report.md"'
 expect "consistency gate passes"         "python3 '$proj/engineering-framework/scripts/framework_check.py' --root '$proj' >/dev/null"
@@ -75,14 +77,22 @@ echo "=== second run is a no-op"
 : > "$work/out"; run_update || bad "updater failed on no-op"
 expect "reports updated=false"           '[ "$(out updated)" = false ]'
 
-echo "=== non-breaking release $v21"
+echo "=== non-breaking release $v21 that changes a reusable workflow"
 echo "$v21" > "$next/VERSION"
+echo "# changed in $v21" >> "$next/.github/workflows/reusable-secret-scan.yml"
 printf '# Changelog\n\n## [%s] – 2099-02-01\n\n### Added\n- Minor synthetic improvement.\n\n' "$v21" > "$work/head.md"
 tail -n +2 "$next/CHANGELOG.md" >> "$work/head.md" && mv "$work/head.md" "$next/CHANGELOG.md"
 git -C "$next" add -A && git -C "$next" commit -q -m "release $v21"
 : > "$work/out"; run_update || { bad "updater failed for $v21"; cat "$work/log"; }
 expect "minor update applied"            '[ "$(manifest version)" = "$v21" ]'
 expect "minor update not breaking"       '[ "$(out breaking)" = false ]'
+expect "reports workflows_changed=true"  '[ "$(out workflows_changed)" = true ]'
+v21_commit="$(git -C "$next" rev-parse HEAD)"
+expect "all workflow pins moved"         '! grep -h "MASTER_SOFTWARE_ENGINEERING_FRAMEWORK/.github/workflows" "$proj"/.github/workflows/*.yml | grep -vq "@$v21_commit"'
+expect "workflow_commit moved"           '[ "$(manifest workflow_commit)" = "$v21_commit" ]'
+expect "ci.yml can be dispatched"        'grep -q "workflow_dispatch" "$proj/.github/workflows/ci.yml"'
+expect "update job may start CI"         'grep -q "actions: write" "$proj/.github/workflows/framework-update.yml"'
+expect "upgrade committed"               '[ -z "$(git -C "$proj" status --porcelain)" ]'
 expect "consistency gate still passes"   "python3 '$proj/engineering-framework/scripts/framework_check.py' --root '$proj' >/dev/null"
 
 echo "=== drift must be rejected"

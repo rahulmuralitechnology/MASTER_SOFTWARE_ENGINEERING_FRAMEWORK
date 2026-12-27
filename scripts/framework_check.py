@@ -9,7 +9,7 @@ Run in a consuming project's root. Fails unless all of these hold:
      `git subtree --squash` commit for <prefix> records `git-subtree-split: <manifest commit>`,
   3. the vendored subtree still carries the framework's LICENSE (Apache-2.0, since 1.5),
   4. every reusable-workflow reference to the framework in .github/workflows pins the
-     manifest commit (no branches, tags or placeholders).
+     manifest `workflow_commit` (default: `commit`; no branches, tags or placeholders).
 
 This stops a project from silently running new scripts against an old policy, or the reverse.
 """
@@ -22,10 +22,12 @@ from pathlib import Path
 
 from framework_common import (
     MANIFEST_NAME,
+    SHA_RE,
     FrameworkError,
     git,
     last_subtree_split,
     load_manifest,
+    workflow_commit,
     workflow_files,
     workflow_pin_re,
 )
@@ -85,14 +87,17 @@ def check(root: Path) -> list[str]:
                 f"subtree {prefix}/ was last synced from {split}, manifest says {commit}"
             )
 
+    pinned = workflow_commit(manifest)
+    if not SHA_RE.match(pinned):
+        problems.append(f"workflow_commit {pinned!r} is not a 40-character commit SHA")
     pin_re = workflow_pin_re(manifest["workflow_repository"])
     pins = 0
     for wf in workflow_files(root):
         for m in pin_re.finditer(wf.read_text(encoding="utf-8")):
             pins += 1
-            if m.group("ref") != commit:
+            if m.group("ref") != pinned:
                 problems.append(
-                    f"{wf.relative_to(root)} pins {m.group('ref')}, manifest says {commit}"
+                    f"{wf.relative_to(root)} pins {m.group('ref')}, manifest says {pinned}"
                 )
     if pins == 0:
         problems.append(

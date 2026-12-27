@@ -44,9 +44,9 @@ Context is the main cost of a session. Spend it on the code being changed, not o
 3. Never change the framework version by hand. `.engineering-framework.json`, the subtree and the reusable-workflow pins must match. The `framework-version` gate fails otherwise. Only `scripts/framework_update.py` changes them (and the manifest's `operating_mode`, through `scripts/claude_md.py --mode`).
 4. Never weaken a gate, threshold or security control to make a change or an update pass. Never claim compliance without evidence.
 
-### Framework updates (pull requests titled "chore(framework): update …")
+### Framework updates
 
-The update workflow opens these pull requests. They change only the vendored framework, the manifest and the workflow pins. When asked to handle one:
+Non-breaking updates that change no workflow file are merged automatically after CI passes (commit "chore(framework): update engineering framework … (automatic, CI passed)"). The rest arrive as an issue or a pull request titled "chore(framework): update …"; they change only the vendored framework, the manifest and the workflow pins. When asked to handle one:
 
 1. Read the migration report in the PR body: the changelog since our version, changed files, and the breaking-change flag.
 2. List each change that applies to this project. Map new or changed requirements to our code, CI, docs and tests.

@@ -19,12 +19,14 @@ Paste [CLAUDE_CODE_SETUP_PROMPT.md](../../CLAUDE_CODE_SETUP_PROMPT.md) into Clau
 |---|---|
 | `.engineering-framework.json` | Records the framework version and the exact commit the project uses. |
 | `engineering-framework/` | The vendored framework (Git subtree). Never edit it in the project. |
-| `framework-version` gate | Fails unless the manifest, the subtree and every workflow pin agree. |
+| `framework-version` gate | Fails unless the manifest and the subtree agree, and every workflow pin names the manifest's `workflow_commit`. |
 | `.github/workflows/framework-update.yml` | Runs daily (and on demand) and calls `reusable-framework-update.yml`. |
 
-When `production` moves, the update workflow merges the new commit into the subtree and repins the manifest and workflows in one commit. It then pushes `automation/framework-update` and opens or updates one PR, which contains the migration report and is labelled `framework-update`, plus `breaking-change` for major versions or "Breaking" changelog sections. **It never merges.** Claude Code applies the project-side migration on that branch, following the CLAUDE.md framework section.
+When `production` moves, the update workflow merges the new commit into the subtree and updates the manifest. It repins the workflows (`workflow_commit`) only when the framework's reusable workflows changed.
 
-**No token needed (2.3).** The default `GITHUB_TOKEN` cannot push changes to workflow files, and every update repins them. So without a token the workflow opens one issue saying a new version is available, and [START_HERE_PROMPT.md](../../START_HERE_PROMPT.md) applies it with the developer's `gh` login. Optionally, the `FRAMEWORK_UPDATE_TOKEN` secret (fine-grained token or GitHub App, Contents, Pull requests and Workflows read/write) makes the workflow open the update pull request itself: see [prompts/enable-automatic-updates.md](../../prompts/enable-automatic-updates.md).
+**Automatic merge, no token or setting (2.7).** For a non-breaking update that changes no workflow file, the workflow pushes `automation/framework-update` with the default `GITHUB_TOKEN`, starts `ci.yml` on it (`workflow_dispatch`), waits, and merges into the default branch only if CI passed. It then starts `ci.yml` on the default branch and closes any open update issue. Turn it off with `auto-merge: off` in `framework-update.yml`.
+
+**Otherwise** (breaking update, workflow files must change, CI failed, merge conflict, or branch rules block the push) it opens one issue with the reason and the migration report, labelled `framework-update` (plus `breaking-change` for major versions or "Breaking" changelog sections), and [START_HERE_PROMPT.md](../../START_HERE_PROMPT.md) applies it with the developer's `gh` login. Projects connected before 2.7 need that once: the update that installs 2.7 changes workflow files, and also adds `workflow_dispatch` to `ci.yml` and `actions: write` to `framework-update.yml`, so later updates merge automatically. Optionally, the `FRAMEWORK_UPDATE_TOKEN` secret (fine-grained token or GitHub App, Contents, Pull requests and Workflows read/write) makes the workflow open the update pull request itself: see [prompts/enable-automatic-updates.md](../../prompts/enable-automatic-updates.md).
 
 Releases of the framework follow Semantic Versioning. `VERSION` must match the newest CHANGELOG entry, and CI checks this.
 

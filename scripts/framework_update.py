@@ -7,22 +7,27 @@ Run in a consuming project's root, on a fresh update branch. It:
   1. fetches the framework `track` branch and resolves its exact commit SHA;
   2. stops if the project already uses that commit;
   3. merges the new framework into the subtree with `git subtree merge --squash`;
-  4. updates `.engineering-framework.json` and repins every reusable-workflow reference to the
-     same commit, in one commit, so the three can never drift; installs skills that are new in
+  4. updates `.engineering-framework.json` and, only when the framework's reusable workflows
+     changed (2.7; `--repin-always` forces it), repins every reusable-workflow reference to the
+     same commit and lets ci.yml be started by the update job, all in one commit; installs skills that are new in
      the framework version (customized project skills are kept);
   5. writes a migration report from the framework CHANGELOG (sections newer than the old
      version), the changed framework files, and a breaking-change flag (major version bump or
      a "Breaking" section).
 
-It never pushes and never merges. The reusable workflow opens a pull request; people decide.
-Exit 0 in all non-error cases. Results go to stdout and, in GitHub Actions, $GITHUB_OUTPUT:
-updated, old_version, new_version, new_commit, breaking.
+It never pushes and never merges itself. The reusable workflow decides what happens next: with
+auto-merge (the default since 2.7) a non-breaking update that changes no workflow file is
+pushed, verified by the project's CI and merged with the default GITHUB_TOKEN; otherwise it
+opens a pull request or an issue. Exit 0 in all non-error cases. Results go to stdout and, in
+GitHub Actions, $GITHUB_OUTPUT: updated, old_version, new_version, new_commit, breaking,
+workflows_changed.
 """
 
 from __future__ import annotations
 
 import argparse
 import os
+import re
 import shutil
 
 # Bandit: runs only the vendored framework's own installer with a fixed argv.
@@ -40,6 +45,7 @@ from framework_common import (
     load_manifest,
     parse_version,
     save_manifest,
+    workflow_commit,
     workflow_files,
     workflow_pin_re,
 )
@@ -63,6 +69,65 @@ def repin_workflows(root: Path, workflow_repository: str, commit: str) -> list[s
         if new != text:
             wf.write_text(new, encoding="utf-8")
             changed.append(str(wf.relative_to(root)))
+    return changed
+
+
+REUSABLE_DIR = ".github/workflows"
+
+
+def workflows_changed(root: Path, old: str, new: str) -> bool:
+    """True when the framework's reusable workflows differ between two framework commits.
+
+    Unknown (old commit not in local history) counts as changed, so pins are never left stale.
+    """
+    try:
+        git("cat-file", "-e", f"{old}^{{commit}}", cwd=root)
+    except FrameworkError:
+        return True
+    # Bandit: fixed git argv, no shell.
+    done = subprocess.run(  # nosec B603 B607
+        ["git", "diff", "--quiet", old, new, "--", REUSABLE_DIR],
+        cwd=root,
+        check=False,
+        capture_output=True,
+    )
+    return done.returncode != 0
+
+
+_ON_BLOCK = re.compile(r"^on:\n", re.MULTILINE)
+_PERMS = re.compile(r"^(?P<indent>[ ]+)issues: write.*$", re.MULTILINE)
+
+
+def upgrade_callers(root: Path) -> list[str]:
+    """Let tokenless updates run CI and merge (2.7): idempotent edits to the caller workflows.
+
+    * ci.yml can be started by the update job (`workflow_dispatch`);
+    * framework-update.yml grants `actions: write`, needed to start ci.yml and read its result.
+    Runs only when the update repins, i.e. when workflow files are being changed anyway.
+    """
+    changed: list[str] = []
+    wf_dir = root / ".github" / "workflows"
+    ci = wf_dir / "ci.yml"
+    if ci.is_file():
+        text = ci.read_text(encoding="utf-8")
+        if "workflow_dispatch" not in text and _ON_BLOCK.search(text):
+            ci.write_text(
+                _ON_BLOCK.sub("on:\n  workflow_dispatch:\n", text, count=1),
+                encoding="utf-8",
+            )
+            changed.append(ci.relative_to(root).as_posix())
+    upd = wf_dir / "framework-update.yml"
+    if upd.is_file():
+        text = upd.read_text(encoding="utf-8")
+        m = _PERMS.search(text)
+        if "actions: write" not in text and m:
+            text = (
+                text[: m.end()]
+                + f"\n{m.group('indent')}actions: write # start ci.yml and read its result"
+                + text[m.end() :]
+            )
+            upd.write_text(text, encoding="utf-8")
+            changed.append(upd.relative_to(root).as_posix())
     return changed
 
 
@@ -130,7 +195,7 @@ def build_report(
         f"- Previous commit: `{old['commit']}`",
         f"- New commit: `{new_commit}`",
         f"- Breaking change: **{'YES — review carefully, never auto-merge' if breaking else 'no'}**",
-        f"- Workflows repinned: {', '.join(f'`{w}`' for w in repinned) or 'none found'}",
+        f"- Workflows repinned: {', '.join(f'`{w}`' for w in repinned) or 'none (reusable workflows unchanged, so no file in .github/workflows changes)'}",
         "",
         "This pull request only updates the vendored framework, its version manifest and the",
         "reusable-workflow pins. It does not change application code. Use the migration steps",
@@ -200,6 +265,7 @@ def run(args: argparse.Namespace) -> int:
             new_version=manifest["version"],
             new_commit=new_commit,
             breaking="false",
+            workflows_changed="false",
         )
         return 0
 
@@ -228,13 +294,19 @@ def run(args: argparse.Namespace) -> int:
     )
 
     old = {"version": manifest["version"], "commit": manifest["commit"]}
+    old_pins = workflow_commit(manifest)
+    repin = args.repin_always or workflows_changed(root, old_pins, new_commit)
     manifest.update(
         version=new_version,
         commit=new_commit,
+        workflow_commit=new_commit if repin else old_pins,
         updated_utc=datetime.now(UTC).isoformat(timespec="seconds"),
     )
     save_manifest(manifest_path, manifest)
-    repinned = repin_workflows(root, manifest["workflow_repository"], new_commit)
+    repinned: list[str] = []
+    if repin:
+        repinned = repin_workflows(root, manifest["workflow_repository"], new_commit)
+        repinned = sorted(set(repinned) | set(upgrade_callers(root)))
     skills_log = install_skills_from_new_version(root, prefix, previous_skills)
     claude_log = sync_claude_md(root, prefix)
     git("add", MANIFEST_NAME, *repinned, cwd=root)
@@ -289,6 +361,7 @@ def run(args: argparse.Namespace) -> int:
         new_version=new_version,
         new_commit=new_commit,
         breaking=str(breaking).lower(),
+        workflows_changed=str(bool(repinned)).lower(),
     )
     return 0
 
@@ -302,6 +375,11 @@ def main(argv: list[str] | None = None) -> int:
         "--remote", help="framework repository URL or path (default: manifest)"
     )
     ap.add_argument("--ref", help="branch to track (default: manifest 'track')")
+    ap.add_argument(
+        "--repin-always",
+        action="store_true",
+        help="repin workflows to the new commit even if the reusable workflows did not change",
+    )
     ap.add_argument("--report", type=Path, default=Path("framework-update-report.md"))
     args = ap.parse_args(argv)
     try:

@@ -10,11 +10,14 @@ A consuming project records which framework version it uses in `.engineering-fra
       "prefix": "engineering-framework",                        # Git subtree directory
       "version": "1.4.0",                                       # framework VERSION at `commit`
       "commit": "<40-character SHA>",                           # exact framework commit in use
+      "workflow_commit": "<40-character SHA>",                  # commit the workflow pins name
       "update_policy": "pull-request"                           # updates arrive only as PRs
     }
 
-The vendored subtree, the reusable-workflow pins and this manifest must always name the same
-framework commit; scripts/framework_check.py enforces that.
+The vendored subtree and this manifest always name the same framework commit. The reusable-
+workflow pins name `workflow_commit` (default: `commit`): an update repins them only when the
+framework's reusable workflows changed, so most updates touch no file in .github/workflows and
+can be applied with the default GITHUB_TOKEN (2.7). scripts/framework_check.py enforces both.
 """
 
 from __future__ import annotations
@@ -121,3 +124,8 @@ def changelog_sections(changelog: str, after: str) -> list[tuple[str, str]]:
         if parse_version(h.group(1)) > floor:
             out.append((h.group(1), changelog[h.start() : end].strip()))
     return out
+
+
+def workflow_commit(manifest: dict[str, Any]) -> str:
+    """The framework commit the reusable-workflow pins must name (2.7+; older: `commit`)."""
+    return str(manifest.get("workflow_commit") or manifest["commit"])

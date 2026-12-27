@@ -16,7 +16,7 @@ How to connect an **existing** project to the Master Software Engineering Framew
 | `framework-version` gate | `engineering-framework/scripts/framework_check.py` | Fails if the manifest, subtree and CI pins disagree |
 | Claude Code instructions | `CLAUDE.md` (framework section appended) | Layered framework loading, no-edit rule, update handling |
 | Claude Code skills | `.claude/skills/` | Step-by-step workflows: `feature-delivery`, `existing-project-audit`, `greenfield-planning`, `autonomous-delivery`, `security-review`, `release-readiness`, `ai-feature-evaluation`, `independent-verification` |
-| Update workflow | `.github/workflows/framework-update.yml` | Opens one reviewed pull request when the framework changes |
+| Update workflow | `.github/workflows/framework-update.yml` | Applies non-breaking framework updates automatically after CI passes; otherwise opens one issue or pull request |
 | Project CI | Your workflows plus the reusable gates | Regression, quality and security checks, with signed evidence |
 
 Your existing source code, configuration and history stay as they are. The connection adds files; it does not change application code.
@@ -75,18 +75,18 @@ Paste **[prompts/assess-existing-project.md](prompts/assess-existing-project.md)
 
 ## Step 3 — Framework updates (no setup needed)
 
-From 2.3 nothing needs setting up. The daily `framework-update` workflow checks for a new version. Without a token it opens one issue (label `framework-update`) with the migration report, because GitHub's built-in token cannot change workflow files and every update repins them. [START_HERE_PROMPT.md](START_HERE_PROMPT.md) sees the issue (or a newer version) and applies the update with your own `gh` login.
+Nothing needs setting up. The daily `framework-update` workflow checks for a new version. From 2.7 a non-breaking update that changes no workflow file is **merged automatically** after your `ci.yml` passes on the update branch, using GitHub's built-in token. Breaking updates, updates that must change workflow files, and CI failures open one issue (label `framework-update`) with the reason and the migration report; [START_HERE_PROMPT.md](START_HERE_PROMPT.md) applies those with your own `gh` login. A project connected before 2.7 needs this once, for the update to 2.7 itself.
 
-**Optional:** to have the workflow open the update pull request itself, add a `FRAMEWORK_UPDATE_TOKEN` secret with [prompts/enable-automatic-updates.md](prompts/enable-automatic-updates.md). With a token, the workflow behaves as follows:
+**Optional:** to have the workflow open a pull request (instead of an issue) for the updates it cannot merge automatically, add a `FRAMEWORK_UPDATE_TOKEN` secret with [prompts/enable-automatic-updates.md](prompts/enable-automatic-updates.md). With a token, those updates go as follows:
 
 `.github/workflows/framework-update.yml` runs daily and on demand (**Actions → framework-update → Run workflow**). When the framework's `production` branch moves, it:
 
 1. merges the new framework commit into `engineering-framework/`;
-2. updates `.engineering-framework.json` and repins every framework workflow reference to that same commit, in one commit. In the same commit it installs new framework skills and updates skills you never changed; skills you customized are kept and listed in the report;
+2. updates `.engineering-framework.json` and, when the framework's reusable workflows changed, repins every framework workflow reference to that same commit, in one commit. In the same commit it installs new framework skills and updates skills you never changed; skills you customized are kept and listed in the report;
 3. pushes the branch `automation/framework-update` and opens or updates **one** pull request with a migration report (changelog since your version, changed files, breaking-change flag);
 4. labels the PR `framework-update`, and `breaking-change` for a new major version or a "Breaking" changelog section.
 
-**It never merges anything.**
+**It never merges these.** Only non-breaking updates that change no workflow file and pass CI are merged automatically (above).
 
 ---
 
@@ -124,7 +124,7 @@ Paste **[prompts/verify-connection.md](prompts/verify-connection.md)** after set
 | `framework-version` gate: *this is a shallow clone* | CI checked out with `fetch-depth: 1` | Use `fetch-depth: 0` in `actions/checkout` (the framework's reusable workflows already do) |
 | `framework-version` gate: *pins X, manifest says Y* | A workflow pin was edited by hand, or a new workflow was added unpinned | Re-run the update workflow, or set the pin to the manifest commit. Never edit the manifest to match a pin. |
 | `framework-version` gate: *VERSION is X but the manifest says Y* | Files under `engineering-framework/` were edited, or a bare `git subtree pull` was used | Revert changes under `engineering-framework/`, then run the updater |
-| An issue says a new version is available, but no PR | Expected without `FRAMEWORK_UPDATE_TOKEN` | Paste START_HERE_PROMPT.md; it applies the update |
+| An issue says a new version is available | The update is breaking, changes workflow files, failed CI, or could not be pushed (the issue says which) | Paste START_HERE_PROMPT.md; it applies the update |
 | Update workflow fails pushing `.github/workflows` | The token lacks the *Workflows* permission | Add *Workflows: read and write* to the App or token |
 | `connect.sh`: *Working tree is not clean* | Uncommitted changes | Commit or stash, then re-run |
 | `connect.sh`: *engineering-framework/ already exists* | Already connected | Use the update workflow or `framework_update.py` instead |
