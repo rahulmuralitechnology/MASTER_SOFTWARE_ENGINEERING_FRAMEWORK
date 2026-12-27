@@ -12,7 +12,9 @@ All notable changes to this framework are documented here. This project follows 
   - Section 21.1 and `templates/docs/production-environment.md`: the production environment card (hosts and ports, protected state, forbidden commands, the one deployment path, push the deployed commit).
   - Sections 10.1–10.3: one design system with theme tokens, accessible-by-construction markup that tests locate by role and name, and a plain-language terminology standard that keeps statutory terms.
   - Section 9: money in integer minor units with one shared formatter; UTC times with the business time zone and fiscal calendar.
-  - Section 44.4: one source of agent rules when several AI coding tools are used.
+  - Section 44.4: one source of agent rules when several AI coding tools are used (`AGENTS.md`, `GEMINI.md`, `.cursor/rules/`).
+  - Section 44.5: rules scoped to where they apply (folder `CLAUDE.md` files, Cursor `globs`), so UI or migration rules cost no context elsewhere.
+  - Sections 10.1 and 18.1 additions: one theme provider, the library's data grid and locale-aware date pickers; compiled manuals rebuilt from their chapters in the same change, and synced documentation kept in version control.
   - The generated `CLAUDE.md` framework section gains five short "Delivery rules"; `feature-delivery` and `release-readiness` skills apply them.
 - **Token budget for Claude Code.** The generated framework section of `CLAUDE.md` gains a "Token budget" block: start from the Code map, search narrowly, read large files in parts, run quiet single-file tests and the full suite only before commit, cap long output, never re-read unchanged files, read the framework by section, delegate wide searches to a subagent, and keep replies short. It reaches connected projects on their next framework update.
 - **Code map** section in the `CLAUDE.md` template (`<code map>`), filled by step 6 of `CLAUDE_CODE_SETUP_PROMPT.md`, so Claude opens the right files instead of exploring. The Commands section now asks for quiet single-file and full-suite test commands.

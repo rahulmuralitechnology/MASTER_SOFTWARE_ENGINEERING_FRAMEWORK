@@ -45,7 +45,8 @@ Do not sacrifice usability or accessibility for visual appearance.
 - Pick one UI component library and one shared theme per product, recorded as an ADR. Every screen, on every platform the product ships (web, desktop, mobile), is built from it.
 - Do not hand-roll inputs, buttons, dialogs, tables or menus from raw elements when the library provides them. Do not mix styling systems (for example a component library plus a utility-CSS framework) without an ADR.
 - Colours, typography, spacing and shape come from theme tokens. Add a token to the theme instead of hard-coding a value.
-- Shared components live in one package or folder and are exported from one entry point. Record both paths in `design-system.md` and CLAUDE.md.
+- Shared components live in one package or folder and are exported from one entry point. Record both paths in `design-system.md` and CLAUDE.md. Every app renders inside the one theme provider (with the library's CSS baseline).
+- Use the library's own advanced components where the product needs them: its data grid for registers, ledgers and reports; its date and time pickers configured with the project locale (for example `en-IN`). Do not build a second grid or picker.
 - Formatting of money, dates, numbers and units goes through shared formatters (Section 9, Section 39). Amount columns are right-aligned.
 
 ## 10.2 Accessible by construction, testable by role

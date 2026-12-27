@@ -17,7 +17,7 @@ Open only the section a task needs. Section numbers match the references in CLAU
 | 7 | CLAUDE CODE ENVIRONMENT AND CONFIGURATION | `07-claude-code-environment-and-configuration.md` | 314 |
 | 8 | DEVELOPMENT ENVIRONMENT AND CODING STANDARDS | `08-development-environment-and-coding-standards.md` | 190 |
 | 9 | DATABASE, DATA AND API ENGINEERING | `09-database-data-and-api-engineering.md` | 704 |
-| 10 | USER INTERFACE AND USER EXPERIENCE | `10-user-interface-and-user-experience.md` | 745 |
+| 10 | USER INTERFACE AND USER EXPERIENCE | `10-user-interface-and-user-experience.md` | 828 |
 | 11 | MANDATORY QUALITY ASSURANCE AND SOFTWARE TESTING | `11-mandatory-quality-assurance-and-software-testing.md` | 1,327 |
 | 12 | APPLICATION SECURITY AND SECURE SDLC | `12-application-security-and-secure-sdlc.md` | 577 |
 | 13 | THIRD-PARTY DEPENDENCIES AND SOFTWARE SUPPLY CHAIN | `13-third-party-dependencies-and-software-supply-chain.md` | 202 |
@@ -25,7 +25,7 @@ Open only the section a task needs. Section numbers match the references in CLAU
 | 15 | CI/CD, DEVOPS AND INFRASTRUCTURE | `15-ci-cd-devops-and-infrastructure.md` | 297 |
 | 16 | OBSERVABILITY, MONITORING AND SITE RELIABILITY | `16-observability-monitoring-and-site-reliability.md` | 233 |
 | 17 | CHANGE, CONFIGURATION AND VERSION MANAGEMENT | `17-change-configuration-and-version-management.md` | 178 |
-| 18 | DOCUMENTATION AND KNOWLEDGE MANAGEMENT | `18-documentation-and-knowledge-management.md` | 506 |
+| 18 | DOCUMENTATION AND KNOWLEDGE MANAGEMENT | `18-documentation-and-knowledge-management.md` | 580 |
 | 19 | LEGAL, REGULATORY AND COMPLIANCE MANAGEMENT | `19-legal-regulatory-and-compliance-management.md` | 280 |
 | 20 | RISK, DEFECT AND ISSUE MANAGEMENT | `20-risk-defect-and-issue-management.md` | 147 |
 | 21 | RELEASE AND PRODUCTION READINESS | `21-release-and-production-readiness.md` | 639 |
@@ -51,6 +51,6 @@ Open only the section a task needs. Section numbers match the references in CLAU
 | 41 | CHANGE GOVERNANCE AND PROGRESSIVE DELIVERY | `41-change-governance-and-progressive-delivery.md` | 199 |
 | 42 | PLATFORM ENGINEERING AND DEVELOPER EXPERIENCE | `42-platform-engineering-and-developer-experience.md` | 171 |
 | 43 | STANDARDS VERSION REGISTER | `43-standards-version-register.md` | 263 |
-| 44 | CLAUDE CODE INSTRUCTION LAYERING | `44-claude-code-instruction-layering.md` | 589 |
+| 44 | CLAUDE CODE INSTRUCTION LAYERING | `44-claude-code-instruction-layering.md` | 795 |
 | 45 | FINAL INITIALIZATION INSTRUCTIONS | `45-final-initialization-instructions.md` | 1,454 |
 | — | FINAL DIRECTIVE | `99-final-directive.md` | 302 |

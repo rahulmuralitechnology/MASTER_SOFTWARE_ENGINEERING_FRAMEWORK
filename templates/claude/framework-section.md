@@ -18,7 +18,7 @@ This project follows the Master Software Engineering Framework, vendored at `eng
 2. **Docs move with code.** If `docs/documentation-map.md` exists, update every document mapped to the change area in the same commit. Document any undocumented behaviour you discover in the same task. Never write secrets into tracked files; record where they are kept.
 3. **Deploy only by the card.** If `docs/15-release/production-environment.md` exists, read it before any deployment, use only its deployment path, never touch its protected state, and push the deployed commit afterwards.
 4. **One design system, labelled for tests.** Build UI only from the project's component library and theme tokens. Every input has a label, icon buttons have an accessible name, one `h1` per page; tests find elements by role and name.
-5. **One source of agent rules.** If `AGENTS.md` or `.cursor/rules/` exist, they mirror this file; update them in the same commit.
+5. **One source of agent rules.** If `AGENTS.md`, `GEMINI.md` or `.cursor/rules/` exist, they mirror this file; update them in the same commit. Rules for one part of the code go in a `CLAUDE.md` in that folder, not here (framework Section 44.5).
 
 ### Token budget (applies to every task)
 

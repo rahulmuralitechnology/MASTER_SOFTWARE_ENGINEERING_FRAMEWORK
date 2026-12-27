@@ -36,6 +36,7 @@ def test_framework_has_new_subsections() -> None:
         "## 21.1 Production environment card",
         "## 29.6 Feature status in the roadmap",
         "## 44.4 Several AI coding tools",
+        "## 44.5 Rules scoped to where they apply",
     ):
         assert heading in FRAMEWORK, heading
 

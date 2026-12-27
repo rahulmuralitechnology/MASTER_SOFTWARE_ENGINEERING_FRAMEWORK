@@ -37,6 +37,7 @@ Keep `docs/documentation-map.md` (template: `templates/docs/documentation-map.md
 - A change in an area updates every mapped document in the same change, committed with the code. Review and CI treat a missing update as an incomplete change.
 - Pure refactors, formatting and test-only changes that alter no behaviour, interface, schema or configuration need no documentation update.
 - Add a row when a new kind of change or a new document appears, and update the docs index when documents are added or renamed.
+- Where a manual is compiled from chapter files, the chapters are the source: edit them and rebuild the compiled manual in the same change. Keep source documentation in version control; do not gitignore documents the map requires to stay in sync, or they cannot be reviewed, restored or checked.
 
 ## 18.2 Document what you discover
 

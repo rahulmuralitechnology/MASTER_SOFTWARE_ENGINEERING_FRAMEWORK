@@ -15,4 +15,5 @@ Undocumented features, flows or scenarios found while working are documented in 
 | Deployment, hosts, ports, scheduled jobs | `docs/15-release/production-environment.md`, <deployment guide> |
 | AI features, prompts, models, tools | <AI feature doc> (framework Section 33) |
 | Release or version bump | `CHANGELOG.md`, `docs/15-release/release-notes.md` |
+| Compiled manuals (built from chapters) | edit the chapters, then rebuild `<compiled manual>` in the same change |
 | New or renamed documents | `docs/README.md` (index), `README.md` |

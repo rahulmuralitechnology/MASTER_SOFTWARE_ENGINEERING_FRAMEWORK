@@ -582,7 +582,8 @@ Do not sacrifice usability or accessibility for visual appearance.
 - Pick one UI component library and one shared theme per product, recorded as an ADR. Every screen, on every platform the product ships (web, desktop, mobile), is built from it.
 - Do not hand-roll inputs, buttons, dialogs, tables or menus from raw elements when the library provides them. Do not mix styling systems (for example a component library plus a utility-CSS framework) without an ADR.
 - Colours, typography, spacing and shape come from theme tokens. Add a token to the theme instead of hard-coding a value.
-- Shared components live in one package or folder and are exported from one entry point. Record both paths in `design-system.md` and CLAUDE.md.
+- Shared components live in one package or folder and are exported from one entry point. Record both paths in `design-system.md` and CLAUDE.md. Every app renders inside the one theme provider (with the library's CSS baseline).
+- Use the library's own advanced components where the product needs them: its data grid for registers, ledgers and reports; its date and time pickers configured with the project locale (for example `en-IN`). Do not build a second grid or picker.
 - Formatting of money, dates, numbers and units goes through shared formatters (Section 9, Section 39). Amount columns are right-aligned.
 
 ## 10.2 Accessible by construction, testable by role
@@ -1217,6 +1218,7 @@ Keep `docs/documentation-map.md` (template: `templates/docs/documentation-map.md
 - A change in an area updates every mapped document in the same change, committed with the code. Review and CI treat a missing update as an incomplete change.
 - Pure refactors, formatting and test-only changes that alter no behaviour, interface, schema or configuration need no documentation update.
 - Add a row when a new kind of change or a new document appears, and update the docs index when documents are added or renamed.
+- Where a manual is compiled from chapter files, the chapters are the source: edit them and rebuild the compiled manual in the same change. Keep source documentation in version control; do not gitignore documents the map requires to stay in sync, or they cannot be reviewed, restored or checked.
 
 ## 18.2 Document what you discover
 
@@ -2333,7 +2335,16 @@ Update `CLAUDE.md` when commands, conventions or architecture change. Remove ins
 
 ## 44.4 Several AI coding tools
 
-When a project is worked on by more than one AI tool (Claude Code, Cursor, Copilot, Codex), keep one source of rules: `CLAUDE.md`, with `AGENTS.md` and tool rule files (`.cursor/rules/*.mdc`, `.github/copilot-instructions.md`) as short pointers or generated copies. Never let the copies drift: change the source and regenerate or update every copy in the same commit.
+When a project is worked on by more than one AI tool (Claude Code, Cursor, Copilot, Codex), keep one source of rules: `CLAUDE.md`, with `AGENTS.md`, `GEMINI.md` and tool rule files (`.cursor/rules/*.mdc`, `.github/copilot-instructions.md`) as short pointers or generated copies. Each copy names its source at the top. Never let the copies drift: change the source and regenerate or update every copy in the same commit.
+
+## 44.5 Rules scoped to where they apply
+
+A rule that applies only to part of the code loads only there, so it costs no context elsewhere:
+
+- **Claude Code:** put it in a `CLAUDE.md` inside that folder (for example `apps/web/CLAUDE.md` for UI rules, `packages/db/CLAUDE.md` for migration rules). Claude Code reads it when it works on files in that folder. Keep the root `CLAUDE.md` for rules that apply everywhere.
+- **Cursor:** give the rule file `globs` (for example `"**/*.tsx"`) and set `alwaysApply: false` unless it truly applies to every file.
+- Every rule file starts with a one-line description of when it applies, so a tool or a person can decide whether to load it.
+- Product-wide rules (completion, documentation map, production card) stay in the root file.
 
 # SECTION 45 — FINAL INITIALIZATION INSTRUCTIONS
 
