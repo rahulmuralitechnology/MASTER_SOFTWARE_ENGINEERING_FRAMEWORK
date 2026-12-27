@@ -51,6 +51,6 @@ Open only the section a task needs. Section numbers match the references in CLAU
 | 41 | CHANGE GOVERNANCE AND PROGRESSIVE DELIVERY | `41-change-governance-and-progressive-delivery.md` | 199 |
 | 42 | PLATFORM ENGINEERING AND DEVELOPER EXPERIENCE | `42-platform-engineering-and-developer-experience.md` | 171 |
 | 43 | STANDARDS VERSION REGISTER | `43-standards-version-register.md` | 263 |
-| 44 | CLAUDE CODE INSTRUCTION LAYERING | `44-claude-code-instruction-layering.md` | 1,891 |
+| 44 | CLAUDE CODE INSTRUCTION LAYERING | `44-claude-code-instruction-layering.md` | 1,739 |
 | 45 | FINAL INITIALIZATION INSTRUCTIONS | `45-final-initialization-instructions.md` | 1,691 |
 | — | FINAL DIRECTIVE | `99-final-directive.md` | 302 |

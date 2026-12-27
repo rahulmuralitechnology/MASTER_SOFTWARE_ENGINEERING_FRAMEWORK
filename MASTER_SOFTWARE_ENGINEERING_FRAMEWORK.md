@@ -2435,9 +2435,7 @@ The framework works with any AI coding tool. `CLAUDE.md` is the single source of
 - **It adapts by itself.** The tools come from the `agents` list in `.engineering-framework.json`, plus any tool whose configuration is already in the repository (for example a `.cursor/` or `.gemini/` folder), plus the tool the script is run from when the environment shows it, plus `--agents`. The list is saved to the manifest. A new tool is supported by adding one entry to the script.
 - **Context stays small for every tool.** Ignore files come from the same deny list as `.claude/settings.json` (Section 44.3), so no tool reads dependencies, build output, logs or lock files.
 - **Skills work everywhere.** They are plain Markdown in `.claude/skills/<name>/SKILL.md`; the generated files tell every tool to read the matching one before a task, and to do a subagent step itself in a fresh session if it has no subagents.
-- **Generated files are not committed.** They can always be rebuilt from `CLAUDE.md`, so the script lists them in a marked block of `.gitignore` and removes any that git already tracks (the files stay on disk). A file that holds the project's own text outside the generated block stays committed. Set `"commit_generated": true` in `.engineering-framework.json` to commit them all instead.
-- **Every machine rebuilds them.** Setup, every framework update and `claude_md.py` regenerate them. After cloning, after pulling a change to `CLAUDE.md`, or after editing it, run `python3 engineering-framework/scripts/agent_files.py`. Claude Code needs nothing: `CLAUDE.md` itself is committed.
-- **Never drift.** For generated files that are committed, the `framework-version` gate fails when a generated block no longer matches `CLAUDE.md`.
+- **Never drift.** Setup and every framework update regenerate the files; the `framework-version` gate fails when a generated block no longer matches `CLAUDE.md`. After editing `CLAUDE.md`, run the script in the same commit.
 
 ## 44.5 Rules scoped to where they apply
 

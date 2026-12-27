@@ -12,9 +12,6 @@ All notable changes to this framework are documented here. This project follows 
   - New `review-proposals` skill in this repository: turns what generalises into framework text, templates and skills, and records each outcome in `proposals/accepted/` or `proposals/declined/`.
   - `proposals/` is in the Read deny list, so no project's AI tool reads it.
 
-### Changed
-- **Generated AI tool files are no longer committed.** `agent_files.py` lists `AGENTS.md`, `GEMINI.md`, the Cursor, Windsurf, Cline and Copilot copies and the `.cursorignore` / `.geminiignore` files in a marked block of `.gitignore`, and removes any that git already tracks (they stay on disk). Files with the project's own text outside the generated block stay committed; `"commit_generated": true` in `.engineering-framework.json` commits them all. Each machine rebuilds them from the committed `CLAUDE.md` (setup, updates, `claude_md.py`, or `agent_files.py` after cloning); the drift check covers only committed copies.
-
 ## [2.8.0] – 2026-12-27
 
 ### Added
