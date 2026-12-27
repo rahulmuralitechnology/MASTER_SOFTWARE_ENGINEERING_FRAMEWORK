@@ -2,6 +2,16 @@
 
 All notable changes to this framework are documented here. This project follows [Semantic Versioning](https://semver.org/).
 
+## [2.7.0] – 2026-12-27
+
+### Added
+- **Automatic framework updates with no token or setting.** The update workflow (`auto-merge: non-breaking`, the default) pushes a non-breaking update that changes no workflow file to `automation/framework-update` with the default `GITHUB_TOKEN`, starts the project's `ci.yml` there with `workflow_dispatch`, waits for it, and merges into the default branch only if it passed. It then starts `ci.yml` on the default branch and closes any open update issue. Breaking updates, updates that change workflow files, CI failures, merge conflicts and blocked pushes open one issue with the reason (or a pull request with the optional token). `auto-merge: off` restores review of every update.
+- `.engineering-framework.json` gains `workflow_commit`: the commit the workflow pins name. `framework_update.py` repins only when the framework's reusable workflows changed (`--repin-always` forces it), and reports `workflows_changed`. `framework_check.py` checks the pins against `workflow_commit` (default: `commit`).
+- When an update repins, it also upgrades the caller workflows once: `workflow_dispatch` in `ci.yml` and `actions: write` in `framework-update.yml`. New projects get both from the templates.
+
+### Changed
+- Projects connected before 2.7 apply the update to 2.7 once by hand (it changes workflow files); later non-breaking updates merge automatically.
+
 ## [2.6.0] – 2026-12-27
 
 ### Added

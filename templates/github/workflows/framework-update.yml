@@ -1,11 +1,14 @@
-# Checks daily for a newer Master Software Engineering Framework and opens ONE update pull request.
-# scripts/connect.sh installs this file pinned to the framework commit the project uses; the
-# update itself repins it, so never edit the SHA by hand.
+# Checks daily for a newer Master Software Engineering Framework and applies it.
+# scripts/connect.sh installs this file pinned to the framework commit the project uses; updates
+# repin it when needed, so never edit the SHA by hand.
 #
-# No setup needed: without a secret it opens an issue when a new version is available, and the
-# START_HERE prompt applies it. Optional secret FRAMEWORK_UPDATE_TOKEN (GitHub App or fine-grained
-# PAT for THIS repository: contents, pull-requests and workflows write) makes it open the update
-# pull request itself instead.
+# No setup needed (2.7): a non-breaking update that changes no workflow file is applied on a
+# branch, verified by running ci.yml there, and merged into the default branch automatically,
+# with the default GITHUB_TOKEN. Breaking updates, updates that must change workflow files, and
+# failed CI open an issue instead (START_HERE prompt applies it). Set `auto-merge: off` below to
+# get an issue or pull request for every update. Optional secret FRAMEWORK_UPDATE_TOKEN (GitHub
+# App or fine-grained PAT: contents, pull-requests and workflows write) opens a pull request for
+# the updates that cannot be merged automatically.
 name: framework-update
 
 on:
@@ -22,6 +25,9 @@ jobs:
       contents: write
       pull-requests: write
       issues: write
+      actions: write # start ci.yml on the update branch and read its result
     uses: rahulmuralitechnology/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK/.github/workflows/reusable-framework-update.yml@<FRAMEWORK_COMMIT_SHA>
+    with:
+      auto-merge: non-breaking # non-breaking | off
     secrets:
       update-token: ${{ secrets.FRAMEWORK_UPDATE_TOKEN }}

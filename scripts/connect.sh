@@ -52,6 +52,7 @@ cat > .engineering-framework.json <<JSON
   "prefix": "$prefix",
   "version": "$version",
   "commit": "$sha",
+  "workflow_commit": "$sha",
   "update_policy": "pull-request"
 }
 JSON

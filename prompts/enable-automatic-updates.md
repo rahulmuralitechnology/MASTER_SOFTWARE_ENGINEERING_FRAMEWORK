@@ -1,6 +1,6 @@
 # Enable automatic framework update pull requests (optional)
 
-**When:** you want the daily update check to open the update pull request itself. Not needed otherwise: without a token the check opens an issue, and [START_HERE_PROMPT.md](../START_HERE_PROMPT.md) applies the update.
+**When:** you want a pull request instead of an issue for the updates that cannot be merged automatically (breaking updates, updates that change workflow files, CI failures). Not needed for automatic updates: from 2.7 non-breaking updates are merged after CI passes with no token, and [START_HERE_PROMPT.md](../START_HERE_PROMPT.md) applies the rest.
 
 Paste into Claude Code at your project root:
 
