@@ -1,6 +1,6 @@
 # One prompt for everything
 
-Paste this into Claude Code at your project's root (run `claude` there first). It works for an empty folder, a new project, an existing project, a project on an older framework version, or one already set up. It works out what the project needs and does all of it: connecting, updating, assessing, planning, adding the quality gates, fixing what fails, building, merging and releasing. No tokens to create, no settings to change, and no pull requests to merge by hand.
+Paste this into your AI coding tool at your project's root: Claude Code (run `claude` there first), OpenAI Codex, Gemini CLI, Cursor, OpenCode, GitHub Copilot agent mode, Windsurf or Cline. It works for an empty folder, a new project, an existing project, a project on an older framework version, or one already set up. It works out what the project needs and does all of it: connecting, updating, assessing, planning, adding the quality gates, fixing what fails, building, merging and releasing. No tokens to create, no settings to change, and no pull requests to merge by hand.
 
 The only time it asks you anything is at the start, and only when it can't proceed safely without an answer (for an empty project: what to build). Everything else it decides with the framework's recommended default, writes down in `docs/decisions.md`, and continues.
 
@@ -43,6 +43,11 @@ NEVER, IN ANY MODE:
 
 STEP 0 – Make the mode permanent. Once the framework is connected and up to date (STEP 2
   items 1–2), run python3 engineering-framework/scripts/claude_md.py and commit what it changes.
+  If you are not Claude Code, also run
+  python3 engineering-framework/scripts/agent_files.py --agents <your tool>
+  (one of: codex, opencode, gemini, cursor, copilot, windsurf, cline) so your tool's own rule
+  file is written from CLAUDE.md, and read that file. Every step below applies to you as written;
+  where it says Claude Code, read it as your tool.
   It writes the operating-mode section into CLAUDE.md from operating_mode in
   .engineering-framework.json (autonomous unless the project chose review), so every later
   request in any session runs under these rules. Later framework updates refresh it by

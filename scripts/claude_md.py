@@ -26,6 +26,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import agent_files
+
 MANIFEST = ".engineering-framework.json"
 MODES = ("autonomous", "review")
 FW_BEGIN = "<!-- BEGIN engineering-framework"
@@ -199,6 +202,8 @@ def main(argv: list[str] | None = None) -> int:
         data["operating_mode"] = args.mode
         path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
     changes = sync(root, args.templates) + sync_settings(root, args.templates)
+    # Every other AI tool's rule files are generated from the CLAUDE.md just written.
+    changes += agent_files.sync(root)
     print("\n".join(changes) if changes else "CLAUDE.md is up to date.")
     return 0
 

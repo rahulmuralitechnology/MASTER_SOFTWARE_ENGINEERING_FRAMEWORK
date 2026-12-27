@@ -2419,7 +2419,22 @@ Update `CLAUDE.md` when commands, conventions or architecture change. Remove ins
 
 ## 44.4 Several AI coding tools
 
-When a project is worked on by more than one AI tool (Claude Code, Cursor, Copilot, Codex), keep one source of rules: `CLAUDE.md`, with `AGENTS.md`, `GEMINI.md` and tool rule files (`.cursor/rules/*.mdc`, `.github/copilot-instructions.md`) as short pointers or generated copies. Each copy names its source at the top. Never let the copies drift: change the source and regenerate or update every copy in the same commit.
+The framework works with any AI coding tool. `CLAUDE.md` is the single source of a project's agent rules; `scripts/agent_files.py` writes each tool's own file from it, inside a marked block it owns, and leaves anything outside the block alone:
+
+| Tool | File written | Kind |
+| --- | --- | --- |
+| Every tool (Codex, OpenCode, Jules, Amp, Zed, Cursor and Copilot agents, and others that read the shared convention) | `AGENTS.md` | full copy |
+| Claude Code | `CLAUDE.md`, `.claude/skills/`, `.claude/settings.json` | source |
+| Gemini CLI, Gemini Code Assist | `GEMINI.md`, `.geminiignore` | full copy, ignore list |
+| Cursor | `.cursor/rules/engineering-framework.mdc` (always applied), `.cursorignore` | pointer to `AGENTS.md`, ignore list |
+| GitHub Copilot | `.github/copilot-instructions.md` | full copy |
+| Windsurf | `.windsurf/rules/engineering-framework.md` (always on) | pointer to `AGENTS.md` |
+| Cline | `.clinerules/engineering-framework.md` | full copy |
+
+- **It adapts by itself.** The tools come from the `agents` list in `.engineering-framework.json`, plus any tool whose configuration is already in the repository (for example a `.cursor/` or `.gemini/` folder), plus the tool the script is run from when the environment shows it, plus `--agents`. The list is saved to the manifest. A new tool is supported by adding one entry to the script.
+- **Context stays small for every tool.** Ignore files come from the same deny list as `.claude/settings.json` (Section 44.3), so no tool reads dependencies, build output, logs or lock files.
+- **Skills work everywhere.** They are plain Markdown in `.claude/skills/<name>/SKILL.md`; the generated files tell every tool to read the matching one before a task, and to do a subagent step itself in a fresh session if it has no subagents.
+- **Never drift.** Setup and every framework update regenerate the files; the `framework-version` gate fails when a generated block no longer matches `CLAUDE.md`. After editing `CLAUDE.md`, run the script in the same commit.
 
 ## 44.5 Rules scoped to where they apply
 

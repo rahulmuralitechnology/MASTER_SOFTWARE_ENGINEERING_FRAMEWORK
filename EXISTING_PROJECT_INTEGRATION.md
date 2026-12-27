@@ -15,6 +15,7 @@ How to connect an **existing** project to the Master Software Engineering Framew
 | Version manifest | `.engineering-framework.json` | Records the framework version and commit the project uses |
 | `framework-version` gate | `engineering-framework/scripts/framework_check.py` | Fails if the manifest, subtree and CI pins disagree |
 | Claude Code instructions | `CLAUDE.md` (framework section appended) | Layered framework loading, no-edit rule, update handling |
+| Other AI tools' rules | `AGENTS.md`, plus `GEMINI.md`, `.cursor/rules/`, `.github/copilot-instructions.md`, `.windsurf/rules/`, `.clinerules/` and ignore files for the tools the project uses | Generated from `CLAUDE.md` by `scripts/agent_files.py`; never edit the generated block |
 | Claude Code skills | `.claude/skills/` | Step-by-step workflows: `feature-delivery`, `existing-project-audit`, `greenfield-planning`, `autonomous-delivery`, `security-review`, `release-readiness`, `ai-feature-evaluation`, `independent-verification` |
 | Update workflow | `.github/workflows/framework-update.yml` | Applies non-breaking framework updates automatically after CI passes; otherwise opens one issue or pull request |
 | Project CI | Your workflows plus the reusable gates | Regression, quality and security checks, with signed evidence |

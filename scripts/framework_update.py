@@ -37,6 +37,8 @@ import tempfile
 from datetime import UTC, datetime
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import agent_files
 from framework_common import (
     MANIFEST_NAME,
     FrameworkError,
@@ -316,6 +318,9 @@ def run(args: argparse.Namespace) -> int:
         git("add", ".claude/skills", cwd=root)
     if (root / ".claude" / "settings.json").is_file():
         git("add", ".claude/settings.json", cwd=root)
+    agent_paths = [p for p in agent_files.managed_paths(root) if (root / p).exists()]
+    if agent_paths:
+        git("add", "--", *agent_paths, cwd=root)
     git(
         "commit",
         "--quiet",
