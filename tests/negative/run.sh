@@ -98,7 +98,9 @@ PY
       # A report that is current and complete, but the builder verified its own work.
       built="$(git -C "$dir" rev-parse HEAD)"
       mkdir -p "$dir/verification/app/reports/r1"
-      printf 'def test_greeting_api() -> None:\n    assert True\n' > "$dir/verification/app/test_app_api.py"
+      # A Gherkin feature: counts as a verifier test, and the project's own lint does not read it.
+      printf 'Feature: greeting API\n  Scenario: greet\n    Then the answer is a greeting\n' \
+        > "$dir/verification/app/greeting.feature"
       cat > "$dir/verification/app/reports/r1/verification.json" <<JSON
 {"schema": "verification/1", "module": "app", "run": "r1", "commit": "$built",
  "requirements": ["SEC-001"], "covers": ["src/"], "verifier": "claude-session",
