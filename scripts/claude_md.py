@@ -106,9 +106,7 @@ def sync(root: Path, templates: Path | None = None) -> list[str]:
         )
     if manifest.get("operating_mode") != mode:
         manifest["operating_mode"] = mode
-        manifest_path.write_text(
-            json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
-        )
+        manifest_path.write_text(dumps_json(manifest), encoding="utf-8")
         changes.append(f"set operating_mode: {mode} in {MANIFEST}")
 
     block = mode_block(templates, mode, prefix)
@@ -177,7 +175,7 @@ def sync_settings(root: Path, templates: Path | None = None) -> list[str]:
         return []
     deny.extend(added)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    path.write_text(dumps_json(data), encoding="utf-8")
     return [
         f".claude/settings.json: added {len(added)} Read deny rule(s) to save context"
     ]
@@ -200,7 +198,7 @@ def main(argv: list[str] | None = None) -> int:
         path = root / MANIFEST
         data = json.loads(path.read_text(encoding="utf-8"))
         data["operating_mode"] = args.mode
-        path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+        path.write_text(dumps_json(data), encoding="utf-8")
     changes = sync(root, args.templates) + sync_settings(root, args.templates)
     # Every other AI tool's rule files are generated from the CLAUDE.md just written.
     changes += agent_files.sync(root)

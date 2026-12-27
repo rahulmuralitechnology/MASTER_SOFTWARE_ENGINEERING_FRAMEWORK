@@ -73,8 +73,39 @@ def load_manifest(path: Path) -> dict[str, Any]:
     return data
 
 
+def dumps_json(data: Any, width: int = 80) -> str:
+    """JSON as Prettier prints it: objects expanded, arrays inline when they fit in `width`.
+
+    Projects check formatting with `prettier --check .`, which includes the manifest and
+    .claude/settings.json, so every script writes them through this.
+    """
+
+    def emit(value: Any, indent: int, used: int) -> str:
+        pad = " " * (indent + 2)
+        if isinstance(value, dict) and value:
+            items = [
+                f"{pad}{json.dumps(k)}: {emit(v, indent + 2, len(pad) + len(json.dumps(k)) + 2)}"
+                for k, v in value.items()
+            ]
+            return "{\n" + ",\n".join(items) + "\n" + " " * indent + "}"
+        if isinstance(value, list) and value:
+            inline = "[" + ", ".join(emit(v, indent + 2, 0) for v in value) + "]"
+            if "\n" not in inline and used + len(inline) + 1 <= width:
+                return inline
+            return (
+                "[\n"
+                + ",\n".join(pad + emit(v, indent + 2, len(pad)) for v in value)
+                + "\n"
+                + " " * indent
+                + "]"
+            )
+        return json.dumps(value, ensure_ascii=False)
+
+    return emit(data, 0, 0) + "\n"
+
+
 def save_manifest(path: Path, data: dict[str, Any]) -> None:
-    path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    path.write_text(dumps_json(data), encoding="utf-8")
 
 
 def parse_version(text: str) -> tuple[int, int, int]:
