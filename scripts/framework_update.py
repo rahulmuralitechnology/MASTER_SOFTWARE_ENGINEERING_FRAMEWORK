@@ -84,7 +84,8 @@ def workflows_changed(root: Path, old: str, new: str) -> bool:
         git("cat-file", "-e", f"{old}^{{commit}}", cwd=root)
     except FrameworkError:
         return True
-    done = subprocess.run(  # nosec B603 B607 - fixed git argv, no shell
+    # Bandit: fixed git argv, no shell.
+    done = subprocess.run(  # nosec B603 B607
         ["git", "diff", "--quiet", old, new, "--", REUSABLE_DIR],
         cwd=root,
         check=False,

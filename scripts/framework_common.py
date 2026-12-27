@@ -128,4 +128,4 @@ def changelog_sections(changelog: str, after: str) -> list[tuple[str, str]]:
 
 def workflow_commit(manifest: dict[str, Any]) -> str:
     """The framework commit the reusable-workflow pins must name (2.7+; older: `commit`)."""
-    return manifest.get("workflow_commit") or manifest["commit"]
+    return str(manifest.get("workflow_commit") or manifest["commit"])
