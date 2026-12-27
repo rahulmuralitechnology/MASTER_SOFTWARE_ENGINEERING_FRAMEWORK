@@ -146,6 +146,7 @@ Setup installs these into `.claude/skills/`. Updates never overwrite a skill you
 | `security-review` | Security-sensitive changes and reviews |
 | `release-readiness` | Deciding whether a version can ship |
 | `ai-feature-evaluation` | Features that use AI models |
+| `independent-verification` | A finished module, tested by a separate verifier agent |
 
 ---
 

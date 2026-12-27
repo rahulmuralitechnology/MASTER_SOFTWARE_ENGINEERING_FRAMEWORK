@@ -117,3 +117,12 @@ For each discovered vulnerability:
 Never suppress security warnings to achieve a passing build.
 
 ---
+
+## 12.7 Audit and access by construction
+
+Make the secure path the only path, so a forgotten check fails loudly instead of silently:
+
+- **Every write is audited or fails.** All database writes go through one audited transaction helper that refuses to commit without an audit record. Events with no write use an explicit emit call.
+- **Audit action names are constants**, `<module>.<entity>.<verb>` (for example `directory.department.deactivate`), declared per module and checked by a test for pattern and uniqueness. They are append-only: never rename or remove one, because stored events refer to it; mark retired ones deprecated.
+- **Before and after values** come from the locking read the update already performs and from the values being written. Store changed fields only, with secrets redacted. Never add a query only for the audit.
+- **Every API operation declares its access** in the API contract (for example `public`, `session`, `module:<m>`, `capability:<c>`). The server refuses to start if any operation lacks one. Deny by default.

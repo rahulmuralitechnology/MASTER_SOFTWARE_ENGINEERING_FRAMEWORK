@@ -72,3 +72,10 @@ For every C3+ schema or data migration, record in `docs/evidence/migrations/<mig
 A migration without a rehearsal record is not release-ready.
 
 ---
+
+## 9.3 Database roles and migration discipline
+
+- **Least-privilege database roles.** The application connects as a role that cannot change schema (no DDL) and, where records are deactivated rather than deleted, cannot `DELETE`. Migrations and bootstrap run as a separate migrator role. Audit storage uses its own writer and reader roles.
+- **Never edit a merged migration.** Add a new one. Each migration cites the rule or requirement IDs it implements.
+- **Every table has a table document** (`docs/05-data-and-integration/tables/<table>.md` or the project's equivalent) with purpose, columns, constraints, relationships, access, retention, an append-only migration history and an append-only changelog. A migration that changes a table is not merged unless the same change updates that document; CI checks this.
+- **Irreversible migrations** record the pre-deployment backup location before they are deployed (Section 9.2).

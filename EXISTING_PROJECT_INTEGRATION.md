@@ -15,7 +15,7 @@ How to connect an **existing** project to the Master Software Engineering Framew
 | Version manifest | `.engineering-framework.json` | Records the framework version and commit the project uses |
 | `framework-version` gate | `engineering-framework/scripts/framework_check.py` | Fails if the manifest, subtree and CI pins disagree |
 | Claude Code instructions | `CLAUDE.md` (framework section appended) | Layered framework loading, no-edit rule, update handling |
-| Claude Code skills | `.claude/skills/` | Step-by-step workflows: `feature-delivery`, `existing-project-audit`, `greenfield-planning`, `autonomous-delivery`, `security-review`, `release-readiness`, `ai-feature-evaluation` |
+| Claude Code skills | `.claude/skills/` | Step-by-step workflows: `feature-delivery`, `existing-project-audit`, `greenfield-planning`, `autonomous-delivery`, `security-review`, `release-readiness`, `ai-feature-evaluation`, `independent-verification` |
 | Update workflow | `.github/workflows/framework-update.yml` | Opens one reviewed pull request when the framework changes |
 | Project CI | Your workflows plus the reusable gates | Regression, quality and security checks, with signed evidence |
 
@@ -59,6 +59,7 @@ The skills in `.claude/skills/` hold the step-by-step workflows that Claude Code
 | `security-review` | Authentication, payments, personal data, infrastructure, and security fixes. |
 | `release-readiness` | Preparing a release or deployment. |
 | `ai-feature-evaluation` | Features that use AI or LLM models. |
+| `independent-verification` | A finished module, tested by a separate verifier agent in its own sandbox. |
 
 Edit them freely for your project. Updates never overwrite a skill you have changed; they report it in the update PR instead.
 

@@ -37,6 +37,13 @@ def test_framework_has_new_subsections() -> None:
         "## 29.6 Feature status in the roadmap",
         "## 44.4 Several AI coding tools",
         "## 44.5 Rules scoped to where they apply",
+        "## 8.1 Generated code, errors and simplicity",
+        "## 9.3 Database roles and migration discipline",
+        "## 10.4 Interaction patterns that are never optional",
+        "## 11.9 Independent verification agent",
+        "## 12.7 Audit and access by construction",
+        "## 17.1 Build journal and daily checkpoint",
+        "## 18.4 One home per fact",
     ):
         assert heading in FRAMEWORK, heading
 
@@ -61,3 +68,12 @@ def test_claude_md_and_skills_carry_the_rules() -> None:
     assert "production-environment.md" in read(
         "templates/skills/release-readiness/SKILL.md"
     )
+
+
+def test_verifier_agent_and_skill() -> None:
+    agent = read("templates/agents/verifier.md")
+    assert agent.startswith("---\nname: verifier\n")
+    assert "Never edits application code" in agent
+    skill = read("templates/skills/independent-verification/SKILL.md")
+    assert "templates/agents/verifier.md" in skill
+    assert "independent-verification" in read("templates/claude/framework-section.md")

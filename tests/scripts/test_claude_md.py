@@ -123,6 +123,7 @@ def test_autonomous_section_routes_every_kind_of_request() -> None:
         "security-review",
         "release-readiness",
         "ai-feature-evaluation",
+        "independent-verification",
     ):
         assert skill in body, skill
     assert "At the start of every session" in body

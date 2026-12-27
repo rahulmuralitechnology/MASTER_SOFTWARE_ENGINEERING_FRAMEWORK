@@ -30,6 +30,7 @@ Turn rules into automated gates wherever practical. A rule that can be checked b
 - Required reviews per change class.
 - Signed commits where the organization requires them.
 - CODEOWNERS for security-sensitive paths.
+- **One way into the production branch.** Work lands on an integration branch (for example `staging`, which deploys the staging environment). The production branch accepts only a pull request from that branch, enforced by a CI check on the source branch. Where hosted branch protection is unavailable, a versioned pre-push hook (installed by a setup script in every clone) blocks direct pushes. If merging deploys to production, open and merge that pull request only on the owner's instruction.
 
 ## 30.3 Policy as code
 

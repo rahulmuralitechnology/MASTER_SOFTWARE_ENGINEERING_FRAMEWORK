@@ -29,6 +29,7 @@ Place detailed, task-specific procedures in `.claude/skills/<skill-name>/SKILL.m
 - `security-review` – threat model, OWASP checks, exception handling.
 - `release-readiness` – Sections 21, 29.4, 29.5 and 36.
 - `ai-feature-evaluation` – Section 33 checks.
+- `independent-verification` – Section 11.9: a separate verifier agent tests a finished module in its own sandbox and never edits app code (agent template `templates/agents/verifier.md`).
 
 ## 44.3 Keep instructions current
 

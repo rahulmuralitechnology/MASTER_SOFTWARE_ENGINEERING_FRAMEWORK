@@ -46,3 +46,11 @@ When work reveals a feature, flow or operational scenario that exists but is und
 ## 18.3 No secrets in documentation
 
 Never write passwords, tokens, keys or recovery codes into any tracked file, documentation included. Record only where the secret is kept (for example "password manager entry `app-backup-key`").
+
+## 18.4 One home per fact
+
+- **Every fact has exactly one home; everywhere else cites it by ID and links to it.** Requirements live in the requirements set and are cited, never restated. A column is defined in its table document, not in the architecture document. Decisions live in ADRs.
+- **Stable fact IDs** inside documents: `<PREFIX>-<TYPE><n>` (`R` rule, `D` decision, `E` effect, `M` migration, `C` change, `S` rollback step). IDs are never reused; a retired fact keeps its ID, marked retired.
+- **Documents carry frontmatter** (`id`, `kind`, `title`, `status`, `part_of`) and may declare a closed set of edges (`depends_on`, `affects`, `triggers`, `consumes`), pointing outward only, so tooling can build the document graph and find what a change touches.
+- **Every documentation folder has an index**, one row per file, newest first where dated. Create a document only when there is something real to record.
+- **Writing style:** plain English, sentence case, IDs, code, paths and values in code format, tables for structured facts, no marketing tone.

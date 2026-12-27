@@ -62,3 +62,15 @@ Accessibility and test stability come from the same markup:
 - Prefer plain, action-oriented primary labels. Keep the professional or legal term where it carries meaning (statutory report names, tax terms), with a one-line plain explanation beneath or in a tooltip. Never change legal or accounting meaning to simplify a label.
 - Explain every status in words (for example "Confirmed — posted to accounts") and say what happens after each confirming action.
 - Periodically audit for duplicate screens, duplicate navigation entries, repeated fields, redundant selections (a value that can be derived, such as the client of a selected project) and conflicting terms, and consolidate them. Keep existing routes and permissions working while consolidating.
+
+## 10.4 Interaction patterns that are never optional
+
+- **Design reference first.** Where a mock or prototype exists, read all of it (every state, not only the default view) before building the screen, and match its regions, controls, states, copy and behaviour. The project's component library and theme still apply; the mock is the behaviour reference, not the CSS. Anything left out is named in the report with its reason.
+- **Views survive navigation.** Every list, hub and tabbed page keeps its view state (tab, filters, search, sort, page, page size) in the URL, with defaults left out and bad values falling back to defaults. Opening a record and going back returns to exactly the same list.
+- **Unsaved changes are never lost silently.** Every form with unsaved edits guards every way out (tab switch, link, back button, browser close or reload) with one shared confirmation dialog.
+- **Never a blank screen.** A global error boundary shows a fallback with a way home; a page crash keeps the shell usable. An expired session clears cached data and returns to sign-in.
+- **Destructive actions look destructive.** Delete, remove, revoke and deactivate use one danger style and confirm with a danger-coloured button that names the action.
+- **Sensible defaults.** A choice with one real option starts selected, and a pre-selection is not an unsaved edit. Filters for records that can be inactive default to active.
+- **Dates and times through shared pickers and one formatter.** Never a native date or time input or a free-text field for these values. Store and transmit a canonical format; display in the format users agreed (for example 12-hour with AM/PM) everywhere, including exports and messages.
+- **Motion and touch.** Motion is brief and turned off under reduced-motion settings; attention effects are rare and paired with a visible count. Touch targets are at least 44 px, through an invisible hit area if the control looks smaller.
+- **Exceptions are dated and named.** A deliberate exception to a UI rule is written next to the rule with its date and scope (for example "decided 21 Oct 2026: only the patient record"), so no one "fixes" it later.

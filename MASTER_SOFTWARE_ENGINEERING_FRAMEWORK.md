@@ -464,6 +464,13 @@ Avoid unnecessary refactoring and overengineering.
 
 ---
 
+## 8.1 Generated code, errors and simplicity
+
+- **Generated code is never edited by hand.** Folders generated from a contract (API clients and servers from OpenAPI, typed queries from SQL, schema types) are marked as generated. After changing the contract, run the generator and commit the contract and the output together. CI regenerates and fails if the result differs.
+- **Errors are values, not control flow.** Return typed application errors; anything else becomes a logged 500 with no internal detail to the user. Never use panics or exceptions for expected outcomes. Start background work only through one wrapper that recovers and logs failures.
+- **No debug logging in source.** Lint forbids `console.log`-style debug output; only warnings and errors remain, and production builds strip debug output. Logs go to stdout plus a rotated file with a stated retention.
+- **No ghost code.** Add folders, apps, services and configuration only when a requirement needs them; scaffold an area from its checklist when its trigger is reached. Add no layer, store or abstraction until a second real use needs it.
+
 # SECTION 9 — DATABASE, DATA AND API ENGINEERING
 
 Create:
@@ -537,6 +544,13 @@ A migration without a rehearsal record is not release-ready.
 
 ---
 
+## 9.3 Database roles and migration discipline
+
+- **Least-privilege database roles.** The application connects as a role that cannot change schema (no DDL) and, where records are deactivated rather than deleted, cannot `DELETE`. Migrations and bootstrap run as a separate migrator role. Audit storage uses its own writer and reader roles.
+- **Never edit a merged migration.** Add a new one. Each migration cites the rule or requirement IDs it implements.
+- **Every table has a table document** (`docs/05-data-and-integration/tables/<table>.md` or the project's equivalent) with purpose, columns, constraints, relationships, access, retention, an append-only migration history and an append-only changelog. A migration that changes a table is not merged unless the same change updates that document; CI checks this.
+- **Irreversible migrations** record the pre-deployment backup location before they are deployed (Section 9.2).
+
 # SECTION 10 — USER INTERFACE AND USER EXPERIENCE
 
 Follow human-centred design principles.
@@ -599,6 +613,18 @@ Accessibility and test stability come from the same markup:
 - Prefer plain, action-oriented primary labels. Keep the professional or legal term where it carries meaning (statutory report names, tax terms), with a one-line plain explanation beneath or in a tooltip. Never change legal or accounting meaning to simplify a label.
 - Explain every status in words (for example "Confirmed — posted to accounts") and say what happens after each confirming action.
 - Periodically audit for duplicate screens, duplicate navigation entries, repeated fields, redundant selections (a value that can be derived, such as the client of a selected project) and conflicting terms, and consolidate them. Keep existing routes and permissions working while consolidating.
+
+## 10.4 Interaction patterns that are never optional
+
+- **Design reference first.** Where a mock or prototype exists, read all of it (every state, not only the default view) before building the screen, and match its regions, controls, states, copy and behaviour. The project's component library and theme still apply; the mock is the behaviour reference, not the CSS. Anything left out is named in the report with its reason.
+- **Views survive navigation.** Every list, hub and tabbed page keeps its view state (tab, filters, search, sort, page, page size) in the URL, with defaults left out and bad values falling back to defaults. Opening a record and going back returns to exactly the same list.
+- **Unsaved changes are never lost silently.** Every form with unsaved edits guards every way out (tab switch, link, back button, browser close or reload) with one shared confirmation dialog.
+- **Never a blank screen.** A global error boundary shows a fallback with a way home; a page crash keeps the shell usable. An expired session clears cached data and returns to sign-in.
+- **Destructive actions look destructive.** Delete, remove, revoke and deactivate use one danger style and confirm with a danger-coloured button that names the action.
+- **Sensible defaults.** A choice with one real option starts selected, and a pre-selection is not an unsaved edit. Filters for records that can be inactive default to active.
+- **Dates and times through shared pickers and one formatter.** Never a native date or time input or a free-text field for these values. Store and transmit a canonical format; display in the format users agreed (for example 12-hour with AM/PM) everywhere, including exports and messages.
+- **Motion and touch.** Motion is brief and turned off under reduced-motion settings; attention effects are rare and paired with a visible count. Touch targets are at least 44 px, through an invisible hit area if the control looks smaller.
+- **Exceptions are dated and named.** A deliberate exception to a UI rule is written next to the rule with its date and scope (for example "decided 21 Oct 2026: only the patient record"), so no one "fixes" it later.
 
 # SECTION 11 — MANDATORY QUALITY ASSURANCE AND SOFTWARE TESTING
 
@@ -811,6 +837,16 @@ Never:
 
 ---
 
+## 11.9 Independent verification agent
+
+For each completed module (server, client and its own tests green), a separate test agent verifies it without having seen the build. Template: `templates/agents/verifier.md`; skill: `independent-verification`.
+
+1. The builder writes `verification/<module>/requirements.md`: everything that was actually built (screens with every state and control, endpoints with limits and errors, rules and where each is enforced, audit actions, known gaps). The verifier tests exactly this file, so it is the honest description of the module.
+2. The verifier runs in its own sandbox (its own database and ports), writes an API suite (every endpoint in every state, plus access-control and common vulnerability checks) and end-to-end journeys, runs them and returns a report in `verification/<module>/reports/<run>/`.
+3. The verifier never edits application code. The builder fixes defects and asks for a re-run.
+4. Any change to a module's behaviour updates its `requirements.md` and changelog in the same change, and re-runs the module **and every cross-module flow that lists it**. Before a release, run every flow.
+5. Commit the verification files and the run-history summary; large run folders stay out of the repository.
+
 # SECTION 12 — APPLICATION SECURITY AND SECURE SDLC
 
 Security is mandatory throughout development.
@@ -928,6 +964,15 @@ For each discovered vulnerability:
 Never suppress security warnings to achieve a passing build.
 
 ---
+
+## 12.7 Audit and access by construction
+
+Make the secure path the only path, so a forgotten check fails loudly instead of silently:
+
+- **Every write is audited or fails.** All database writes go through one audited transaction helper that refuses to commit without an audit record. Events with no write use an explicit emit call.
+- **Audit action names are constants**, `<module>.<entity>.<verb>` (for example `directory.department.deactivate`), declared per module and checked by a test for pattern and uniqueness. They are append-only: never rename or remove one, because stored events refer to it; mark retired ones deprecated.
+- **Before and after values** come from the locking read the update already performs and from the values being written. Store changed fields only, with secrets redacted. Never add a query only for the audit.
+- **Every API operation declares its access** in the API contract (for example `public`, `session`, `module:<m>`, `capability:<c>`). The server refuses to start if any operation lacks one. Deny by default.
 
 # SECTION 13 — THIRD-PARTY DEPENDENCIES AND SOFTWARE SUPPLY CHAIN
 
@@ -1181,6 +1226,11 @@ Do not force-push, delete branches or reset shared work without approval.
 
 ---
 
+## 17.1 Build journal and daily checkpoint
+
+- **Build journal.** Every push to a shared branch produces a generated `builds/<version>.md` (from the ship script, not by hand): commit, scope, migrations each marked reversible or irreversible, deployment steps, verification, numbered rollback steps with the target build, and a `result` (`pending`, `ok`, `rolled_back`, `failed`) filled in after deployment. A rolled-back build keeps its file; the next build's rollback target points to the last good build. Each push bumps a pre-release build number (`1.4.0-dev.7`); only a release sets `X.Y.Z`.
+- **Daily checkpoint.** At the end of a working day, or when asked, write `checkpoint/<YYYY-MM-DD>.md`: summary, done (linked), decisions, state at end of day (branch, last commit, what runs, what is broken), next, and blockers. A closed day is not edited; corrections go in the next one. A new session reads the latest checkpoint first instead of re-exploring the repository.
+
 # SECTION 18 — DOCUMENTATION AND KNOWLEDGE MANAGEMENT
 
 Documentation is part of the implementation, not an optional activity.
@@ -1227,6 +1277,14 @@ When work reveals a feature, flow or operational scenario that exists but is und
 ## 18.3 No secrets in documentation
 
 Never write passwords, tokens, keys or recovery codes into any tracked file, documentation included. Record only where the secret is kept (for example "password manager entry `app-backup-key`").
+
+## 18.4 One home per fact
+
+- **Every fact has exactly one home; everywhere else cites it by ID and links to it.** Requirements live in the requirements set and are cited, never restated. A column is defined in its table document, not in the architecture document. Decisions live in ADRs.
+- **Stable fact IDs** inside documents: `<PREFIX>-<TYPE><n>` (`R` rule, `D` decision, `E` effect, `M` migration, `C` change, `S` rollback step). IDs are never reused; a retired fact keeps its ID, marked retired.
+- **Documents carry frontmatter** (`id`, `kind`, `title`, `status`, `part_of`) and may declare a closed set of edges (`depends_on`, `affects`, `triggers`, `consumes`), pointing outward only, so tooling can build the document graph and find what a change touches.
+- **Every documentation folder has an index**, one row per file, newest first where dated. Create a document only when there is something real to record.
+- **Writing style:** plain English, sentence case, IDs, code, paths and values in code format, tables for structured facts, no marketing tone.
 
 # SECTION 19 — LEGAL, REGULATORY AND COMPLIANCE MANAGEMENT
 
@@ -1861,6 +1919,7 @@ Turn rules into automated gates wherever practical. A rule that can be checked b
 - Required reviews per change class.
 - Signed commits where the organization requires them.
 - CODEOWNERS for security-sensitive paths.
+- **One way into the production branch.** Work lands on an integration branch (for example `staging`, which deploys the staging environment). The production branch accepts only a pull request from that branch, enforced by a CI check on the source branch. Where hosted branch protection is unavailable, a versioned pre-push hook (installed by a setup script in every clone) blocks direct pushes. If merging deploys to production, open and merge that pull request only on the owner's instruction.
 
 ## 30.3 Policy as code
 
@@ -2326,6 +2385,7 @@ Place detailed, task-specific procedures in `.claude/skills/<skill-name>/SKILL.m
 - `security-review` – threat model, OWASP checks, exception handling.
 - `release-readiness` – Sections 21, 29.4, 29.5 and 36.
 - `ai-feature-evaluation` – Section 33 checks.
+- `independent-verification` – Section 11.9: a separate verifier agent tests a finished module in its own sandbox and never edits app code (agent template `templates/agents/verifier.md`).
 
 ## 44.3 Keep instructions current
 
