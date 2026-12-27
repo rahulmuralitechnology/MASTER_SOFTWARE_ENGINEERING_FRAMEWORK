@@ -464,6 +464,13 @@ Avoid unnecessary refactoring and overengineering.
 
 ---
 
+## 8.1 Generated code, errors and simplicity
+
+- **Generated code is never edited by hand.** Folders generated from a contract (API clients and servers from OpenAPI, typed queries from SQL, schema types) are marked as generated. After changing the contract, run the generator and commit the contract and the output together. CI regenerates and fails if the result differs.
+- **Errors are values, not control flow.** Return typed application errors; anything else becomes a logged 500 with no internal detail to the user. Never use panics or exceptions for expected outcomes. Start background work only through one wrapper that recovers and logs failures.
+- **No debug logging in source.** Lint forbids `console.log`-style debug output; only warnings and errors remain, and production builds strip debug output. Logs go to stdout plus a rotated file with a stated retention.
+- **No ghost code.** Add folders, apps, services and configuration only when a requirement needs them; scaffold an area from its checklist when its trigger is reached. Add no layer, store or abstraction until a second real use needs it.
+
 # SECTION 9 — DATABASE, DATA AND API ENGINEERING
 
 Create:
@@ -496,6 +503,8 @@ Database requirements:
 - Data integrity.
 - Data privacy.
 - Retention and deletion.
+- Money stored as integers in the currency's minor unit (paise, cents) with the currency recorded; never floating point. Rounding rules are explicit and tested. Display goes through one shared formatter.
+- Dates and times stored in UTC with the business time zone and fiscal calendar recorded where they matter (for example an April–March financial year).
 
 API requirements:
 
@@ -534,6 +543,24 @@ For every C3+ schema or data migration, record in `docs/evidence/migrations/<mig
 A migration without a rehearsal record is not release-ready.
 
 ---
+
+## 9.4 API contract and conventions
+
+- **Contract first.** The API contract (for example `api/openapi.yaml`) is written or changed before the code; server stubs and the typed client are generated from it (Section 8.1).
+- Keep one conventions document (`docs/05-data-and-integration/api-conventions.md`) that every endpoint follows:
+  - one response shape for success and for lists;
+  - errors as Problem Details (RFC 9457) with a stable `type` or code, a human `title` and `detail`, and per-field validation errors that the client maps to form fields;
+  - a status-code table (which codes the API returns, and when);
+  - naming for paths, fields and enums;
+  - pagination with a maximum page size;
+  - **optimistic concurrency**: updates carry the record's version (`If-Match` or a `version` field), the server checks it in the locking read, and a stale write returns 409 or 412 instead of silently overwriting.
+
+## 9.3 Database roles and migration discipline
+
+- **Least-privilege database roles.** The application connects as a role that cannot change schema (no DDL) and, where records are deactivated rather than deleted, cannot `DELETE`. Migrations and bootstrap run as a separate migrator role. Audit storage uses its own writer and reader roles.
+- **Never edit a merged migration.** Add a new one. Each migration cites the rule or requirement IDs it implements.
+- **Every table has a table document** (`docs/05-data-and-integration/tables/<table>.md` or the project's equivalent) with purpose, columns, constraints, relationships, access, retention, an append-only migration history and an append-only changelog. A migration that changes a table is not merged unless the same change updates that document; CI checks this.
+- **Irreversible migrations** record the pre-deployment backup location before they are deployed (Section 9.2).
 
 # SECTION 10 — USER INTERFACE AND USER EXPERIENCE
 
@@ -574,6 +601,41 @@ Test actual user journeys rather than only individual UI components.
 Do not sacrifice usability or accessibility for visual appearance.
 
 ---
+
+## 10.1 One design system
+
+- Pick one UI component library and one shared theme per product, recorded as an ADR. Every screen, on every platform the product ships (web, desktop, mobile), is built from it.
+- Do not hand-roll inputs, buttons, dialogs, tables or menus from raw elements when the library provides them. Do not mix styling systems (for example a component library plus a utility-CSS framework) without an ADR.
+- Colours, typography, spacing and shape come from theme tokens. Add a token to the theme instead of hard-coding a value.
+- Shared components live in one package or folder and are exported from one entry point. Record both paths in `design-system.md` and CLAUDE.md. Every app renders inside the one theme provider (with the library's CSS baseline).
+- Use the library's own advanced components where the product needs them: its data grid for registers, ledgers and reports; its date and time pickers configured with the project locale (for example `en-IN`). Do not build a second grid or picker.
+- Formatting of money, dates, numbers and units goes through shared formatters (Section 9, Section 39). Amount columns are right-aligned.
+
+## 10.2 Accessible by construction, testable by role
+
+Accessibility and test stability come from the same markup:
+
+- Every input has a visible label; every icon-only button has an accessible name; each page has exactly one `h1`.
+- E2E tests locate elements by role and accessible name (for example `getByRole('button', { name: 'Save' })`), not by CSS classes or DOM position. A test that cannot find an element by role is an accessibility defect, not a reason to add a test-only selector.
+
+## 10.3 Plain-language terminology
+
+- Keep a glossary in `docs/06-ui-ux/design-system.md`: one term per concept, used on every surface (navigation, titles, tabs, buttons, form labels, table headers, filters, statuses, empty states, tooltips, notifications, reports).
+- Prefer plain, action-oriented primary labels. Keep the professional or legal term where it carries meaning (statutory report names, tax terms), with a one-line plain explanation beneath or in a tooltip. Never change legal or accounting meaning to simplify a label.
+- Explain every status in words (for example "Confirmed — posted to accounts") and say what happens after each confirming action.
+- Periodically audit for duplicate screens, duplicate navigation entries, repeated fields, redundant selections (a value that can be derived, such as the client of a selected project) and conflicting terms, and consolidate them. Keep existing routes and permissions working while consolidating.
+
+## 10.4 Interaction patterns that are never optional
+
+- **Design reference first.** Where a mock or prototype exists, read all of it (every state, not only the default view) before building the screen, and match its regions, controls, states, copy and behaviour. The project's component library and theme still apply; the mock is the behaviour reference, not the CSS. Anything left out is named in the report with its reason.
+- **Views survive navigation.** Every list, hub and tabbed page keeps its view state (tab, filters, search, sort, page, page size) in the URL, with defaults left out and bad values falling back to defaults. Opening a record and going back returns to exactly the same list.
+- **Unsaved changes are never lost silently.** Every form with unsaved edits guards every way out (tab switch, link, back button, browser close or reload) with one shared confirmation dialog.
+- **Never a blank screen.** A global error boundary shows a fallback with a way home; a page crash keeps the shell usable. An expired session clears cached data and returns to sign-in.
+- **Destructive actions look destructive.** Delete, remove, revoke and deactivate use one danger style and confirm with a danger-coloured button that names the action.
+- **Sensible defaults.** A choice with one real option starts selected, and a pre-selection is not an unsaved edit. Filters for records that can be inactive default to active.
+- **Dates and times through shared pickers and one formatter.** Never a native date or time input or a free-text field for these values. Store and transmit a canonical format; display in the format users agreed (for example 12-hour with AM/PM) everywhere, including exports and messages.
+- **Motion and touch.** Motion is brief and turned off under reduced-motion settings; attention effects are rare and paired with a visible count. Touch targets are at least 44 px, through an invisible hit area if the control looks smaller.
+- **Exceptions are dated and named.** A deliberate exception to a UI rule is written next to the rule with its date and scope (for example "decided 21 Oct 2026: only the patient record"), so no one "fixes" it later.
 
 # SECTION 11 — MANDATORY QUALITY ASSURANCE AND SOFTWARE TESTING
 
@@ -786,6 +848,16 @@ Never:
 
 ---
 
+## 11.9 Independent verification agent
+
+For each completed module (server, client and its own tests green), a separate test agent verifies it without having seen the build. Template: `templates/agents/verifier.md`; skill: `independent-verification`.
+
+1. The builder writes `verification/<module>/requirements.md`: everything that was actually built (screens with every state and control, endpoints with limits and errors, rules and where each is enforced, audit actions, known gaps). The verifier tests exactly this file, so it is the honest description of the module.
+2. The verifier runs in its own sandbox (its own database and ports), writes an API suite (every endpoint in every state, plus access-control and common vulnerability checks) and end-to-end journeys, runs them and returns a report in `verification/<module>/reports/<run>/`.
+3. The verifier never edits application code. The builder fixes defects and asks for a re-run.
+4. Any change to a module's behaviour updates its `requirements.md` and changelog in the same change, and re-runs the module **and every cross-module flow that lists it**. Before a release, run every flow.
+5. Commit the verification files and the run-history summary; large run folders stay out of the repository.
+
 # SECTION 12 — APPLICATION SECURITY AND SECURE SDLC
 
 Security is mandatory throughout development.
@@ -903,6 +975,16 @@ For each discovered vulnerability:
 Never suppress security warnings to achieve a passing build.
 
 ---
+
+## 12.7 Audit and access by construction
+
+Make the secure path the only path, so a forgotten check fails loudly instead of silently:
+
+- **Every write is audited or fails.** All database writes go through one audited transaction helper that refuses to commit without an audit record. Events with no write use an explicit emit call.
+- **Audit action names are constants**, `<module>.<entity>.<verb>` (for example `directory.department.deactivate`), declared per module and checked by a test for pattern and uniqueness. They are append-only: never rename or remove one, because stored events refer to it; mark retired ones deprecated.
+- **Before and after values** come from the locking read the update already performs and from the values being written. Store changed fields only, with secrets redacted. Never add a query only for the audit.
+- **Audit lives apart from the application data**, in its own database or schema with its own writer and reader roles. The application can append audit records but cannot change or delete them.
+- **Every API operation declares its access** in the API contract (for example `public`, `session`, `module:<m>`, `capability:<c>`). The server refuses to start if any operation lacks one. Deny by default.
 
 # SECTION 13 — THIRD-PARTY DEPENDENCIES AND SOFTWARE SUPPLY CHAIN
 
@@ -1156,6 +1238,11 @@ Do not force-push, delete branches or reset shared work without approval.
 
 ---
 
+## 17.1 Build journal and daily checkpoint
+
+- **Build journal.** Every push to a shared branch produces a generated `builds/<version>.md` (from the ship script, not by hand): commit, scope, migrations each marked reversible or irreversible, deployment steps, verification, numbered rollback steps with the target build, and a `result` (`pending`, `ok`, `rolled_back`, `failed`) filled in after deployment. A rolled-back build keeps its file; the next build's rollback target points to the last good build. Each push bumps a pre-release build number (`1.4.0-dev.7`); only a release sets `X.Y.Z`.
+- **Daily checkpoint.** At the end of a working day, or when asked, write `checkpoint/<YYYY-MM-DD>.md`: summary, done (linked), decisions, state at end of day (branch, last commit, what runs, what is broken), next, and blockers. A closed day is not edited; corrections go in the next one. A new session reads the latest checkpoint first instead of re-exploring the repository.
+
 # SECTION 18 — DOCUMENTATION AND KNOWLEDGE MANAGEMENT
 
 Documentation is part of the implementation, not an optional activity.
@@ -1185,6 +1272,43 @@ Ensure documentation matches the actual code.
 Remove outdated instructions only after verifying that they are no longer required.
 
 ---
+
+## 18.1 Documentation map
+
+Keep `docs/documentation-map.md` (template: `templates/docs/documentation-map.md`). It maps each change area (user workflows, roles and permissions, data and migrations, API, CLI and environment variables, backups, deployment, integrations, releases) to the exact documents that must change with it.
+
+- A change in an area updates every mapped document in the same change, committed with the code. Review and CI treat a missing update as an incomplete change.
+- Pure refactors, formatting and test-only changes that alter no behaviour, interface, schema or configuration need no documentation update.
+- Add a row when a new kind of change or a new document appears, and update the docs index when documents are added or renamed.
+- Where a manual is compiled from chapter files, the chapters are the source: edit them and rebuild the compiled manual in the same change. Keep source documentation in version control; do not gitignore documents the map requires to stay in sync, or they cannot be reviewed, restored or checked.
+
+## 18.2 Document what you discover
+
+When work reveals a feature, flow or operational scenario that exists but is undocumented, document it in the same task, even if the task was about something else. If documenting it would block a critical fix, finish the fix first and add the documentation before closing the task. Report which documents were updated.
+
+## 18.3 No secrets in documentation
+
+Never write passwords, tokens, keys or recovery codes into any tracked file, documentation included. Record only where the secret is kept (for example "password manager entry `app-backup-key`").
+
+## 18.4 One home per fact
+
+- **Every fact has exactly one home; everywhere else cites it by ID and links to it.** Requirements live in the requirements set and are cited, never restated. A column is defined in its table document, not in the architecture document. Decisions live in ADRs.
+- **Stable fact IDs** inside documents: `<PREFIX>-<TYPE><n>` (`R` rule, `D` decision, `E` effect, `M` migration, `C` change, `S` rollback step). IDs are never reused; a retired fact keeps its ID, marked retired.
+- **Documents carry frontmatter** (`id`, `kind`, `title`, `status`, `part_of`) and may declare a closed set of edges (`depends_on`, `affects`, `triggers`, `consumes`), pointing outward only, so tooling can build the document graph and find what a change touches.
+- **Every documentation folder has an index**, one row per file, newest first where dated. Create a document only when there is something real to record.
+- **Writing style:** plain English, sentence case, IDs, code, paths and values in code format, tables for structured facts, no marketing tone.
+
+## 18.5 README as the front door
+
+The repository README is short and is the index a person or agent reads first:
+
+- what the system is, in two or three lines, and the main user journeys;
+- **related repositories and their roles**, for example the requirements and mock-screen repository as the functional source of truth, a proof-of-concept repository as prior art only (never copied without review), and this repository as the live application;
+- the stack at a glance, with a link to the architecture document;
+- the repository layout, one line per top-level folder;
+- a documentation index: one row per document family, with its index file and what it holds;
+- how to set up a fresh clone (hooks, environment) and how to push;
+- current status in one line, pointing to the latest checkpoint (Section 17.1) rather than repeating it.
 
 # SECTION 19 — LEGAL, REGULATORY AND COMPLIANCE MANAGEMENT
 
@@ -1318,6 +1442,18 @@ Apply the release and production-deployment Definitions of Done (Sections 29.4 a
 Do not declare a release ready when mandatory release gates have failed.
 
 ---
+
+## 21.1 Production environment card
+
+Every deployed product keeps `docs/15-release/production-environment.md` (template: `templates/docs/production-environment.md`), short enough to read before every deployment. It records:
+
+- **Where production runs:** hosts, paths, ports, slots (for example blue/green), and what owns each port.
+- **Protected state:** data directories, storage, databases, `.env` and keys that must never be overwritten, deleted or re-initialized by a deployment.
+- **Forbidden commands:** commands that look harmless but break production (for example a local `docker compose up` that takes the production port, or running the toolchain from the wrong shell or OS).
+- **The one deployment path:** the single scripted pipeline (and the skill that drives it) that is the only allowed way to deploy, with its health checks and rollback.
+- **After deployment:** the deployed state matches a commit pushed to the shared repository (tag or SHA recorded in the deployment evidence), and the release notes are updated.
+
+Agents read the card before any deployment, never improvise a deployment step outside the documented path, and stop and report if the card and the environment disagree. Production deployment still needs the approval in Section 29.5 (in autonomous mode, Section 45.3).
 
 # SECTION 22 — POST-RELEASE MAINTENANCE AND CONTINUOUS IMPROVEMENT
 
@@ -1729,8 +1865,9 @@ A work item is done only when every applicable item is satisfied **and evidenced
 - Security and privacy impact considered; threat model updated where the attack surface changed.
 - Accessibility checked for UI changes.
 - Feature flag configured where progressive delivery applies (Section 41).
-- Documentation and traceability updated.
+- Documentation and traceability updated, including every document in the documentation map for the change area (Section 18.1).
 - Reviewed and approved.
+- **Done is proven by the feature's own acceptance test.** The test named for the feature exists, covers every acceptance criterion, and passed on every target the feature ships to (for example web and desktop) in the mode the criteria require (for example headed for visual checks), against a production-like build. Unit tests, a different mode, or a related feature's passing test never count.
 
 ## 29.2 Bug fix
 
@@ -1766,6 +1903,16 @@ A work item is done only when every applicable item is satisfied **and evidenced
 
 ---
 
+## 29.6 Feature status in the roadmap
+
+Projects that track features in a human-readable roadmap (`docs/ROADMAP.md`, template: `templates/docs/ROADMAP.md`) follow these rules. Where `docs/plan.yml` exists it stays the source of truth for tasks and the traceability gate stays the source of truth for VERIFIED; the roadmap is the readable view and must agree with them.
+
+- Each feature entry lists: requirement IDs, what to build, what the acceptance test verifies (with worked examples and real numbers where the domain has them), the test path, the targets and one `Status:` line.
+- Status values only: `Not started`, `In progress`, `Completed — YYYY-MM-DD — <test> passed (<targets>)`.
+- Set `In progress` when work starts. Set `Completed` only when Section 29.1 is met; if the acceptance run fails, leave `In progress` and report the failure.
+- Change only the status line of the feature being worked on, then update the progress-summary counts. Never mark a feature completed because a related feature passed.
+- Record agreed cross-cutting decisions (stack, UI library, hosting, ports, offline rules, money and calendar rules) in the roadmap's decision table, each linked to its ADR.
+
 # SECTION 30 — AUTOMATED ENFORCEMENT AND CI/CD POLICY GATES
 
 Turn rules into automated gates wherever practical. A rule that can be checked by a machine should not depend on memory.
@@ -1796,6 +1943,7 @@ Turn rules into automated gates wherever practical. A rule that can be checked b
 - Required reviews per change class.
 - Signed commits where the organization requires them.
 - CODEOWNERS for security-sensitive paths.
+- **One way into the production branch.** Work lands on an integration branch (for example `staging`, which deploys the staging environment). The production branch accepts only a pull request from that branch, enforced by a CI check on the source branch. Where hosted branch protection is unavailable, a versioned pre-push hook (installed by a setup script in every clone) blocks direct pushes. If merging deploys to production, open and merge that pull request only on the owner's instruction.
 
 ## 30.3 Policy as code
 
@@ -2261,12 +2409,26 @@ Place detailed, task-specific procedures in `.claude/skills/<skill-name>/SKILL.m
 - `security-review` – threat model, OWASP checks, exception handling.
 - `release-readiness` – Sections 21, 29.4, 29.5 and 36.
 - `ai-feature-evaluation` – Section 33 checks.
+- `independent-verification` – Section 11.9: a separate verifier agent tests a finished module in its own sandbox and never edits app code (agent template `templates/agents/verifier.md`).
 
 ## 44.3 Keep instructions current
 
 Update `CLAUDE.md` when commands, conventions or architecture change. Remove instructions that no longer apply.
 
 ---
+
+## 44.4 Several AI coding tools
+
+When a project is worked on by more than one AI tool (Claude Code, Cursor, Copilot, Codex), keep one source of rules: `CLAUDE.md`, with `AGENTS.md`, `GEMINI.md` and tool rule files (`.cursor/rules/*.mdc`, `.github/copilot-instructions.md`) as short pointers or generated copies. Each copy names its source at the top. Never let the copies drift: change the source and regenerate or update every copy in the same commit.
+
+## 44.5 Rules scoped to where they apply
+
+A rule that applies only to part of the code loads only there, so it costs no context elsewhere:
+
+- **Claude Code:** put it in a `CLAUDE.md` inside that folder (for example `apps/web/CLAUDE.md` for UI rules, `packages/db/CLAUDE.md` for migration rules). Claude Code reads it when it works on files in that folder. Keep the root `CLAUDE.md` for rules that apply everywhere.
+- **Cursor:** give the rule file `globs` (for example `"**/*.tsx"`) and set `alwaysApply: false` unless it truly applies to every file.
+- Every rule file starts with a one-line description of when it applies, so a tool or a person can decide whether to load it.
+- Product-wide rules (completion, documentation map, production card) stay in the root file.
 
 # SECTION 45 — FINAL INITIALIZATION INSTRUCTIONS
 

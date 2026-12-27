@@ -22,6 +22,7 @@ If the person asks for something urgent, do it first and the checks after.
 | Security work or a security question                                               | `security-review`                                                                            |
 | Release or "is it ready"                                                           | `release-readiness`                                                                          |
 | Features that use AI models                                                        | `ai-feature-evaluation`                                                                      |
+| A module is complete, its behaviour changed, or a release is near                  | `independent-verification`                                                                   |
 | Anything else in the framework (gates, requirements, profiles, approvals, updates) | the matching file in `engineering-framework/prompts/`                                        |
 
 - **Do the whole job.** Write the plan to `docs/`, record decisions in `docs/decisions.md`, then build every phase and step to the end without stopping between them. Ask only when no safe default exists, all questions at once at the start, and keep working on whatever does not depend on the answer.

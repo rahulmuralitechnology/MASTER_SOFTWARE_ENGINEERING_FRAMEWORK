@@ -210,3 +210,13 @@ Never:
 - Claim complete testing based on a small sample.
 
 ---
+
+## 11.9 Independent verification agent
+
+For each completed module (server, client and its own tests green), a separate test agent verifies it without having seen the build. Template: `templates/agents/verifier.md`; skill: `independent-verification`.
+
+1. The builder writes `verification/<module>/requirements.md`: everything that was actually built (screens with every state and control, endpoints with limits and errors, rules and where each is enforced, audit actions, known gaps). The verifier tests exactly this file, so it is the honest description of the module.
+2. The verifier runs in its own sandbox (its own database and ports), writes an API suite (every endpoint in every state, plus access-control and common vulnerability checks) and end-to-end journeys, runs them and returns a report in `verification/<module>/reports/<run>/`.
+3. The verifier never edits application code. The builder fixes defects and asks for a re-run.
+4. Any change to a module's behaviour updates its `requirements.md` and changelog in the same change, and re-runs the module **and every cross-module flow that lists it**. Before a release, run every flow.
+5. Commit the verification files and the run-history summary; large run folders stay out of the repository.

@@ -5,7 +5,7 @@ description: Use when preparing a release or production deployment, or when aske
 
 # Release readiness
 
-Follows framework Sections 21, 27.3, 29.4, 29.5, 35, 36 and 41.
+Follows framework Sections 18.1, 21, 21.1, 27.3, 29.4, 29.5, 35, 36 and 41.
 
 Start with `python3 engineering-framework/scripts/release.py check --version <X> --plan docs/plan.yml --out docs/releases/<X>-readiness.md` in CI. It checks the evidence and writes the record, and it reports NOT READY with every blocking reason. Then complete the items it cannot check.
 
@@ -15,6 +15,8 @@ Start with `python3 engineering-framework/scripts/release.py check --version <X>
 
 - [ ] Every requirement in scope is VERIFIED, or WAIVED with an approved, unexpired waiver (traceability report generated). No PARTIAL at high or critical risk.
 - [ ] UAT or acceptance criteria signed off.
+- [ ] Every roadmap feature in scope is `Completed` with its own acceptance test passed on every target (Section 29.6), and the roadmap agrees with the traceability report.
+- [ ] Documentation map rows for every change area in the release are updated (Section 18.1).
 
 **Technical**
 
@@ -39,6 +41,7 @@ Start with `python3 engineering-framework/scripts/release.py check --version <X>
 
 **Operational**
 
+- [ ] `docs/15-release/production-environment.md` read before deploying; deployment run only through its single pipeline; protected state untouched; deployed commit pushed and its SHA recorded (Section 21.1).
 - [ ] Deployment authorized by: <name>.
 - [ ] Rollout plan defined (canary/percentage/blue-green) with abort criteria based on SLIs.
 - [ ] Rollback verified for this release.

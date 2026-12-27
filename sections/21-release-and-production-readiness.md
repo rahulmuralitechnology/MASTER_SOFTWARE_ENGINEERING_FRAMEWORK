@@ -51,3 +51,15 @@ Apply the release and production-deployment Definitions of Done (Sections 29.4 a
 Do not declare a release ready when mandatory release gates have failed.
 
 ---
+
+## 21.1 Production environment card
+
+Every deployed product keeps `docs/15-release/production-environment.md` (template: `templates/docs/production-environment.md`), short enough to read before every deployment. It records:
+
+- **Where production runs:** hosts, paths, ports, slots (for example blue/green), and what owns each port.
+- **Protected state:** data directories, storage, databases, `.env` and keys that must never be overwritten, deleted or re-initialized by a deployment.
+- **Forbidden commands:** commands that look harmless but break production (for example a local `docker compose up` that takes the production port, or running the toolchain from the wrong shell or OS).
+- **The one deployment path:** the single scripted pipeline (and the skill that drives it) that is the only allowed way to deploy, with its health checks and rollback.
+- **After deployment:** the deployed state matches a commit pushed to the shared repository (tag or SHA recorded in the deployment evidence), and the release notes are updated.
+
+Agents read the card before any deployment, never improvise a deployment step outside the documented path, and stop and report if the card and the environment disagree. Production deployment still needs the approval in Section 29.5 (in autonomous mode, Section 45.3).

@@ -5,6 +5,26 @@ All notable changes to this framework are documented here. This project follows 
 ## [Unreleased]
 
 ### Added
+- **Delivery practices** (from a production project's agent rules):
+  - Section 29.1: a feature is done only when its own acceptance test passed on every target it ships to, in the required mode, against a production-like build. Unit tests, another mode or a related feature's test never count.
+  - Section 29.6 and `templates/docs/ROADMAP.md`: an optional readable roadmap with strict status lines, a progress summary and an agreed-decisions table linked to ADRs. `docs/plan.yml` and the traceability gate stay the source of truth.
+  - Sections 18.1–18.3 and `templates/docs/documentation-map.md`: a change-area → documents map updated in the same commit, document-what-you-discover, and no secrets in documentation.
+  - Section 21.1 and `templates/docs/production-environment.md`: the production environment card (hosts and ports, protected state, forbidden commands, the one deployment path, push the deployed commit).
+  - Sections 10.1–10.3: one design system with theme tokens, accessible-by-construction markup that tests locate by role and name, and a plain-language terminology standard that keeps statutory terms.
+  - Section 9: money in integer minor units with one shared formatter; UTC times with the business time zone and fiscal calendar.
+  - Section 44.4: one source of agent rules when several AI coding tools are used (`AGENTS.md`, `GEMINI.md`, `.cursor/rules/`).
+  - Section 44.5: rules scoped to where they apply (folder `CLAUDE.md` files, Cursor `globs`), so UI or migration rules cost no context elsewhere.
+  - Sections 10.1 and 18.1 additions: one theme provider, the library's data grid and locale-aware date pickers; compiled manuals rebuilt from their chapters in the same change, and synced documentation kept in version control.
+  - **Independent verification** (Section 11.9): new `independent-verification` skill and `templates/agents/verifier.md`. A separate verifier agent tests a finished module from a description of what was built, in its own sandbox, writes API and end-to-end suites, and never edits app code. Changes re-run the module and every cross-module flow that lists it.
+  - Section 12.7: audit and access by construction: writes fail without an audit record, append-only audit action constants, before/after from the existing locking read, and every API operation declares its access or the server refuses to start.
+  - Sections 8.1 and 9.3: generated code never edited by hand (CI regenerates and diffs), errors as values, no debug logging, no ghost code; least-privilege database roles, never edit a merged migration, a table document per table updated with every migration.
+  - Section 10.4: interaction patterns: read the full design reference and name omissions, view state in the URL, unsaved-changes guard, never a blank screen, one danger style, shared date and time pickers, motion and touch rules, dated exceptions.
+  - Section 17.1: generated per-push build journal with rollback target and result; daily checkpoint that a new session reads first.
+  - Section 18.4: one home per fact, stable fact IDs, document frontmatter with a closed set of edges, folder indexes.
+  - Section 9.4: contract-first API and one conventions document (response shape, RFC 9457 Problem Details with field errors, status codes, naming, pagination, optimistic concurrency with 409/412). Section 12.7: audit kept in its own database or schema, append-only for the application.
+  - Section 18.5: the README as the front door (related repositories and their roles, layout, documentation index, fresh-clone setup, status pointing to the latest checkpoint).
+  - Section 30.2: one way into the production branch, enforced by CI and a versioned pre-push hook where hosted protection is unavailable.
+  - The generated `CLAUDE.md` framework section gains short "Delivery rules"; `feature-delivery` and `release-readiness` skills apply them.
 - **Token budget for Claude Code.** The generated framework section of `CLAUDE.md` gains a "Token budget" block: start from the Code map, search narrowly, read large files in parts, run quiet single-file tests and the full suite only before commit, cap long output, never re-read unchanged files, read the framework by section, delegate wide searches to a subagent, and keep replies short. It reaches connected projects on their next framework update.
 - **Code map** section in the `CLAUDE.md` template (`<code map>`), filled by step 6 of `CLAUDE_CODE_SETUP_PROMPT.md`, so Claude opens the right files instead of exploring. The Commands section now asks for quiet single-file and full-suite test commands.
 - **Framework split into sections.** `scripts/split_framework.py` writes `sections/NN-slug.md` for each framework section plus `sections/INDEX.md` (with approximate token counts), generated from `MASTER_SOFTWARE_ENGINEERING_FRAMEWORK.md`, which stays the source of truth. A test fails when `sections/` is out of date. `CLAUDE.md` now points Claude at the section files, so a rule lookup costs about 0.2–2k tokens instead of about 25k for the whole framework.

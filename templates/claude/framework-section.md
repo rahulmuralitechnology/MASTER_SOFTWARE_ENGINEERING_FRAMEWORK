@@ -10,7 +10,18 @@ This project follows the Master Software Engineering Framework, vendored at `eng
 - **New project, audit or major change:** the full framework, starting at Section 0.
 - **Standards questions:** `engineering-framework/STANDARDS_REGISTER.md`. Cite only editions marked Verified there.
 - **CI and evidence:** `engineering-framework/templates/github/README.md`.
-- **Skills:** `.claude/skills/` holds the step-by-step workflows (`feature-delivery`, `existing-project-audit`, `greenfield-planning`, `autonomous-delivery`, `security-review`, `release-readiness`, `ai-feature-evaluation`). Use the matching skill for each task.
+- **Skills:** `.claude/skills/` holds the step-by-step workflows (`feature-delivery`, `existing-project-audit`, `greenfield-planning`, `autonomous-delivery`, `security-review`, `release-readiness`, `ai-feature-evaluation`, `independent-verification`). Use the matching skill for each task.
+
+### Delivery rules (framework Sections 10, 18, 21.1, 29)
+
+1. **Done means the feature's own acceptance test passed** on every target it ships to, in the required mode (for example headed), against a production-like build. Unit tests, another mode or a related feature's test never count. If `docs/ROADMAP.md` exists, set the feature `In progress` when you start, `Completed — date — test passed (targets)` only after that run, and change no other feature's status.
+2. **Docs move with code.** If `docs/documentation-map.md` exists, update every document mapped to the change area in the same commit. Document any undocumented behaviour you discover in the same task. Never write secrets into tracked files; record where they are kept.
+3. **Deploy only by the card.** If `docs/15-release/production-environment.md` exists, read it before any deployment, use only its deployment path, never touch its protected state, and push the deployed commit afterwards.
+4. **One design system, labelled for tests.** Build UI only from the project's component library and theme tokens. Every input has a label, icon buttons have an accessible name, one `h1` per page; tests find elements by role and name.
+5. **The builder never grades itself.** When a module is complete or its behaviour changes, use the `independent-verification` skill: describe what was built, hand off to a fresh verifier agent, fix what it finds.
+6. **Secure path by construction.** Never edit generated code or a merged migration; update the table document with every migration; route every write through the audited helper and give every API operation a declared access level (framework Sections 8.1, 9.3, 12.7).
+7. **Start from the latest checkpoint.** If `checkpoint/` exists, read the newest file before exploring; write today's at the end of the day or when asked (Section 17.1).
+8. **One source of agent rules.** If `AGENTS.md`, `GEMINI.md` or `.cursor/rules/` exist, they mirror this file; update them in the same commit. Rules for one part of the code go in a `CLAUDE.md` in that folder, not here (framework Section 44.5).
 
 ### Token budget (applies to every task)
 

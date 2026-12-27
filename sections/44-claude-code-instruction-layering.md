@@ -29,9 +29,23 @@ Place detailed, task-specific procedures in `.claude/skills/<skill-name>/SKILL.m
 - `security-review` – threat model, OWASP checks, exception handling.
 - `release-readiness` – Sections 21, 29.4, 29.5 and 36.
 - `ai-feature-evaluation` – Section 33 checks.
+- `independent-verification` – Section 11.9: a separate verifier agent tests a finished module in its own sandbox and never edits app code (agent template `templates/agents/verifier.md`).
 
 ## 44.3 Keep instructions current
 
 Update `CLAUDE.md` when commands, conventions or architecture change. Remove instructions that no longer apply.
 
 ---
+
+## 44.4 Several AI coding tools
+
+When a project is worked on by more than one AI tool (Claude Code, Cursor, Copilot, Codex), keep one source of rules: `CLAUDE.md`, with `AGENTS.md`, `GEMINI.md` and tool rule files (`.cursor/rules/*.mdc`, `.github/copilot-instructions.md`) as short pointers or generated copies. Each copy names its source at the top. Never let the copies drift: change the source and regenerate or update every copy in the same commit.
+
+## 44.5 Rules scoped to where they apply
+
+A rule that applies only to part of the code loads only there, so it costs no context elsewhere:
+
+- **Claude Code:** put it in a `CLAUDE.md` inside that folder (for example `apps/web/CLAUDE.md` for UI rules, `packages/db/CLAUDE.md` for migration rules). Claude Code reads it when it works on files in that folder. Keep the root `CLAUDE.md` for rules that apply everywhere.
+- **Cursor:** give the rule file `globs` (for example `"**/*.tsx"`) and set `alwaysApply: false` unless it truly applies to every file.
+- Every rule file starts with a one-line description of when it applies, so a tool or a person can decide whether to load it.
+- Product-wide rules (completion, documentation map, production card) stay in the root file.
