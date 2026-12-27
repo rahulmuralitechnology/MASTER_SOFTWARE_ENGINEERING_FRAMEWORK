@@ -16,8 +16,8 @@ Open only the section a task needs. Section numbers match the references in CLAU
 | 6 | SYSTEM ARCHITECTURE AND DESIGN | `06-system-architecture-and-design.md` | 237 |
 | 7 | CLAUDE CODE ENVIRONMENT AND CONFIGURATION | `07-claude-code-environment-and-configuration.md` | 314 |
 | 8 | DEVELOPMENT ENVIRONMENT AND CODING STANDARDS | `08-development-environment-and-coding-standards.md` | 190 |
-| 9 | DATABASE, DATA AND API ENGINEERING | `09-database-data-and-api-engineering.md` | 615 |
-| 10 | USER INTERFACE AND USER EXPERIENCE | `10-user-interface-and-user-experience.md` | 176 |
+| 9 | DATABASE, DATA AND API ENGINEERING | `09-database-data-and-api-engineering.md` | 704 |
+| 10 | USER INTERFACE AND USER EXPERIENCE | `10-user-interface-and-user-experience.md` | 745 |
 | 11 | MANDATORY QUALITY ASSURANCE AND SOFTWARE TESTING | `11-mandatory-quality-assurance-and-software-testing.md` | 1,327 |
 | 12 | APPLICATION SECURITY AND SECURE SDLC | `12-application-security-and-secure-sdlc.md` | 577 |
 | 13 | THIRD-PARTY DEPENDENCIES AND SOFTWARE SUPPLY CHAIN | `13-third-party-dependencies-and-software-supply-chain.md` | 202 |
@@ -25,10 +25,10 @@ Open only the section a task needs. Section numbers match the references in CLAU
 | 15 | CI/CD, DEVOPS AND INFRASTRUCTURE | `15-ci-cd-devops-and-infrastructure.md` | 297 |
 | 16 | OBSERVABILITY, MONITORING AND SITE RELIABILITY | `16-observability-monitoring-and-site-reliability.md` | 233 |
 | 17 | CHANGE, CONFIGURATION AND VERSION MANAGEMENT | `17-change-configuration-and-version-management.md` | 178 |
-| 18 | DOCUMENTATION AND KNOWLEDGE MANAGEMENT | `18-documentation-and-knowledge-management.md` | 169 |
+| 18 | DOCUMENTATION AND KNOWLEDGE MANAGEMENT | `18-documentation-and-knowledge-management.md` | 506 |
 | 19 | LEGAL, REGULATORY AND COMPLIANCE MANAGEMENT | `19-legal-regulatory-and-compliance-management.md` | 280 |
 | 20 | RISK, DEFECT AND ISSUE MANAGEMENT | `20-risk-defect-and-issue-management.md` | 147 |
-| 21 | RELEASE AND PRODUCTION READINESS | `21-release-and-production-readiness.md` | 314 |
+| 21 | RELEASE AND PRODUCTION READINESS | `21-release-and-production-readiness.md` | 639 |
 | 22 | POST-RELEASE MAINTENANCE AND CONTINUOUS IMPROVEMENT | `22-post-release-maintenance-and-continuous-improvement.md` | 176 |
 | 23 | UNIVERSAL NEW FEATURE EXECUTION WORKFLOW | `23-universal-new-feature-execution-workflow.md` | 770 |
 | 24 | PROJECT QUALITY GATES | `24-project-quality-gates.md` | 243 |
@@ -36,7 +36,7 @@ Open only the section a task needs. Section numbers match the references in CLAU
 | 26 | REQUIRED PROJECT DIRECTORY STRUCTURE | `26-required-project-directory-structure.md` | 283 |
 | 27 | EVIDENCE-BASED ENGINEERING AND TRACEABILITY | `27-evidence-based-engineering-and-traceability.md` | 1,685 |
 | 28 | RISK-BASED EXECUTION AND CHANGE CLASSIFICATION | `28-risk-based-execution-and-change-classification.md` | 534 |
-| 29 | DEFINITIONS OF DONE | `29-definitions-of-done.md` | 420 |
+| 29 | DEFINITIONS OF DONE | `29-definitions-of-done.md` | 837 |
 | 30 | AUTOMATED ENFORCEMENT AND CI/CD POLICY GATES | `30-automated-enforcement-and-ci-cd-policy-gates.md` | 811 |
 | 31 | ENGINEERING METRICS AND KPIs | `31-engineering-metrics-and-kpis.md` | 652 |
 | 32 | ARCHITECTURE GOVERNANCE AND FITNESS FUNCTIONS | `32-architecture-governance-and-fitness-functions.md` | 285 |
@@ -51,6 +51,6 @@ Open only the section a task needs. Section numbers match the references in CLAU
 | 41 | CHANGE GOVERNANCE AND PROGRESSIVE DELIVERY | `41-change-governance-and-progressive-delivery.md` | 199 |
 | 42 | PLATFORM ENGINEERING AND DEVELOPER EXPERIENCE | `42-platform-engineering-and-developer-experience.md` | 171 |
 | 43 | STANDARDS VERSION REGISTER | `43-standards-version-register.md` | 263 |
-| 44 | CLAUDE CODE INSTRUCTION LAYERING | `44-claude-code-instruction-layering.md` | 489 |
+| 44 | CLAUDE CODE INSTRUCTION LAYERING | `44-claude-code-instruction-layering.md` | 589 |
 | 45 | FINAL INITIALIZATION INSTRUCTIONS | `45-final-initialization-instructions.md` | 1,454 |
 | — | FINAL DIRECTIVE | `99-final-directive.md` | 302 |

@@ -12,6 +12,14 @@ This project follows the Master Software Engineering Framework, vendored at `eng
 - **CI and evidence:** `engineering-framework/templates/github/README.md`.
 - **Skills:** `.claude/skills/` holds the step-by-step workflows (`feature-delivery`, `existing-project-audit`, `greenfield-planning`, `autonomous-delivery`, `security-review`, `release-readiness`, `ai-feature-evaluation`). Use the matching skill for each task.
 
+### Delivery rules (framework Sections 10, 18, 21.1, 29)
+
+1. **Done means the feature's own acceptance test passed** on every target it ships to, in the required mode (for example headed), against a production-like build. Unit tests, another mode or a related feature's test never count. If `docs/ROADMAP.md` exists, set the feature `In progress` when you start, `Completed — date — test passed (targets)` only after that run, and change no other feature's status.
+2. **Docs move with code.** If `docs/documentation-map.md` exists, update every document mapped to the change area in the same commit. Document any undocumented behaviour you discover in the same task. Never write secrets into tracked files; record where they are kept.
+3. **Deploy only by the card.** If `docs/15-release/production-environment.md` exists, read it before any deployment, use only its deployment path, never touch its protected state, and push the deployed commit afterwards.
+4. **One design system, labelled for tests.** Build UI only from the project's component library and theme tokens. Every input has a label, icon buttons have an accessible name, one `h1` per page; tests find elements by role and name.
+5. **One source of agent rules.** If `AGENTS.md` or `.cursor/rules/` exist, they mirror this file; update them in the same commit.
+
 ### Token budget (applies to every task)
 
 Context is the main cost of a session. Spend it on the code being changed, not on finding it.

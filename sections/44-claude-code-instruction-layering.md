@@ -35,3 +35,7 @@ Place detailed, task-specific procedures in `.claude/skills/<skill-name>/SKILL.m
 Update `CLAUDE.md` when commands, conventions or architecture change. Remove instructions that no longer apply.
 
 ---
+
+## 44.4 Several AI coding tools
+
+When a project is worked on by more than one AI tool (Claude Code, Cursor, Copilot, Codex), keep one source of rules: `CLAUDE.md`, with `AGENTS.md` and tool rule files (`.cursor/rules/*.mdc`, `.github/copilot-instructions.md`) as short pointers or generated copies. Never let the copies drift: change the source and regenerate or update every copy in the same commit.

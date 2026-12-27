@@ -32,6 +32,8 @@ Database requirements:
 - Data integrity.
 - Data privacy.
 - Retention and deletion.
+- Money stored as integers in the currency's minor unit (paise, cents) with the currency recorded; never floating point. Rounding rules are explicit and tested. Display goes through one shared formatter.
+- Dates and times stored in UTC with the business time zone and fiscal calendar recorded where they matter (for example an April–March financial year).
 
 API requirements:
 

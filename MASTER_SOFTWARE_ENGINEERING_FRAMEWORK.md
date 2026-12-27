@@ -496,6 +496,8 @@ Database requirements:
 - Data integrity.
 - Data privacy.
 - Retention and deletion.
+- Money stored as integers in the currency's minor unit (paise, cents) with the currency recorded; never floating point. Rounding rules are explicit and tested. Display goes through one shared formatter.
+- Dates and times stored in UTC with the business time zone and fiscal calendar recorded where they matter (for example an April–March financial year).
 
 API requirements:
 
@@ -574,6 +576,28 @@ Test actual user journeys rather than only individual UI components.
 Do not sacrifice usability or accessibility for visual appearance.
 
 ---
+
+## 10.1 One design system
+
+- Pick one UI component library and one shared theme per product, recorded as an ADR. Every screen, on every platform the product ships (web, desktop, mobile), is built from it.
+- Do not hand-roll inputs, buttons, dialogs, tables or menus from raw elements when the library provides them. Do not mix styling systems (for example a component library plus a utility-CSS framework) without an ADR.
+- Colours, typography, spacing and shape come from theme tokens. Add a token to the theme instead of hard-coding a value.
+- Shared components live in one package or folder and are exported from one entry point. Record both paths in `design-system.md` and CLAUDE.md.
+- Formatting of money, dates, numbers and units goes through shared formatters (Section 9, Section 39). Amount columns are right-aligned.
+
+## 10.2 Accessible by construction, testable by role
+
+Accessibility and test stability come from the same markup:
+
+- Every input has a visible label; every icon-only button has an accessible name; each page has exactly one `h1`.
+- E2E tests locate elements by role and accessible name (for example `getByRole('button', { name: 'Save' })`), not by CSS classes or DOM position. A test that cannot find an element by role is an accessibility defect, not a reason to add a test-only selector.
+
+## 10.3 Plain-language terminology
+
+- Keep a glossary in `docs/06-ui-ux/design-system.md`: one term per concept, used on every surface (navigation, titles, tabs, buttons, form labels, table headers, filters, statuses, empty states, tooltips, notifications, reports).
+- Prefer plain, action-oriented primary labels. Keep the professional or legal term where it carries meaning (statutory report names, tax terms), with a one-line plain explanation beneath or in a tooltip. Never change legal or accounting meaning to simplify a label.
+- Explain every status in words (for example "Confirmed — posted to accounts") and say what happens after each confirming action.
+- Periodically audit for duplicate screens, duplicate navigation entries, repeated fields, redundant selections (a value that can be derived, such as the client of a selected project) and conflicting terms, and consolidate them. Keep existing routes and permissions working while consolidating.
 
 # SECTION 11 — MANDATORY QUALITY ASSURANCE AND SOFTWARE TESTING
 
@@ -1186,6 +1210,22 @@ Remove outdated instructions only after verifying that they are no longer requir
 
 ---
 
+## 18.1 Documentation map
+
+Keep `docs/documentation-map.md` (template: `templates/docs/documentation-map.md`). It maps each change area (user workflows, roles and permissions, data and migrations, API, CLI and environment variables, backups, deployment, integrations, releases) to the exact documents that must change with it.
+
+- A change in an area updates every mapped document in the same change, committed with the code. Review and CI treat a missing update as an incomplete change.
+- Pure refactors, formatting and test-only changes that alter no behaviour, interface, schema or configuration need no documentation update.
+- Add a row when a new kind of change or a new document appears, and update the docs index when documents are added or renamed.
+
+## 18.2 Document what you discover
+
+When work reveals a feature, flow or operational scenario that exists but is undocumented, document it in the same task, even if the task was about something else. If documenting it would block a critical fix, finish the fix first and add the documentation before closing the task. Report which documents were updated.
+
+## 18.3 No secrets in documentation
+
+Never write passwords, tokens, keys or recovery codes into any tracked file, documentation included. Record only where the secret is kept (for example "password manager entry `app-backup-key`").
+
 # SECTION 19 — LEGAL, REGULATORY AND COMPLIANCE MANAGEMENT
 
 Identify applicable obligations based on:
@@ -1318,6 +1358,18 @@ Apply the release and production-deployment Definitions of Done (Sections 29.4 a
 Do not declare a release ready when mandatory release gates have failed.
 
 ---
+
+## 21.1 Production environment card
+
+Every deployed product keeps `docs/15-release/production-environment.md` (template: `templates/docs/production-environment.md`), short enough to read before every deployment. It records:
+
+- **Where production runs:** hosts, paths, ports, slots (for example blue/green), and what owns each port.
+- **Protected state:** data directories, storage, databases, `.env` and keys that must never be overwritten, deleted or re-initialized by a deployment.
+- **Forbidden commands:** commands that look harmless but break production (for example a local `docker compose up` that takes the production port, or running the toolchain from the wrong shell or OS).
+- **The one deployment path:** the single scripted pipeline (and the skill that drives it) that is the only allowed way to deploy, with its health checks and rollback.
+- **After deployment:** the deployed state matches a commit pushed to the shared repository (tag or SHA recorded in the deployment evidence), and the release notes are updated.
+
+Agents read the card before any deployment, never improvise a deployment step outside the documented path, and stop and report if the card and the environment disagree. Production deployment still needs the approval in Section 29.5 (in autonomous mode, Section 45.3).
 
 # SECTION 22 — POST-RELEASE MAINTENANCE AND CONTINUOUS IMPROVEMENT
 
@@ -1729,8 +1781,9 @@ A work item is done only when every applicable item is satisfied **and evidenced
 - Security and privacy impact considered; threat model updated where the attack surface changed.
 - Accessibility checked for UI changes.
 - Feature flag configured where progressive delivery applies (Section 41).
-- Documentation and traceability updated.
+- Documentation and traceability updated, including every document in the documentation map for the change area (Section 18.1).
 - Reviewed and approved.
+- **Done is proven by the feature's own acceptance test.** The test named for the feature exists, covers every acceptance criterion, and passed on every target the feature ships to (for example web and desktop) in the mode the criteria require (for example headed for visual checks), against a production-like build. Unit tests, a different mode, or a related feature's passing test never count.
 
 ## 29.2 Bug fix
 
@@ -1765,6 +1818,16 @@ A work item is done only when every applicable item is satisfied **and evidenced
 - Deployment evidence recorded.
 
 ---
+
+## 29.6 Feature status in the roadmap
+
+Projects that track features in a human-readable roadmap (`docs/ROADMAP.md`, template: `templates/docs/ROADMAP.md`) follow these rules. Where `docs/plan.yml` exists it stays the source of truth for tasks and the traceability gate stays the source of truth for VERIFIED; the roadmap is the readable view and must agree with them.
+
+- Each feature entry lists: requirement IDs, what to build, what the acceptance test verifies (with worked examples and real numbers where the domain has them), the test path, the targets and one `Status:` line.
+- Status values only: `Not started`, `In progress`, `Completed — YYYY-MM-DD — <test> passed (<targets>)`.
+- Set `In progress` when work starts. Set `Completed` only when Section 29.1 is met; if the acceptance run fails, leave `In progress` and report the failure.
+- Change only the status line of the feature being worked on, then update the progress-summary counts. Never mark a feature completed because a related feature passed.
+- Record agreed cross-cutting decisions (stack, UI library, hosting, ports, offline rules, money and calendar rules) in the roadmap's decision table, each linked to its ADR.
 
 # SECTION 30 — AUTOMATED ENFORCEMENT AND CI/CD POLICY GATES
 
@@ -2267,6 +2330,10 @@ Place detailed, task-specific procedures in `.claude/skills/<skill-name>/SKILL.m
 Update `CLAUDE.md` when commands, conventions or architecture change. Remove instructions that no longer apply.
 
 ---
+
+## 44.4 Several AI coding tools
+
+When a project is worked on by more than one AI tool (Claude Code, Cursor, Copilot, Codex), keep one source of rules: `CLAUDE.md`, with `AGENTS.md` and tool rule files (`.cursor/rules/*.mdc`, `.github/copilot-instructions.md`) as short pointers or generated copies. Never let the copies drift: change the source and regenerate or update every copy in the same commit.
 
 # SECTION 45 — FINAL INITIALIZATION INSTRUCTIONS
 

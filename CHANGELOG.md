@@ -5,6 +5,15 @@ All notable changes to this framework are documented here. This project follows 
 ## [Unreleased]
 
 ### Added
+- **Delivery practices** (from a production project's agent rules):
+  - Section 29.1: a feature is done only when its own acceptance test passed on every target it ships to, in the required mode, against a production-like build. Unit tests, another mode or a related feature's test never count.
+  - Section 29.6 and `templates/docs/ROADMAP.md`: an optional readable roadmap with strict status lines, a progress summary and an agreed-decisions table linked to ADRs. `docs/plan.yml` and the traceability gate stay the source of truth.
+  - Sections 18.1–18.3 and `templates/docs/documentation-map.md`: a change-area → documents map updated in the same commit, document-what-you-discover, and no secrets in documentation.
+  - Section 21.1 and `templates/docs/production-environment.md`: the production environment card (hosts and ports, protected state, forbidden commands, the one deployment path, push the deployed commit).
+  - Sections 10.1–10.3: one design system with theme tokens, accessible-by-construction markup that tests locate by role and name, and a plain-language terminology standard that keeps statutory terms.
+  - Section 9: money in integer minor units with one shared formatter; UTC times with the business time zone and fiscal calendar.
+  - Section 44.4: one source of agent rules when several AI coding tools are used.
+  - The generated `CLAUDE.md` framework section gains five short "Delivery rules"; `feature-delivery` and `release-readiness` skills apply them.
 - **Token budget for Claude Code.** The generated framework section of `CLAUDE.md` gains a "Token budget" block: start from the Code map, search narrowly, read large files in parts, run quiet single-file tests and the full suite only before commit, cap long output, never re-read unchanged files, read the framework by section, delegate wide searches to a subagent, and keep replies short. It reaches connected projects on their next framework update.
 - **Code map** section in the `CLAUDE.md` template (`<code map>`), filled by step 6 of `CLAUDE_CODE_SETUP_PROMPT.md`, so Claude opens the right files instead of exploring. The Commands section now asks for quiet single-file and full-suite test commands.
 - **Framework split into sections.** `scripts/split_framework.py` writes `sections/NN-slug.md` for each framework section plus `sections/INDEX.md` (with approximate token counts), generated from `MASTER_SOFTWARE_ENGINEERING_FRAMEWORK.md`, which stays the source of truth. A test fails when `sections/` is out of date. `CLAUDE.md` now points Claude at the section files, so a rule lookup costs about 0.2–2k tokens instead of about 25k for the whole framework.
