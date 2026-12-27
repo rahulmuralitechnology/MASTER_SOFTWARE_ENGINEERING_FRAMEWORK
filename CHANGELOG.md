@@ -2,6 +2,12 @@
 
 All notable changes to this framework are documented here. This project follows [Semantic Versioning](https://semver.org/).
 
+## [2.10.1] – 2026-12-27
+
+### Fixed
+- `FRAMEWORK.md` header named version 1.4.3, the old title "Universal Software Engineering Master Prompt" and Claude Code as the only execution environment. It now states the current version and release date, the Engineering Framework name and every supported AI tool, and the long version-history paragraph is replaced by a pointer to this changelog.
+- A test now fails when the header's version or release date disagrees with `VERSION` and this changelog, so the two cannot drift again.
+
 ## [2.10.0] – 2026-12-27
 
 ### Changed
