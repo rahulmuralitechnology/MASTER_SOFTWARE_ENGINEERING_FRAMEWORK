@@ -44,7 +44,7 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import approvals
-from impact import DOC_FILE, SCHEMA, sensitive
+from impact import DOC_FILE, SCHEMA, TEST_FILE, sensitive
 
 LEVELS = ("auto", "approval", "approval+rollback")
 GOVERNANCE = (
@@ -56,9 +56,12 @@ GOVERNANCE = (
     "docs/approvals.yml",
     ".claude/settings.json",
 )
+# A SQL statement shape, not a mention: "DROP TABLE x", "TRUNCATE [TABLE] x", "DELETE FROM x"
+# ending the statement (no WHERE). Prose such as "DROP, TRUNCATE, DELETE" does not match.
 DESTRUCTIVE_SQL = re.compile(
-    r"^\+.*\b(drop\s+(table|column|schema|database)|truncate\b|"
-    r"delete\s+from\s+\w+\s*(;|$))",
+    r"^\+(?!\s*(#|//|--|\*|/\*))(?!\+\+).*\b(drop\s+(table|column|schema|database)\s+(if\s+exists\s+)?[\w.\"`]+|"
+    r"truncate\s+(table\s+)?[\w.\"`]+\s*(;|$|[\"'])|"
+    r"delete\s+from\s+[\w.\"`]+\s*(;|$|[\"']))",
     re.IGNORECASE | re.MULTILINE,
 )
 _FILLED = re.compile(
@@ -136,7 +139,7 @@ def classify(
             v.raise_to(
                 "approval+rollback", f"{path} changes the database schema or data"
             )
-        if DESTRUCTIVE_SQL.search(text):
+        if DESTRUCTIVE_SQL.search(text) and not TEST_FILE.search(path):
             v.raise_to("approval+rollback", f"{path} adds destructive SQL")
         if sensitive(path):
             v.raise_to(

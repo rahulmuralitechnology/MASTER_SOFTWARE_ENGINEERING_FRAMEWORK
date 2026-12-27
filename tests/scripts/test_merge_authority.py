@@ -121,3 +121,41 @@ def test_wired_into_projects_and_this_repository() -> None:
         "merge-authority` is green"
         in (ROOT / "templates/claude/operating-mode-autonomous.md").read_text()
     )
+
+
+def test_prose_and_tests_mentioning_sql_are_not_data_operations() -> None:
+    prose = (
+        "+  approval+rollback: destructive SQL (DROP, TRUNCATE, DELETE without WHERE)"
+    )
+    assert level(["scripts/tool.py"], {"scripts/tool.py": prose}) == "auto"
+    sql_in_test = "+    db.execute('DELETE FROM users;')"
+    assert (
+        level(["tests/test_cleanup.py"], {"tests/test_cleanup.py": sql_in_test})
+        == "auto"
+    )
+    assert (
+        level(
+            ["src/jobs/x.py"], {"src/jobs/x.py": '+db.execute("TRUNCATE TABLE audit")'}
+        )
+        == "approval+rollback"
+    )
+    assert (
+        level(
+            ["src/jobs/x.py"], {"src/jobs/x.py": "+DROP TABLE IF EXISTS legacy_orders;"}
+        )
+        == "approval+rollback"
+    )
+
+
+def test_comments_never_count_but_sql_files_always_do() -> None:
+    comment = '+# never run "DELETE FROM users" here'
+    assert level(["src/jobs/x.py"], {"src/jobs/x.py": comment}) == "auto"
+    assert (
+        level(["src/jobs/x.ts"], {"src/jobs/x.ts": "+  // TRUNCATE TABLE audit;"})
+        == "auto"
+    )
+    # A .sql file is a database change by its path, whatever its lines say.
+    assert (
+        level(["db/seed.sql"], {"db/seed.sql": "+-- DROP TABLE old;"})
+        == "approval+rollback"
+    )
