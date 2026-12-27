@@ -10,6 +10,8 @@ Run in a consuming project's root. Fails unless all of these hold:
   3. the vendored subtree still carries the framework's LICENSE (Apache-2.0, since 1.5),
   4. every reusable-workflow reference to the framework in .github/workflows pins the
      manifest `workflow_commit` (default: `commit`; no branches, tags or placeholders).
+  5. once agent rule files are generated (manifest `agents`), AGENTS.md, GEMINI.md and the
+     other tools' files match CLAUDE.md (scripts/agent_files.py --check).
 
 This stops a project from silently running new scripts against an old policy, or the reverse.
 """
@@ -20,6 +22,8 @@ import argparse
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import agent_files
 from framework_common import (
     MANIFEST_NAME,
     SHA_RE,
@@ -103,6 +107,9 @@ def check(root: Path) -> list[str]:
         problems.append(
             "no reusable-workflow reference to the framework found in .github/workflows"
         )
+    # 2.8: other AI tools' rule files are generated copies of CLAUDE.md and must not drift.
+    if "agents" in manifest and (root / "CLAUDE.md").is_file():
+        problems += agent_files.sync(root, check=True)
     return problems
 
 

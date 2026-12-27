@@ -1,6 +1,6 @@
-# Master Software Engineering Framework for Claude Code
+# Master Software Engineering Framework for AI coding tools
 
-**Version 2.7.0** · [Changelog](CHANGELOG.md) · [Standards register](STANDARDS_REGISTER.md) · [Apache-2.0](LICENSE) · [![framework-ci](https://github.com/rahulmuralitechnology/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK/actions/workflows/framework-ci.yml/badge.svg?branch=production)](https://github.com/rahulmuralitechnology/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK/actions/workflows/framework-ci.yml)
+**Version 2.8.0** · [Changelog](CHANGELOG.md) · [Standards register](STANDARDS_REGISTER.md) · [Apache-2.0](LICENSE) · [![framework-ci](https://github.com/rahulmuralitechnology/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK/actions/workflows/framework-ci.yml/badge.svg?branch=production)](https://github.com/rahulmuralitechnology/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK/actions/workflows/framework-ci.yml)
 
 An engineering framework that makes Claude Code build software the way a disciplined engineering organisation would. It covers requirements, architecture, secure development, testing, CI/CD, releases and operations, for new and existing projects.
 
@@ -16,7 +16,7 @@ It does more than describe good practice. It enforces it:
 ## Quick start: one prompt
 
 1. Open a terminal in your project folder. It can be empty, a new project, an existing codebase, or one already connected to an older framework version.
-2. Start Claude Code: `claude`
+2. Start your AI coding tool there: Claude Code (`claude`), OpenAI Codex, Gemini CLI, Cursor, OpenCode, GitHub Copilot agent mode, Windsurf or Cline.
 3. Paste the prompt from **[START_HERE_PROMPT.md](START_HERE_PROMPT.md)**. To ask for something specific, add it on the prompt's last line (for example, "add email verification").
 
 That's it. There is no setup: no tokens to create, no settings to change, no pull requests to merge by hand. Claude Code then:
@@ -133,9 +133,13 @@ All stacks also run a secret scan, the framework-version check and traceability.
 
 A connected project vendors the framework in `engineering-framework/` at one exact commit, recorded in `.engineering-framework.json`. The `framework-version` gate fails if the folder, the manifest and the CI pins disagree. A daily workflow checks for new versions and opens an issue with the migration report, and the one prompt applies the update. GitHub's built-in token can't change workflow files, so no token is needed for this route. With an optional token, the workflow opens the update pull request itself. Guide: [EXISTING_PROJECT_INTEGRATION.md](EXISTING_PROJECT_INTEGRATION.md).
 
-### Claude Code skills
+### Works with any AI coding tool
 
-Setup installs these into `.claude/skills/`. Updates never overwrite a skill you have customised.
+`CLAUDE.md` is the single source of each project's agent rules. Setup and every update write each tool's own file from it, for the tools the project uses: `AGENTS.md` for every tool, `GEMINI.md`, Cursor and Windsurf rules, Copilot instructions and Cline rules, plus ignore files that keep dependencies and build output out of every tool's context. The tools are detected from their configuration folders and recorded in `.engineering-framework.json`; add one with `python3 engineering-framework/scripts/agent_files.py --agents gemini`. CI fails when a generated file falls out of step with `CLAUDE.md`. Framework Section 44.4.
+
+### Skills
+
+Setup installs these into `.claude/skills/` as plain Markdown, so every AI tool can follow them. Updates never overwrite a skill you have customised.
 
 | Skill | Used for |
 | --- | --- |
@@ -178,6 +182,7 @@ On every push, this repository's CI (14 jobs) runs the gates on the three sample
 
 | Version | Highlights |
 | --- | --- |
+| 2.8 | Works with any AI coding tool: `AGENTS.md`, `GEMINI.md`, Cursor, Copilot, Windsurf and Cline rule files and ignore files generated from `CLAUDE.md` for the tools each project uses |
 | 2.7 | Non-breaking framework updates merge automatically after the project's CI passes, with no token or setting |
 | 2.6 | Lower token use (token budget, per-section framework files, Read deny rules, code map); delivery practices (acceptance-test completion, documentation map, production card, design system, audit by construction, API conventions); `independent-verification` skill and verifier agent |
 | 2.5 | Mode generated in every project's `CLAUDE.md` by setup and updates; any request routed automatically; session health check |

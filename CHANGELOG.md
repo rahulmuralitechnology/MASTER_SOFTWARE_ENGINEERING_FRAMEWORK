@@ -2,6 +2,13 @@
 
 All notable changes to this framework are documented here. This project follows [Semantic Versioning](https://semver.org/).
 
+## [2.8.0] – 2026-12-27
+
+### Added
+- **Works with any AI coding tool.** `scripts/agent_files.py` writes each tool's own rule file from `CLAUDE.md`, the single source, inside a marked block it owns: `AGENTS.md` for every tool (Codex, OpenCode, Jules, Amp, Zed, Cursor and Copilot agents and others), `GEMINI.md` and `.geminiignore` (Gemini), `.cursor/rules/engineering-framework.mdc` and `.cursorignore` (Cursor), `.github/copilot-instructions.md` (Copilot), `.windsurf/rules/engineering-framework.md` (Windsurf) and `.clinerules/engineering-framework.md` (Cline). Text outside the block is never touched.
+- **It adapts by itself:** tools come from the new `agents` list in `.engineering-framework.json`, from tool configuration already in the repository (`.cursor/`, `.gemini/`, …), from the environment it runs in, and from `--agents`. Ignore files come from the `.claude/settings.json` deny list, so every tool keeps dependencies, build output, logs and lock files out of its context. Skills stay plain Markdown that every tool is told to follow.
+- Setup and every framework update generate and stage the files (`claude_md.py` runs the generator); the `framework-version` gate fails when a generated block no longer matches `CLAUDE.md`. Framework Section 44.4, rule 8 of the generated `CLAUDE.md` section, `START_HERE_PROMPT.md` and the README now cover every tool.
+
 ## [2.7.0] – 2026-12-27
 
 ### Added

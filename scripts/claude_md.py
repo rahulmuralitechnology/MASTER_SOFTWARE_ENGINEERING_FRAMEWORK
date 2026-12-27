@@ -26,6 +26,10 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import agent_files
+from framework_common import dumps_json
+
 MANIFEST = ".engineering-framework.json"
 MODES = ("autonomous", "review")
 FW_BEGIN = "<!-- BEGIN engineering-framework"
@@ -103,9 +107,7 @@ def sync(root: Path, templates: Path | None = None) -> list[str]:
         )
     if manifest.get("operating_mode") != mode:
         manifest["operating_mode"] = mode
-        manifest_path.write_text(
-            json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
-        )
+        manifest_path.write_text(dumps_json(manifest), encoding="utf-8")
         changes.append(f"set operating_mode: {mode} in {MANIFEST}")
 
     block = mode_block(templates, mode, prefix)
@@ -174,7 +176,7 @@ def sync_settings(root: Path, templates: Path | None = None) -> list[str]:
         return []
     deny.extend(added)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    path.write_text(dumps_json(data), encoding="utf-8")
     return [
         f".claude/settings.json: added {len(added)} Read deny rule(s) to save context"
     ]
@@ -197,8 +199,10 @@ def main(argv: list[str] | None = None) -> int:
         path = root / MANIFEST
         data = json.loads(path.read_text(encoding="utf-8"))
         data["operating_mode"] = args.mode
-        path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+        path.write_text(dumps_json(data), encoding="utf-8")
     changes = sync(root, args.templates) + sync_settings(root, args.templates)
+    # Every other AI tool's rule files are generated from the CLAUDE.md just written.
+    changes += agent_files.sync(root)
     print("\n".join(changes) if changes else "CLAUDE.md is up to date.")
     return 0
 
