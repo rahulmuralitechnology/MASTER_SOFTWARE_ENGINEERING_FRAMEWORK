@@ -77,6 +77,34 @@ PY
         '    risk: critical' '    verification:' '      required: [integration_test]' \
         '      supporting: [sast, dependency_scan]' >> "$dir/docs/requirements.yml"
       echo "python traceability SEC-003 | Users must authenticate before reading invoices. | critical | PARTIAL" ;;
+    py-verification-bypass)
+      "$root/scripts/adopt.sh" python "$dir" >/dev/null
+      # A critical requirement that passes its own evidence, with no independent verification.
+      python3 - "$dir/docs/requirements.yml" <<'PY'
+import sys, re
+from pathlib import Path
+p = Path(sys.argv[1]); t = p.read_text()
+p.write_text(re.sub(r"(id: SEC-001\n(?:.*\n)*?    risk: )high", r"\1critical", t, count=1))
+PY
+      echo "python independent-verification" ;;
+    py-verification-self-verified)
+      "$root/scripts/adopt.sh" python "$dir" >/dev/null
+      python3 - "$dir/docs/requirements.yml" <<'PY'
+import sys, re
+from pathlib import Path
+p = Path(sys.argv[1]); t = p.read_text()
+p.write_text(re.sub(r"(id: SEC-001\n(?:.*\n)*?    risk: )high", r"\1critical", t, count=1))
+PY
+      # A report that is current and complete, but the builder verified its own work.
+      built="$(git -C "$dir" rev-parse HEAD)"
+      mkdir -p "$dir/verification/app/reports/r1"
+      printf 'def test_greeting_api() -> None:\n    assert True\n' > "$dir/verification/app/test_app_api.py"
+      cat > "$dir/verification/app/reports/r1/verification.json" <<JSON
+{"schema": "verification/1", "module": "app", "run": "r1", "commit": "$built",
+ "requirements": ["SEC-001"], "covers": ["src/"], "verifier": "claude-session",
+ "builder": "claude-session", "result": "pass", "open_defects": 0}
+JSON
+      echo "python independent-verification" ;;
     py-framework-drift)
       "$root/scripts/adopt.sh" python "$dir" >/dev/null
       # Hand-edit one reusable-workflow pin so it no longer matches the manifest and subtree.
@@ -283,7 +311,7 @@ run_case() {
 
 case "${1:?usage: run.sh <case>|all-python|all-node|all-java}" in
   all-python) cases=(py-failing-test py-low-coverage py-sast-finding py-untraced-requirement py-scanner-only-auth py-framework-drift
-                    py-extra-tests-fail py-extra-junit-missing) ;;
+                    py-extra-tests-fail py-verification-bypass py-verification-self-verified py-extra-junit-missing) ;;
   all-node) cases=(node-failing-test node-low-coverage node-sast-finding node-vulnerable-dependency
                   node-untraced-requirement node-scanner-only-auth) ;;
   all-java) cases=(java-failing-test java-low-coverage java-sast-finding java-vulnerable-dependency
