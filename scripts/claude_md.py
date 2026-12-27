@@ -28,6 +28,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import agent_files
+from framework_common import dumps_json
 
 MANIFEST = ".engineering-framework.json"
 MODES = ("autonomous", "review")
