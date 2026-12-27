@@ -1,4 +1,4 @@
-<!-- Generated from MASTER_SOFTWARE_ENGINEERING_FRAMEWORK.md by scripts/split_framework.py. Do not edit; edit the framework file and re-run the script. -->
+<!-- Generated from FRAMEWORK.md by scripts/split_framework.py. Do not edit; edit the framework file and re-run the script. -->
 
 # SECTION 12 — APPLICATION SECURITY AND SECURE SDLC
 

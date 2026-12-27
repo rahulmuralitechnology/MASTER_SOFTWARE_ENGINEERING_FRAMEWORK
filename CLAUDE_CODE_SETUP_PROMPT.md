@@ -7,10 +7,10 @@ What it does is documented in [EXISTING_PROJECT_INTEGRATION.md](EXISTING_PROJECT
 ---
 
 ```text
-Connect this project to my Master Software Engineering Framework and set it up, doing every
+Connect this project to my Engineering Framework and set it up, doing every
 step yourself.
 
-Framework repository: https://github.com/rahulmuralitechnology/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK
+Framework repository: https://github.com/rahulmuralitechnology/engineering-framework
 Branch to use: production
 
 1. Detect the situation, and tell me what you found before changing anything:
@@ -54,7 +54,7 @@ Branch to use: production
 5. Verify, and show me the output:
    - python3 engineering-framework/scripts/framework_check.py must print "Framework version OK".
    - git log --oneline -5 shows the connection commits.
-   - Every MASTER_SOFTWARE_ENGINEERING_FRAMEWORK workflow reference in .github/workflows ends
+   - Every engineering-framework workflow reference in .github/workflows ends
      in the commit recorded in .engineering-framework.json.
    - .claude/skills/ contains the framework skills (feature-delivery, existing-project-audit, greenfield-planning, autonomous-delivery,
      security-review, release-readiness, ai-feature-evaluation, independent-verification, contribute-upstream). If setup printed a WARNING that

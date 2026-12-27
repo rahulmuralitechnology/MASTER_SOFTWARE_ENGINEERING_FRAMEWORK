@@ -41,7 +41,7 @@ fi
   [ -d .git ] || git init -q -b main
   git add -A
   git -c user.name="framework-adopt" -c user.email="adopt@example.invalid" commit -q \
-    -m "Scaffold $stack project from the Master Software Engineering Framework starter"
+    -m "Scaffold $stack project from the Engineering Framework starter"
 )
 "$root/scripts/connect.sh" "$target" --stack "$stack" "$@"
 echo "Next: $target/engineering-framework/scripts/gates/$stack.sh $target"

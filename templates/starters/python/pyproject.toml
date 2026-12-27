@@ -1,7 +1,7 @@
 [project]
 name = "starter-app"
 version = "1.0.0"
-description = "Starter project for the Master Software Engineering Framework"
+description = "Starter project for the Engineering Framework"
 requires-python = ">=3.12"
 dependencies = []
 

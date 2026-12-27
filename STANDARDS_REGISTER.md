@@ -1,6 +1,6 @@
 # Standards Version Register
 
-Maintained under Section 43 of `MASTER_SOFTWARE_ENGINEERING_FRAMEWORK.md`.
+Maintained under Section 43 of `FRAMEWORK.md`.
 
 **Register last reviewed:** 2026-12-14 · **Next scheduled review:** 2027-06-14
 

@@ -2,6 +2,12 @@
 
 All notable changes to this framework are documented here. This project follows [Semantic Versioning](https://semver.org/).
 
+## [2.10.0] – 2026-12-27
+
+### Changed
+- **Renamed to Engineering Framework.** The repository is now `rahulmuralitechnology/engineering-framework`, matching the `engineering-framework/` folder, the `.engineering-framework.json` manifest and the commands projects already use. The framework file is now `FRAMEWORK.md`; `MASTER_SOFTWARE_ENGINEERING_FRAMEWORK.md` remains as a pointer so older links work.
+- **Projects move to the new name on their next update.** `framework_update.py` rewrites the manifest's `repository` and `workflow_repository` and every `uses:` reference in `.github/workflows` from the old name, then repins. GitHub Actions does not follow repository renames, so until a project updates, its CI and update workflow fail; apply the update once with `START_HERE_PROMPT.md` (Claude Code fetches through GitHub's redirect for Git).
+
 ## [2.9.0] – 2026-12-27
 
 ### Added

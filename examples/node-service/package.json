@@ -2,7 +2,7 @@
   "name": "slug-sample",
   "version": "1.0.0",
   "private": true,
-  "description": "Sample service demonstrating the Master Software Engineering Framework CI gates",
+  "description": "Sample service demonstrating the Engineering Framework CI gates",
   "type": "module",
   "engines": {
     "node": ">=22"

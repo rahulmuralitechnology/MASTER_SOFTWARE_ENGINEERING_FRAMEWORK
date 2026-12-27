@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Split MASTER_SOFTWARE_ENGINEERING_FRAMEWORK.md into one file per section. Standard library only.
+"""Split FRAMEWORK.md into one file per section. Standard library only.
 
 The single framework file (about 90 KB, roughly 22k tokens) stays the source of truth. This
 script writes `sections/NN-slug.md` for each "# SECTION NN — TITLE" plus `sections/INDEX.md`,
@@ -18,7 +18,7 @@ import re
 import sys
 from pathlib import Path
 
-SOURCE = "MASTER_SOFTWARE_ENGINEERING_FRAMEWORK.md"
+SOURCE = "FRAMEWORK.md"
 OUT = "sections"
 _HEADING = re.compile(r"^# (?:SECTION (\d+) — (.+)|(.+))$")
 GENERATED = (

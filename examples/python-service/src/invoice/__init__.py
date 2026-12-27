@@ -1,4 +1,4 @@
-"""Invoice sample service for the Master Software Engineering Framework."""
+"""Invoice sample service for the Engineering Framework."""
 
 from invoice.calculator import InvalidInvoiceError, InvoiceLine, subtotal, total_with_tax
 

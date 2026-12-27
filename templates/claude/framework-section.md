@@ -2,11 +2,11 @@
 
 ## Engineering framework
 
-This project follows the Master Software Engineering Framework, vendored at `engineering-framework/` (Git subtree). Its exact version is recorded in `.engineering-framework.json`.
+This project follows the Engineering Framework, vendored at `engineering-framework/` (Git subtree). Its exact version is recorded in `.engineering-framework.json`.
 
 ### What to read, and when (keeps context small)
 
-- **Every task:** this CLAUDE.md, and only the framework sections the task needs, from `engineering-framework/sections/` (`INDEX.md` lists them with their size). Section 28 (`sections/28-*.md`) classifies the change; Section 29 (`sections/29-*.md`) gives the Definition of Done. A reference such as "Section 9.2" is in the Section 9 file. Do not open `MASTER_SOFTWARE_ENGINEERING_FRAMEWORK.md` (about 25k tokens) for routine work.
+- **Every task:** this CLAUDE.md, and only the framework sections the task needs, from `engineering-framework/sections/` (`INDEX.md` lists them with their size). Section 28 (`sections/28-*.md`) classifies the change; Section 29 (`sections/29-*.md`) gives the Definition of Done. A reference such as "Section 9.2" is in the Section 9 file. Do not open `FRAMEWORK.md` (about 25k tokens) for routine work.
 - **New project, audit or major change:** the full framework, starting at Section 0.
 - **Standards questions:** `engineering-framework/STANDARDS_REGISTER.md`. Cite only editions marked Verified there.
 - **CI and evidence:** `engineering-framework/templates/github/README.md`.

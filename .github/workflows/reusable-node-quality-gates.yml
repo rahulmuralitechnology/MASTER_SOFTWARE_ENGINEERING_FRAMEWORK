@@ -1,4 +1,4 @@
-# Reusable Node.js quality gates — Master Software Engineering Framework v1.3 (Sections 27, 28, 30, 36).
+# Reusable Node.js quality gates — Engineering Framework v1.3 (Sections 27, 28, 30, 36).
 # The gates themselves live in scripts/gates/node.sh, so CI and local runs are identical.
 # Callers must grant: contents: read, id-token: write, attestations: write.
 name: reusable-node-quality-gates

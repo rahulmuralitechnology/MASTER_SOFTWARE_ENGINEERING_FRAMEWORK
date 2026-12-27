@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""sections/ must match MASTER_SOFTWARE_ENGINEERING_FRAMEWORK.md (scripts/split_framework.py)."""
+"""sections/ must match FRAMEWORK.md (scripts/split_framework.py)."""
 
 from __future__ import annotations
 

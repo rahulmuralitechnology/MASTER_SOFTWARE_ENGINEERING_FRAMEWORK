@@ -20,7 +20,7 @@ standards:
       - {id: PW.8, description: Test executable code, implemented_by: scripts/traceability.py, evidence_type: unit_test, automated: true}
       - {id: PS.3, description: Archive and protect release evidence, implemented_by: scripts/evidence_manifest.py, evidence_type: document, automated: true}
       - {id: RV.1, description: Identify vulnerabilities in dependencies, implemented_by: scripts/gates, evidence_type: dependency_scan, automated: true}
-      - {id: PO.1-PO.5, description: Organisational roles, training and policies, implemented_by: MASTER_SOFTWARE_ENGINEERING_FRAMEWORK.md, automated: false}
+      - {id: PO.1-PO.5, description: Organisational roles, training and policies, implemented_by: FRAMEWORK.md, automated: false}
   - id: owasp-asvs
     register_name: OWASP ASVS
     edition: "5.0.0"
@@ -81,7 +81,7 @@ standards:
     controls:
       - {id: Requirement-attributes, description: Unique IDs, risk and verification method per requirement, validated, implemented_by: scripts/requirements_model.py, evidence_type: document, automated: true}
       - {id: Traceability, description: Requirement-to-test traceability with typed evidence, implemented_by: scripts/traceability.py, evidence_type: unit_test, automated: true}
-      - {id: Elicitation-validation, description: Stakeholder elicitation and validation, implemented_by: MASTER_SOFTWARE_ENGINEERING_FRAMEWORK.md, automated: false}
+      - {id: Elicitation-validation, description: Stakeholder elicitation and validation, implemented_by: FRAMEWORK.md, automated: false}
   - id: ieee-1012
     register_name: IEEE 1012
     edition: "2024"
@@ -90,7 +90,7 @@ standards:
     controls:
       - {id: Verification-evidence, description: Each requirement verified by its declared evidence types, implemented_by: scripts/traceability.py, evidence_type: integration_test, automated: true}
       - {id: Gate-validation, description: Negative tests prove each gate rejects the defect it targets, implemented_by: tests/negative/run.sh, automated: true}
-      - {id: Independent-VV, description: Independent V&V for high-integrity software, implemented_by: MASTER_SOFTWARE_ENGINEERING_FRAMEWORK.md, automated: false}
+      - {id: Independent-VV, description: Independent V&V for high-integrity software, implemented_by: FRAMEWORK.md, automated: false}
   - id: iso-25010
     register_name: ISO/IEC 25010
     edition: "2023"

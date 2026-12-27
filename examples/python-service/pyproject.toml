@@ -1,7 +1,7 @@
 [project]
 name = "invoice-sample"
 version = "1.0.0"
-description = "Sample service demonstrating the Master Software Engineering Framework CI gates"
+description = "Sample service demonstrating the Engineering Framework CI gates"
 requires-python = ">=3.12"
 dependencies = []
 

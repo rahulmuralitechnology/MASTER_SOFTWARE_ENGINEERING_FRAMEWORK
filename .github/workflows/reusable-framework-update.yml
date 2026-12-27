@@ -1,4 +1,4 @@
-# Reusable Framework Update Manager — Master Software Engineering Framework (Section 45.2).
+# Reusable Framework Update Manager — Engineering Framework (Section 45.2).
 # Called on a schedule from each consuming project (templates/github/workflows/framework-update.yml).
 # It runs the project's vendored scripts/framework_update.py on a fresh branch. That script fetches
 # the framework track branch, merges it into the subtree at one exact commit, updates the manifest,

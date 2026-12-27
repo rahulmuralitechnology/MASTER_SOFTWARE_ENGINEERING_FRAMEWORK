@@ -1,6 +1,6 @@
-# Master Software Engineering Framework for AI coding tools
+# Engineering Framework for AI coding tools
 
-**Version 2.9.0** · [Changelog](CHANGELOG.md) · [Standards register](STANDARDS_REGISTER.md) · [Apache-2.0](LICENSE) · [![framework-ci](https://github.com/rahulmuralitechnology/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK/actions/workflows/framework-ci.yml/badge.svg?branch=production)](https://github.com/rahulmuralitechnology/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK/actions/workflows/framework-ci.yml)
+**Version 2.10.0** · [Changelog](CHANGELOG.md) · [Standards register](STANDARDS_REGISTER.md) · [Apache-2.0](LICENSE) · [![framework-ci](https://github.com/rahulmuralitechnology/engineering-framework/actions/workflows/framework-ci.yml/badge.svg?branch=production)](https://github.com/rahulmuralitechnology/engineering-framework/actions/workflows/framework-ci.yml)
 
 An engineering framework that makes Claude Code build software the way a disciplined engineering organisation would. It covers requirements, architecture, secure development, testing, CI/CD, releases and operations, for new and existing projects.
 
@@ -166,7 +166,7 @@ Setup installs these into `.claude/skills/` as plain Markdown, so every AI tool 
 | [START_HERE_PROMPT.md](START_HERE_PROMPT.md) | The one prompt for any project |
 | [prompts/](prompts/README.md) | Single-step prompts it follows |
 | [CLAUDE_CODE_SETUP_PROMPT.md](CLAUDE_CODE_SETUP_PROMPT.md) | Connect and set up a project |
-| [MASTER_SOFTWARE_ENGINEERING_FRAMEWORK.md](MASTER_SOFTWARE_ENGINEERING_FRAMEWORK.md) | The full framework (Sections 0–45), the detailed reference |
+| [FRAMEWORK.md](FRAMEWORK.md) | The full framework (Sections 0–45), the detailed reference |
 | [EXISTING_PROJECT_INTEGRATION.md](EXISTING_PROJECT_INTEGRATION.md) | Connecting existing projects, updates and troubleshooting |
 | [EXISTING_SOFTWARE_PROJECT.md](EXISTING_SOFTWARE_PROJECT.md) | Detailed audit procedure for existing projects |
 | [STANDARDS_REGISTER.md](STANDARDS_REGISTER.md), `standards/` | Referenced standards with editions, verification dates and enforcement status |
@@ -187,6 +187,7 @@ On every push, this repository's CI (14 jobs) runs the gates on the three sample
 
 | Version | Highlights |
 | --- | --- |
+| 2.10 | Renamed to Engineering Framework (`rahulmuralitechnology/engineering-framework`, `FRAMEWORK.md`); projects move to the new name on their next update |
 | 2.9 | Rules flow back from projects: harvest with redaction, owner-approved `contribute-upstream` pull requests, weekly collection from opted-in projects, `review-proposals` skill |
 | 2.8 | Works with any AI coding tool: `AGENTS.md`, `GEMINI.md`, Cursor, Copilot, Windsurf and Cline rule files and ignore files generated from `CLAUDE.md` for the tools each project uses |
 | 2.7 | Non-breaking framework updates merge automatically after the project's CI passes, with no token or setting |

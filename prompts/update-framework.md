@@ -5,7 +5,7 @@
 Paste into Claude Code at your project root:
 
 ```text
-Update this project's Master Software Engineering Framework to the latest version. Work on a new
+Update this project's Engineering Framework to the latest version. Work on a new
 branch; never push to or merge into the default branch yourself.
 
 1. Check: confirm .engineering-framework.json and engineering-framework/ exist and the working tree
