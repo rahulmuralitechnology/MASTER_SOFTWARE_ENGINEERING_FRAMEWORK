@@ -18,14 +18,14 @@ Follows framework Sections 10, 18, 23, 27, 28 and 29.
 6. **Test.** Add or update tests tagged with requirement IDs. Write the feature's acceptance test so it covers every acceptance criterion, using the domain's worked examples with real numbers, and locates UI by role and accessible name. Bug fixes need a regression test that fails before the fix.
 7. **Verify.** Run every mandatory check for the class and capture the actual output. Run the feature's own acceptance test on every target it ships to, in the required mode (for example headed). Do not report checks that were not run.
 8. **Document.** Update every document `docs/documentation-map.md` maps to this change area, plus traceability, and add an ADR if an architectural decision was made. Document any undocumented behaviour found along the way.
-8a. **Mark completion.** If the roadmap lists the feature, set `Completed — YYYY-MM-DD — <test> passed (<targets>)` only after step 7 passed on every target, then update the progress-summary counts. If it failed, leave `In progress` and report the failure.
-9. **Report.** Include:
-   - Summary and requirement IDs.
-   - Change class and the checks executed, with results.
-   - Files created or modified.
-   - Evidence references.
-   - Definition of Done checklist with each item marked met, not met or not applicable.
-   - Known issues, risks and any exceptions raised.
+9. **Mark completion.** If the roadmap lists the feature, set `Completed — YYYY-MM-DD — <test> passed (<targets>)` only after step 7 passed on every target, then update the progress-summary counts. If it failed, leave `In progress` and report the failure.
+10. **Report.** Include:
+    - Summary and requirement IDs.
+    - Change class and the checks executed, with results.
+    - Files created or modified.
+    - Evidence references.
+    - Definition of Done checklist with each item marked met, not met or not applicable.
+    - Known issues, risks and any exceptions raised.
 
 ## Never
 

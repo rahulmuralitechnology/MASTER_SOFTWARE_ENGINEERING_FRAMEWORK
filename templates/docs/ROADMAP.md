@@ -30,22 +30,22 @@ Only change the `Status:` line of the feature being worked on. If the run fails,
 
 ## Agreed decisions
 
-| Topic | Decision | ADR |
-| --- | --- | --- |
-| Stack | <languages, frameworks, database> | ADR-001 |
-| UI library | <one component library and shared theme location> | ADR-002 |
-| Hosting | <where and how production runs> | ADR-003 |
+| Topic              | Decision                                             | ADR     |
+| ------------------ | ---------------------------------------------------- | ------- |
+| Stack              | <languages, frameworks, database>                    | ADR-001 |
+| UI library         | <one component library and shared theme location>    | ADR-002 |
+| Hosting            | <where and how production runs>                      | ADR-003 |
 | Money and calendar | <e.g. integer minor units, INR; fiscal year Apr–Mar> | ADR-004 |
-| Dev ports | <ports, and why if non-default> | — |
+| Dev ports          | <ports, and why if non-default>                      | —       |
 
 ---
 
 ## Progress summary
 
-| Phase | Features | Completed |
-| --- | --- | --- |
-| 0. <Foundations> | 0 | 0 |
-| **Total** | **0** | **0** |
+| Phase            | Features | Completed |
+| ---------------- | -------- | --------- |
+| 0. <Foundations> | 0        | 0         |
+| **Total**        | **0**    | **0**     |
 
 ---
 

@@ -14,7 +14,7 @@ Follows framework Section 11.9. The builder never grades its own work.
    - endpoints with their limits, errors and access rules;
    - each business rule and where it is enforced (database, server, client);
    - audit actions, existing data the module must handle, and known gaps.
-   The verifier tests exactly this file. Do not describe what was planned but not built.
+     The verifier tests exactly this file. Do not describe what was planned but not built.
 2. Add a `handoff` entry to `verification/<module>/changelog.md`, put module-specific testing directions in `verification/<module>/notes.md`, and add the module's row to `verification/README.md`. If other modules depend on it, list them under "Used by flows".
 3. **Hand off to a fresh agent.** If `.claude/agents/verifier.md` exists, use that agent; otherwise start a new subagent with the contents of `engineering-framework/templates/agents/verifier.md` as its instructions. Give it only the module name. Do not pass your own reasoning, test results or opinions.
 4. **Read the report** in `verification/<module>/reports/<run>/`. Fix each defect in the application. The verifier never edits app code.
