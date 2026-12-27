@@ -1,6 +1,6 @@
 # Master Software Engineering Framework for Claude Code
 
-**Version 2.5.0** · [Changelog](CHANGELOG.md) · [Standards register](STANDARDS_REGISTER.md) · [Apache-2.0](LICENSE) · [![framework-ci](https://github.com/rahulmuralitechnology/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK/actions/workflows/framework-ci.yml/badge.svg?branch=production)](https://github.com/rahulmuralitechnology/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK/actions/workflows/framework-ci.yml)
+**Version 2.6.0** · [Changelog](CHANGELOG.md) · [Standards register](STANDARDS_REGISTER.md) · [Apache-2.0](LICENSE) · [![framework-ci](https://github.com/rahulmuralitechnology/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK/actions/workflows/framework-ci.yml/badge.svg?branch=production)](https://github.com/rahulmuralitechnology/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK/actions/workflows/framework-ci.yml)
 
 An engineering framework that makes Claude Code build software the way a disciplined engineering organisation would. It covers requirements, architecture, secure development, testing, CI/CD, releases and operations, for new and existing projects.
 
@@ -178,6 +178,7 @@ On every push, this repository's CI (14 jobs) runs the gates on the three sample
 
 | Version | Highlights |
 | --- | --- |
+| 2.6 | Lower token use (token budget, per-section framework files, Read deny rules, code map); delivery practices (acceptance-test completion, documentation map, production card, design system, audit by construction, API conventions); `independent-verification` skill and verifier agent |
 | 2.5 | Mode generated in every project's `CLAUDE.md` by setup and updates; any request routed automatically; session health check |
 | 2.4 | Autonomous mode persists in `CLAUDE.md`, so any request in any session is planned and built in full without approval stops |
 | 2.3 | Fully autonomous one prompt (owner-approved decisions and merges); project requirement IDs (`AUTH-01`); no update token needed |

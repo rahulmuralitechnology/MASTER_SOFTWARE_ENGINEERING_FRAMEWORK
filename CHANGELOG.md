@@ -2,7 +2,7 @@
 
 All notable changes to this framework are documented here. This project follows [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [2.6.0] – 2026-12-27
 
 ### Added
 - **Delivery practices** (from a production project's agent rules):
