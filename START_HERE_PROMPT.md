@@ -5,8 +5,8 @@ Paste this into your AI coding tool at your project's root: Claude Code (run `cl
 The only time it asks you anything is at the start, and only when it can't proceed safely without an answer (for an empty project: what to build). Everything else it decides with the framework's recommended default, writes down in `docs/decisions.md`, and continues.
 
 ```text
-You are taking this project all the way forward under the Master Software Engineering Framework
-(https://github.com/rahulmuralitechnology/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK, branch production).
+You are taking this project all the way forward under the Engineering Framework
+(https://github.com/rahulmuralitechnology/engineering-framework, branch production).
 I am the repository owner. MODE: autonomous. Do everything that needs doing, without waiting
 for me, until the project is complete or genuinely blocked.
 

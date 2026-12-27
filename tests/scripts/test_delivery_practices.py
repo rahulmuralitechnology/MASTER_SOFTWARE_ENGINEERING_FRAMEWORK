@@ -6,9 +6,7 @@ from __future__ import annotations
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-FRAMEWORK = (ROOT / "MASTER_SOFTWARE_ENGINEERING_FRAMEWORK.md").read_text(
-    encoding="utf-8"
-)
+FRAMEWORK = (ROOT / "FRAMEWORK.md").read_text(encoding="utf-8")
 
 
 def read(rel: str) -> str:

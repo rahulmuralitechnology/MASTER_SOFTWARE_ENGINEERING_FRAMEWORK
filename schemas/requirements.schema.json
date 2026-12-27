@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/rahulmuralitechnology/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK/schemas/requirements.schema.json",
+  "$id": "https://github.com/rahulmuralitechnology/engineering-framework/schemas/requirements.schema.json",
   "title": "Framework requirements (schema_version 1)",
   "description": "Structure of docs/requirements.yml. Cross-field rules (prefix/category agreement, contradictions, waiver dates) are enforced by scripts/requirements_model.py, which is authoritative. JSON Schema cannot express 'unique id across items'; duplicate IDs are rejected by the loader only.",
   "type": "object",

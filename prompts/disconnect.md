@@ -5,7 +5,7 @@
 Paste into Claude Code at your project root:
 
 ```text
-Prepare a pull request that disconnects this project from the Master Software Engineering Framework.
+Prepare a pull request that disconnects this project from the Engineering Framework.
 
 On a new branch, remove engineering-framework/, .engineering-framework.json,
 .github/workflows/framework-update.yml, every workflow job that uses the framework's reusable

@@ -5,7 +5,7 @@
 Paste into Claude Code at your project root:
 
 ```text
-Verify this project's connection to the Master Software Engineering Framework. Read only.
+Verify this project's connection to the Engineering Framework. Read only.
 
 1. Show the version and commit in .engineering-framework.json.
 2. Run python3 engineering-framework/scripts/framework_check.py and report the result.

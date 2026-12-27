@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0
-# Connect a project to the Master Software Engineering Framework (framework Section 45).
+# Connect a project to the Engineering Framework (framework Section 45).
 #   scripts/connect.sh <project-dir> [--stack python|node|java|none] [--ref <commit-or-branch>]
 #                      [--source <path-or-url>] [--prefix engineering-framework]
 # Run it from a clone of the framework. In <project-dir> (an existing Git repository with a clean
@@ -15,8 +15,8 @@
 # --stack none. The manifest's update source is $FRAMEWORK_REPOSITORY or the GitHub URL below.
 set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-REPO_URL="${FRAMEWORK_REPOSITORY:-https://github.com/rahulmuralitechnology/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK.git}"
-WORKFLOW_REPO="${FRAMEWORK_WORKFLOW_REPOSITORY:-rahulmuralitechnology/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK}"
+REPO_URL="${FRAMEWORK_REPOSITORY:-https://github.com/rahulmuralitechnology/engineering-framework.git}"
+WORKFLOW_REPO="${FRAMEWORK_WORKFLOW_REPOSITORY:-rahulmuralitechnology/engineering-framework}"
 project="${1:?usage: connect.sh <project-dir> [--stack ...] [--ref ...] [--source ...] [--prefix ...]}"; shift
 stack=none; ref=""; source="$root"; prefix=engineering-framework
 while [ $# -gt 0 ]; do

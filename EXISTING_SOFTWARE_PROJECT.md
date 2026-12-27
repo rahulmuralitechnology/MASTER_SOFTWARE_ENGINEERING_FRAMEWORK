@@ -6,7 +6,7 @@ Your responsibility is to adopt the Universal Software Engineering Master Framew
 
 Read and follow:
 
-MASTER_SOFTWARE_ENGINEERING_FRAMEWORK.md
+FRAMEWORK.md
 
 > **Version 1.1:** You no longer need to choose this file manually. The master framework detects the project state automatically (Section 0) and applies this procedure for **Mode B – Existing project** and **Mode C – Partially built project**. This file remains the detailed companion procedure for those modes.
 

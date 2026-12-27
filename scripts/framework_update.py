@@ -36,6 +36,7 @@ import sys
 import tempfile
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import agent_files
@@ -46,6 +47,7 @@ from framework_common import (
     git,
     load_manifest,
     parse_version,
+    renamed,
     save_manifest,
     workflow_commit,
     workflow_files,
@@ -60,6 +62,27 @@ def set_outputs(**values: str) -> None:
         with open(out, "a", encoding="utf-8") as fh:
             for k, v in values.items():
                 fh.write(f"{k}={v}\n")
+
+
+def migrate_repository_name(root: Path, manifest: dict[str, Any]) -> list[str]:
+    """Move the manifest and workflow references from an old framework name (2.10 rename).
+
+    GitHub Actions does not follow repository renames, so the `uses:` references must change.
+    Returns the files changed; the caller then repins.
+    """
+    changed = []
+    for key in ("repository", "workflow_repository"):
+        value = str(manifest.get(key, ""))
+        if renamed(value) != value:
+            manifest[key] = renamed(value)
+            changed.append(MANIFEST_NAME)
+    for wf in workflow_files(root):
+        text = wf.read_text(encoding="utf-8")
+        new = renamed(text)
+        if new != text:
+            wf.write_text(new, encoding="utf-8")
+            changed.append(str(wf.relative_to(root)))
+    return sorted(set(changed))
 
 
 def repin_workflows(root: Path, workflow_repository: str, commit: str) -> list[str]:
@@ -297,7 +320,12 @@ def run(args: argparse.Namespace) -> int:
 
     old = {"version": manifest["version"], "commit": manifest["commit"]}
     old_pins = workflow_commit(manifest)
-    repin = args.repin_always or workflows_changed(root, old_pins, new_commit)
+    moved = migrate_repository_name(root, manifest)
+    repin = (
+        bool(moved)
+        or args.repin_always
+        or workflows_changed(root, old_pins, new_commit)
+    )
     manifest.update(
         version=new_version,
         commit=new_commit,

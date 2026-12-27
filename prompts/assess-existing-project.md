@@ -5,7 +5,7 @@
 Paste into Claude Code at your project root:
 
 ```text
-Assess this existing project against the Master Software Engineering Framework
+Assess this existing project against the Engineering Framework
 (engineering-framework/), using the existing-project-audit skill. Read only: do not modify
 application code in this task.
 

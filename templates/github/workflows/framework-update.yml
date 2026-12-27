@@ -1,4 +1,4 @@
-# Checks daily for a newer Master Software Engineering Framework and applies it.
+# Checks daily for a newer Engineering Framework and applies it.
 # scripts/connect.sh installs this file pinned to the framework commit the project uses; updates
 # repin it when needed, so never edit the SHA by hand.
 #
@@ -26,7 +26,7 @@ jobs:
       pull-requests: write
       issues: write
       actions: write # start ci.yml on the update branch and read its result
-    uses: rahulmuralitechnology/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK/.github/workflows/reusable-framework-update.yml@<FRAMEWORK_COMMIT_SHA>
+    uses: rahulmuralitechnology/engineering-framework/.github/workflows/reusable-framework-update.yml@<FRAMEWORK_COMMIT_SHA>
     with:
       auto-merge: non-breaking # non-breaking | off
     secrets:

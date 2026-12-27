@@ -18,7 +18,7 @@ Framework Section 44.6. Work on a branch; the maintainer reviews the pull reques
      proposal shows it is wrong, then record that as a decision);
    - it contains no secrets, personal data or product detail after generalising.
 3. **Write it in** where it belongs: a numbered subsection inside the right framework section of
-   `MASTER_SOFTWARE_ENGINEERING_FRAMEWORK.md`, a template under `templates/`, a skill change, or
+   `FRAMEWORK.md`, a template under `templates/`, a skill change, or
    a short rule in `templates/claude/framework-section.md` (only for rules every task needs;
    that file is read in every session). Keep the existing section numbers.
 4. **Regenerate and check:** `python3 scripts/split_framework.py`, `pytest -q tests/scripts`,

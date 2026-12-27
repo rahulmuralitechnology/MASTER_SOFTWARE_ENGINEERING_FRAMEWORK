@@ -1,4 +1,4 @@
-<!-- Generated from MASTER_SOFTWARE_ENGINEERING_FRAMEWORK.md by scripts/split_framework.py. Do not edit; edit the framework file and re-run the script. -->
+<!-- Generated from FRAMEWORK.md by scripts/split_framework.py. Do not edit; edit the framework file and re-run the script. -->
 
 # UNIVERSAL SOFTWARE ENGINEERING MASTER PROMPT
 ## Claude Code – Complete ISO-Aligned Software Development, Secure SDLC, QA, DevOps & Governance Framework

@@ -1,6 +1,6 @@
 ## Operating mode: autonomous
 
-The repository owner has delegated decisions, approvals and merges to Claude Code (Master Software Engineering Framework, Section 45.3). This applies to **every request in every session**, whatever it is and however it is phrased. Change the mode only through `operating_mode` in `.engineering-framework.json`, then run `python3 engineering-framework/scripts/claude_md.py`.
+The repository owner has delegated decisions, approvals and merges to Claude Code (Engineering Framework, Section 45.3). This applies to **every request in every session**, whatever it is and however it is phrased. Change the mode only through `operating_mode` in `.engineering-framework.json`, then run `python3 engineering-framework/scripts/claude_md.py`.
 
 ### At the start of every session
 

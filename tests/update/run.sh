@@ -88,7 +88,7 @@ expect "minor update applied"            '[ "$(manifest version)" = "$v21" ]'
 expect "minor update not breaking"       '[ "$(out breaking)" = false ]'
 expect "reports workflows_changed=true"  '[ "$(out workflows_changed)" = true ]'
 v21_commit="$(git -C "$next" rev-parse HEAD)"
-expect "all workflow pins moved"         '! grep -h "MASTER_SOFTWARE_ENGINEERING_FRAMEWORK/.github/workflows" "$proj"/.github/workflows/*.yml | grep -vq "@$v21_commit"'
+expect "all workflow pins moved"         '! grep -h "engineering-framework/.github/workflows" "$proj"/.github/workflows/*.yml | grep -vq "@$v21_commit"'
 expect "workflow_commit moved"           '[ "$(manifest workflow_commit)" = "$v21_commit" ]'
 expect "ci.yml can be dispatched"        'grep -q "workflow_dispatch" "$proj/.github/workflows/ci.yml"'
 expect "update job may start CI"         'grep -q "actions: write" "$proj/.github/workflows/framework-update.yml"'

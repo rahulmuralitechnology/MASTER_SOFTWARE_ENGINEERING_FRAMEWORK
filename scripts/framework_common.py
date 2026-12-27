@@ -160,3 +160,20 @@ def changelog_sections(changelog: str, after: str) -> list[tuple[str, str]]:
 def workflow_commit(manifest: dict[str, Any]) -> str:
     """The framework commit the reusable-workflow pins must name (2.7+; older: `commit`)."""
     return str(manifest.get("workflow_commit") or manifest["commit"])
+
+
+# Earlier names of the framework repository (2.10 renamed it). An update moves a project from
+# an old name to the new one in its manifest and workflow references, once.
+RENAMED_REPOSITORIES = {
+    "rahulmuralitechnology/master_software_engineering_framework": (
+        "rahulmuralitechnology/engineering-framework"
+    ),
+}
+
+
+def renamed(name_or_url: str) -> str:
+    """Return the value with an old framework repository name replaced by the current one."""
+    out = name_or_url
+    for old, new in RENAMED_REPOSITORIES.items():
+        out = re.sub(re.escape(old), new, out, flags=re.IGNORECASE)
+    return out

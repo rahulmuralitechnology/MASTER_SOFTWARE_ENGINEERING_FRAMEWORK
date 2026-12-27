@@ -90,3 +90,28 @@ def test_check_rejects_malformed_workflow_commit(tmp_path: Path) -> None:
     (tmp_path / ".engineering-framework.json").write_text(json.dumps(manifest))
     problems = framework_check.check(tmp_path)
     assert any("workflow_commit" in p for p in problems)
+
+
+def test_repository_rename_moves_manifest_and_workflows(tmp_path: Path) -> None:
+    wf = tmp_path / ".github" / "workflows"
+    wf.mkdir(parents=True)
+    old = "rahulmuralitechnology/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK"
+    (wf / "ci.yml").write_text(
+        f"jobs:\n  g:\n    uses: {old}/.github/workflows/reusable-python.yml@{'a' * 40}\n"
+    )
+    manifest = {
+        "repository": f"https://github.com/{old}.git",
+        "workflow_repository": old,
+    }
+    changed = fu.migrate_repository_name(tmp_path, manifest)
+    new = "rahulmuralitechnology/engineering-framework"
+    assert manifest == {
+        "repository": f"https://github.com/{new}.git",
+        "workflow_repository": new,
+    }
+    assert changed == [".engineering-framework.json", ".github/workflows/ci.yml"]
+    assert (
+        f"uses: {new}/.github/workflows/reusable-python.yml@"
+        in (wf / "ci.yml").read_text()
+    )
+    assert fu.migrate_repository_name(tmp_path, manifest) == []

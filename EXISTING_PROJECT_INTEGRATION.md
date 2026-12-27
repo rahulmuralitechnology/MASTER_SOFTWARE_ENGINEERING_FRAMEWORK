@@ -1,6 +1,6 @@
 # Existing Project Integration Guide
 
-How to connect an **existing** project to the Master Software Engineering Framework without rewriting it, and keep it current. Framework reference: Sections 0, 44 and 45.1–45.2 of `MASTER_SOFTWARE_ENGINEERING_FRAMEWORK.md`; detailed audit procedure: `EXISTING_SOFTWARE_PROJECT.md`.
+How to connect an **existing** project to the Engineering Framework without rewriting it, and keep it current. Framework reference: Sections 0, 44 and 45.1–45.2 of `FRAMEWORK.md`; detailed audit procedure: `EXISTING_SOFTWARE_PROJECT.md`.
 
 **Shortcut: paste [START_HERE_PROMPT.md](START_HERE_PROMPT.md) and it runs every step below that applies, in order.** Every step is also its own copy-paste Claude Code prompt. Open Claude Code at your project's root (`claude`) and paste the prompt named in each step. You don't run the commands yourself. The [reference](#reference-what-the-prompts-run) at the end shows what the prompts run, for review and troubleshooting. All prompts: [prompts/README.md](prompts/README.md). New projects use the same setup prompt.
 
@@ -169,7 +169,7 @@ Working on a branch means the connection arrives as a pull request you can revie
 ##### With connect.sh
 
 ```bash
-git clone https://github.com/rahulmuralitechnology/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK.git ~/engineering-framework-source
+git clone https://github.com/rahulmuralitechnology/engineering-framework.git ~/engineering-framework-source
 git -C ~/engineering-framework-source switch production
 git -C ~/engineering-framework-source pull --ff-only
 
@@ -191,7 +191,7 @@ It then runs the `framework-version` check.
 ##### With plain Git commands
 
 ```bash
-git remote add framework https://github.com/rahulmuralitechnology/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK.git
+git remote add framework https://github.com/rahulmuralitechnology/engineering-framework.git
 git fetch framework production
 
 # Pin to ONE exact commit, never to the moving branch
@@ -201,8 +201,8 @@ FRAMEWORK_VERSION=$(cat engineering-framework/VERSION)
 
 cat > .engineering-framework.json <<EOF
 {
-  "repository": "https://github.com/rahulmuralitechnology/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK.git",
-  "workflow_repository": "rahulmuralitechnology/MASTER_SOFTWARE_ENGINEERING_FRAMEWORK",
+  "repository": "https://github.com/rahulmuralitechnology/engineering-framework.git",
+  "workflow_repository": "rahulmuralitechnology/engineering-framework",
   "track": "production",
   "prefix": "engineering-framework",
   "version": "$FRAMEWORK_VERSION",
@@ -261,7 +261,7 @@ The updater merges the subtree and repins in one go. Avoid a bare `git subtree p
 git log --oneline -3                                   # connection commits
 cat .engineering-framework.json                        # version and exact commit
 python3 engineering-framework/scripts/framework_check.py
-grep -rn "MASTER_SOFTWARE_ENGINEERING_FRAMEWORK/.github/workflows" .github/workflows
+grep -rn "engineering-framework/.github/workflows" .github/workflows
 ```
 
 Every reference must end in the commit from the manifest.
