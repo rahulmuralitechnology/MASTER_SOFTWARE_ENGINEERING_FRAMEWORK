@@ -38,3 +38,20 @@ def test_check_detects_stale(tmp_path: Path) -> None:
     assert sf.main(["--root", str(tmp_path)]) == 0
     assert (tmp_path / "sections" / "01-one.md").is_file()
     assert sf.main(["--root", str(tmp_path), "--check"]) == 0
+
+
+def test_framework_header_matches_version_and_changelog() -> None:
+    """The framework file states the released version; it must never drift from VERSION."""
+    version = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
+    head = (ROOT / sf.SOURCE).read_text(encoding="utf-8")[:2000]
+    assert f"**VERSION:** {version}" in head, "update the VERSION line in FRAMEWORK.md"
+    changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    marker = f"## [{version}] – "
+    assert marker in changelog, f"CHANGELOG.md has no entry for {version}"
+    date = changelog.split(marker, 1)[1][:10]
+    assert f"**RELEASE DATE:** {date}" in head, (
+        "update the RELEASE DATE line in FRAMEWORK.md"
+    )
+    assert "Claude Code –" not in head.split("\n", 2)[1], (
+        "the subtitle must not name one tool"
+    )
