@@ -2479,6 +2479,22 @@ Projects learn rules the framework does not yet have. They come back by review, 
 - **Review.** In the framework repository, the `review-proposals` skill keeps only what generalises, does not duplicate the framework and weakens no gate, approval or security rule; writes it into the right section, template or skill; and moves each proposal to `proposals/accepted/` or `proposals/declined/` with the outcome per item. A maintainer reviews that pull request. Once merged into `production`, every connected project receives it through the normal update (Section 45.2).
 - Proposals are public in the framework repository. Projects never read `proposals/` (it is in the deny list).
 
+## 44.7 Agent permissions
+
+What AI agents may do in a project is written once, in `docs/agent-policy.yml` (template: `templates/governance/agent-policy.yml`, installed by setup and updates when absent):
+
+| Part | Says | Enforced by |
+| --- | --- | --- |
+| `commands.deny` | Command prefixes never run, in any mode (force-push, admin merge, deleting repositories, `terraform apply`, `kubectl delete` …) | Claude Code's own permission settings; every other tool through the generated rules |
+| `commands.ask` | Command prefixes that need the person's yes each time (publishing packages, releases, setting secrets) | Claude Code's permission prompt; the generated rules elsewhere |
+| `files.deny_read` | Files never read (`.env`, keys, secrets folders) | Claude Code's settings; the generated rules elsewhere |
+| `files.deny_write` | Files never changed by an agent | Claude Code's settings, and the `agent-policy` CI check, which fails a pull request that changes one |
+| `never` | Plain rules for every tool | The generated rules |
+
+- `scripts/agent_policy.py sync` (run by setup, every update and `claude_md.py`) writes the Claude Code rules into `.claude/settings.json`, removing rules it added earlier that the policy dropped and never touching the project's own, and writes an **Agent permissions** block into `CLAUDE.md`, which Section 44.4 copies into every other tool's file.
+- Commands cannot be checked after they ran. For tools without native permission settings, the command rules are instructions; CI enforces what it can see, which is the files a change touches.
+- Changing the policy needs a person's approval (`merge-authority`, Section 29.7).
+
 # SECTION 45 — FINAL INITIALIZATION INSTRUCTIONS
 
 When this master prompt is first provided:
