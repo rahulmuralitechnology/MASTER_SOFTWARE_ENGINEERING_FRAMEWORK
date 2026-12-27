@@ -46,7 +46,8 @@ STEP 0 – Make the mode permanent. Once the framework is connected and up to da
   If you are not Claude Code, also run
   python3 engineering-framework/scripts/agent_files.py --agents <your tool>
   (one of: codex, opencode, gemini, cursor, copilot, windsurf, cline) so your tool's own rule
-  file is written from CLAUDE.md, and read that file. Every step below applies to you as written;
+  file is written from CLAUDE.md, and read that file. These generated files are git-ignored, so
+  run this again on every fresh clone. Every step below applies to you as written;
   where it says Claude Code, read it as your tool.
   It writes the operating-mode section into CLAUDE.md from operating_mode in
   .engineering-framework.json (autonomous unless the project chose review), so every later

@@ -135,7 +135,7 @@ A connected project vendors the framework in `engineering-framework/` at one exa
 
 ### Works with any AI coding tool
 
-`CLAUDE.md` is the single source of each project's agent rules. Setup and every update write each tool's own file from it, for the tools the project uses: `AGENTS.md` for every tool, `GEMINI.md`, Cursor and Windsurf rules, Copilot instructions and Cline rules, plus ignore files that keep dependencies and build output out of every tool's context. The tools are detected from their configuration folders and recorded in `.engineering-framework.json`; add one with `python3 engineering-framework/scripts/agent_files.py --agents gemini`. CI fails when a generated file falls out of step with `CLAUDE.md`. Framework Section 44.4.
+`CLAUDE.md` is the single source of each project's agent rules. Setup and every update write each tool's own file from it, for the tools the project uses: `AGENTS.md` for every tool, `GEMINI.md`, Cursor and Windsurf rules, Copilot instructions and Cline rules, plus ignore files that keep dependencies and build output out of every tool's context. The tools are detected from their configuration folders and recorded in `.engineering-framework.json`; add one with `python3 engineering-framework/scripts/agent_files.py --agents gemini`. The generated files are git-ignored and rebuilt on each machine from the committed `CLAUDE.md` (after cloning, run that command); set `"commit_generated": true` in the manifest to commit them instead. Framework Section 44.4.
 
 ### Rules flow back from projects
 
