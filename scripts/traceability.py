@@ -85,7 +85,7 @@ import evidence_manifest as em
 import requirements_model as rm
 
 ID_PATTERN = re.compile(r"\b(?:BR|FR|NFR|SEC|AI|DEF)-\d{3,}\b")
-EVIDENCE_TAG = re.compile(r"\[evidence:([a-z_]+)\]")
+EVIDENCE_TAG = re.compile(r"\[evidence:([a-z0-9_]+)\]")
 
 # v1.5 outcomes
 VERIFIED = "VERIFIED"
