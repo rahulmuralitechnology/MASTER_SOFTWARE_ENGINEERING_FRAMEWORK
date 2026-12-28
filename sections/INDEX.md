@@ -18,7 +18,7 @@ Open only the section a task needs. Section numbers match the references in CLAU
 | 8 | DEVELOPMENT ENVIRONMENT AND CODING STANDARDS | `08-development-environment-and-coding-standards.md` | 468 |
 | 9 | DATABASE, DATA AND API ENGINEERING | `09-database-data-and-api-engineering.md` | 1,164 |
 | 10 | USER INTERFACE AND USER EXPERIENCE | `10-user-interface-and-user-experience.md` | 1,369 |
-| 11 | MANDATORY QUALITY ASSURANCE AND SOFTWARE TESTING | `11-mandatory-quality-assurance-and-software-testing.md` | 1,640 |
+| 11 | MANDATORY QUALITY ASSURANCE AND SOFTWARE TESTING | `11-mandatory-quality-assurance-and-software-testing.md` | 1,937 |
 | 12 | APPLICATION SECURITY AND SECURE SDLC | `12-application-security-and-secure-sdlc.md` | 887 |
 | 13 | THIRD-PARTY DEPENDENCIES AND SOFTWARE SUPPLY CHAIN | `13-third-party-dependencies-and-software-supply-chain.md` | 202 |
 | 14 | SPECIALIZED PROJECT REQUIREMENTS | `14-specialized-project-requirements.md` | 474 |

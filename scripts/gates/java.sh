@@ -76,4 +76,5 @@ gate traceability traceability_gate "$REQUIREMENTS" \
   "$COVERAGE_BIND=jacoco:reports/jacoco.xml:$MIN_COVERAGE" \
   "$SAST_BIND=sarif@sast:reports/spotbugs.sarif:error" \
   "$DEPENDENCY_BIND=sarif@dependency_scan:reports/grype.sarif:error"
+gate independent-verification independent_verification_gate
 echo "ALL GATES PASSED"

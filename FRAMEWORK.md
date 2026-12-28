@@ -858,6 +858,14 @@ For each completed module (server, client and its own tests green), a separate t
 4. Any change to a module's behaviour updates its `requirements.md` and changelog in the same change, and re-runs the module **and every cross-module flow that lists it**. Before a release, run every flow.
 5. Commit the verification files and the run-history summary; large run folders stay out of the repository.
 
+**Enforced by a gate (2.11).** The `independent-verification` gate runs after traceability in every stack. Each requirement the traceability report marks VERIFIED at an enforced risk needs a verifier report `verification/<module>/reports/<run>/verification.json` (schema `verification/1`) that:
+
+- lists the requirement, with result `pass` and no open defects;
+- is bound to the code being merged: its `commit` is HEAD, or an ancestor with no change since in the paths it `covers` (otherwise it is stale);
+- is independent: `verifier` differs from `builder`, the verifier's own tests exist in the module folder, and every commit that changed the verifier's files carries a `Verifier-Run: <run>` trailer. Only the builder's handoff (`requirements.md`, `changelog.md`, `notes.md`) is the builder's to edit.
+
+`independent_verification` in `.engineering-framework.json` sets which risks are enforced: `critical` (the default: critical enforced, high warned), `high` (high and critical enforced), `warn` or `off`. When the agent and the owner share one GitHub login, independence cannot be proven cryptographically; the gate catches missing, stale, self-verified and hand-edited verification.
+
 # SECTION 12 — APPLICATION SECURITY AND SECURE SDLC
 
 Security is mandatory throughout development.

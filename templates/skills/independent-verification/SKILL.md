@@ -19,7 +19,8 @@ Follows framework Section 11.9. The builder never grades its own work.
 3. **Hand off to a fresh agent.** If `.claude/agents/verifier.md` exists, use that agent; otherwise start a new subagent with the contents of `engineering-framework/templates/agents/verifier.md` as its instructions. Give it only the module name. Do not pass your own reasoning, test results or opinions.
 4. **Read the report** in `verification/<module>/reports/<run>/`. Fix each defect in the application. The verifier never edits app code.
 5. **Re-run** after fixes, and whenever the module's behaviour changes: update `requirements.md` and `changelog.md` in the same change, then re-run the module and every flow that lists it. Before a release, run every flow.
-6. Commit the verification files and the run-history summary with the fixes. Large run folders stay out of git.
+6. **Commit only your own files** (`requirements.md`, `changelog.md`, `notes.md` and the fixes). The verifier commits its tests, `report.md` and `verification.json` itself, with a `Verifier-Run: <run>` trailer. Never edit those files yourself: the `independent-verification` gate rejects the change (Section 11.9). Large run folders stay out of git.
+7. **Record yourself as the builder.** The `handoff` entry in `changelog.md` names who built the module (your session or tool name); the verifier copies it into `verification.json`, and the gate rejects a report whose verifier and builder are the same.
 
 ## Never
 
