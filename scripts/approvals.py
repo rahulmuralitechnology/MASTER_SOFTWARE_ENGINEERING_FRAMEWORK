@@ -70,7 +70,11 @@ def fetch_from_env(repo: str | None = None) -> tuple[Fetch, str]:
         raise ApprovalError(
             "GITHUB_TOKEN and GITHUB_REPOSITORY are needed to verify approvals"
         )
-    return github_fetch(token), repo
+    # GitHub Actions sets GITHUB_API_URL (also how GitHub Enterprise Server is reached).
+    api = os.environ.get("GITHUB_API_URL", API).rstrip("/")
+    if not api.startswith(("https://", "http://127.0.0.1", "http://localhost")):
+        raise ApprovalError(f"GITHUB_API_URL must be https (got {api!r})")
+    return github_fetch(token, api), repo
 
 
 def latest_states(reviews: list[dict[str, Any]]) -> dict[str, str]:

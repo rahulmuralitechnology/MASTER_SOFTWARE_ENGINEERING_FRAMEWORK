@@ -244,10 +244,14 @@ def main(argv: list[str] | None = None) -> int:
         changes, diff = local_changes(root, args.base, args.head)
         print(report(classify(changes, diff, prefix, policy)))
         return 0
-    fetch, repo = approvals.fetch_from_env(args.repo)
-    pr = fetch(f"/repos/{repo}/pulls/{args.pull_request}")
-    files = fetch(f"/repos/{repo}/pulls/{args.pull_request}/files?per_page=100")
-    reviews = fetch(f"/repos/{repo}/pulls/{args.pull_request}/reviews?per_page=100")
+    try:
+        fetch, repo = approvals.fetch_from_env(args.repo)
+        pr = fetch(f"/repos/{repo}/pulls/{args.pull_request}")
+        files = fetch(f"/repos/{repo}/pulls/{args.pull_request}/files?per_page=100")
+        reviews = fetch(f"/repos/{repo}/pulls/{args.pull_request}/reviews?per_page=100")
+    except approvals.ApprovalError as exc:
+        print(f"BLOCKED: cannot check merge authority ({exc}); failing closed.")
+        return 1
     changes = [(f.get("status", "modified"), f["filename"]) for f in files]
     diff = {f["filename"]: f.get("patch", "") for f in files}
     verdict = classify(changes, diff, prefix, policy)
