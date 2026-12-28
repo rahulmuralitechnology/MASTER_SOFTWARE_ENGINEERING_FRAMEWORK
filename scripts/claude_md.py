@@ -28,6 +28,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import agent_files
+import agent_policy
 from framework_common import dumps_json
 
 MANIFEST = ".engineering-framework.json"
@@ -201,7 +202,9 @@ def main(argv: list[str] | None = None) -> int:
         data["operating_mode"] = args.mode
         path.write_text(dumps_json(data), encoding="utf-8")
     changes = sync(root, args.templates) + sync_settings(root, args.templates)
-    # Every other AI tool's rule files are generated from the CLAUDE.md just written.
+    # Agent permissions (Section 44.7) go into CLAUDE.md and Claude Code's settings first, so
+    # every other AI tool's rule files, generated from the CLAUDE.md just written, carry them.
+    changes += agent_policy.sync(root, args.templates)
     changes += agent_files.sync(root)
     print("\n".join(changes) if changes else "CLAUDE.md is up to date.")
     return 0

@@ -377,6 +377,8 @@ def run(args: argparse.Namespace) -> int:
         git("add", ".claude/skills", cwd=root)
     if (root / ".claude" / "settings.json").is_file():
         git("add", ".claude/settings.json", cwd=root)
+    if (root / "docs" / "agent-policy.yml").is_file():
+        git("add", "docs/agent-policy.yml", cwd=root)
     agent_paths = [p for p in agent_files.managed_paths(root) if (root / p).exists()]
     if agent_paths:
         git("add", "--", *agent_paths, cwd=root)

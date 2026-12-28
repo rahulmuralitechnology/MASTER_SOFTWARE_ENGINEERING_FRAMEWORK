@@ -42,7 +42,8 @@ from framework_common import dumps_json
 
 MANIFEST = ".engineering-framework.json"
 _MANAGED = re.compile(
-    r"<!-- BEGIN (agent-rules|engineering-framework|operating-mode)\b.*?<!-- END \1 -->\n?",
+    r"<!-- BEGIN (agent-rules|agent-policy|engineering-framework|operating-mode)\b.*?"
+    r"<!-- END \1 -->\n?",
     re.DOTALL,
 )
 # CLAUDE.md sections that hold project facts, not rules; never proposed.
