@@ -2,6 +2,13 @@
 
 All notable changes to this framework are documented here. This project follows [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- **Merge authority** (Section 29.7). `scripts/merge_authority.py` classifies each pull request as `auto`, `approval` (security, permission, payment, personal-data, CI, policy and operating-mode changes need an approving review from someone other than the author) or `approval+rollback` (migrations, schema files and destructive SQL also need `Backup:` and `Rollback:` lines in the description). Documentation-only changes stay `auto`; the vendored framework is exempt; `docs/merge-policy.yml` adds or exempts paths and raises the approver count.
+- New `merge-authority` workflow (reusable, plus a caller template installed by `connect.sh` and by the next repinning update) runs on every pull request, review and description edit, and stays red until the level's needs are met. Agents never merge while it is red or pending, in any mode, and never use an administrator override (autonomous mode and rule 9 of the generated `CLAUDE.md` section).
+- The framework repository applies the check to its own governance paths (`docs/merge-policy.yml`).
+
 ## [2.10.1] – 2026-12-27
 
 ### Fixed

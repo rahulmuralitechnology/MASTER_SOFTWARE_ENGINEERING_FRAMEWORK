@@ -115,3 +115,23 @@ def test_repository_rename_moves_manifest_and_workflows(tmp_path: Path) -> None:
         in (wf / "ci.yml").read_text()
     )
     assert fu.migrate_repository_name(tmp_path, manifest) == []
+
+
+def test_missing_caller_workflows_are_installed_pinned(tmp_path: Path) -> None:
+    root = Path(__file__).resolve().parents[2]
+    tpl = tmp_path / "engineering-framework" / "templates" / "github" / "workflows"
+    tpl.mkdir(parents=True)
+    src = root / "templates" / "github" / "workflows" / "merge-authority.yml"
+    (tpl / "merge-authority.yml").write_text(src.read_text())
+    added = fu.install_missing_callers(
+        tmp_path, {"prefix": "engineering-framework"}, "c" * 40
+    )
+    assert added == [".github/workflows/merge-authority.yml"]
+    text = (tmp_path / added[0]).read_text()
+    assert f"@{'c' * 40}" in text and "<FRAMEWORK_COMMIT_SHA>" not in text
+    assert (
+        fu.install_missing_callers(
+            tmp_path, {"prefix": "engineering-framework"}, "d" * 40
+        )
+        == []
+    )

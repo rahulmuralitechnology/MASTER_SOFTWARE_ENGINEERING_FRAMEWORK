@@ -156,6 +156,33 @@ def upgrade_callers(root: Path) -> list[str]:
     return changed
 
 
+NEW_CALLERS = (
+    "merge-authority.yml",
+)  # caller workflows added after a project connected
+
+
+def install_missing_callers(
+    root: Path, manifest: dict[str, Any], commit: str
+) -> list[str]:
+    """Install caller workflows a project does not have yet (2.11: merge-authority.yml),
+    pinned like connect.sh does. Runs only when the update repins workflow files anyway."""
+    prefix = str(manifest.get("prefix", "engineering-framework"))
+    added = []
+    for name in NEW_CALLERS:
+        dest = root / ".github" / "workflows" / name
+        src = root / prefix / "templates" / "github" / "workflows" / name
+        if dest.exists() or not src.is_file():
+            continue
+        text = src.read_text(encoding="utf-8").replace("<FRAMEWORK_COMMIT_SHA>", commit)
+        text = text.replace(
+            "framework-scripts-dir: scripts", f"framework-scripts-dir: {prefix}/scripts"
+        )
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(text, encoding="utf-8")
+        added.append(dest.relative_to(root).as_posix())
+    return added
+
+
 def install_skills_from_new_version(root: Path, prefix: str, previous: Path) -> str:
     """Run the NEWLY merged framework's skill installer, so new skills reach the project.
 
@@ -336,7 +363,11 @@ def run(args: argparse.Namespace) -> int:
     repinned: list[str] = []
     if repin:
         repinned = repin_workflows(root, manifest["workflow_repository"], new_commit)
-        repinned = sorted(set(repinned) | set(upgrade_callers(root)))
+        repinned = sorted(
+            set(repinned)
+            | set(upgrade_callers(root))
+            | set(install_missing_callers(root, manifest, new_commit))
+        )
     skills_log = install_skills_from_new_version(root, prefix, previous_skills)
     claude_log = sync_claude_md(root, prefix)
     git("add", MANIFEST_NAME, *repinned, cwd=root)

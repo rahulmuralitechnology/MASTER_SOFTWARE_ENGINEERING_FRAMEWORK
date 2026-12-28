@@ -1913,6 +1913,21 @@ Projects that track features in a human-readable roadmap (`docs/ROADMAP.md`, tem
 - Change only the status line of the feature being worked on, then update the progress-summary counts. Never mark a feature completed because a related feature passed.
 - Record agreed cross-cutting decisions (stack, UI library, hosting, ports, offline rules, money and calendar rules) in the roadmap's decision table, each linked to its ADR.
 
+## 29.7 Merge authority
+
+Autonomy decides how much work an agent does on its own, not how much authority it has to impose consequential changes. Passing CI shows that a change works; it never by itself authorises merging a change that is high-impact or hard to undo. `scripts/merge_authority.py` classifies every pull request by what it touches and whether it can be undone:
+
+| Level | Applies to | Before it may merge |
+| --- | --- | --- |
+| `auto` | Documentation, tests and ordinary code, including documentation about sensitive areas | Required CI passes |
+| `approval` | Authentication, sessions, cryptography, secrets, permissions and roles, payments and billing, personal data; CI workflows; the agent and merge policies; the operating mode | An approving review from someone other than the pull request's author, and no open "changes requested" |
+| `approval+rollback` | Database migrations and schema files, destructive SQL (`DROP`, `TRUNCATE`, `DELETE` without `WHERE`) | As `approval`, plus `Backup:` (where the pre-change backup is) and `Rollback:` (how to undo it) lines in the description |
+
+- The `merge-authority` workflow runs on every pull request and again on every review and description edit, and stays red until the level's needs are met. A project can add or exempt paths and raise the number of approvers in `docs/merge-policy.yml`. The vendored framework folder is exempt: those changes were reviewed in the framework repository.
+- **Agents never merge while `merge-authority` is red or pending, in any mode, and never use an administrator override.** In autonomous mode the agent still plans, builds, tests and prepares the pull request, then leaves it for a person and continues with other work.
+- When the agent pushes with the owner's login, the owner is the pull request's author on GitHub and cannot approve it. A second person approves, or a sole owner approves by merging it themselves after reading it.
+- The framework repository applies the same check to its own governance (scripts, templates, skills, workflows and framework text), listed in its `docs/merge-policy.yml`.
+
 # SECTION 30 — AUTOMATED ENFORCEMENT AND CI/CD POLICY GATES
 
 Turn rules into automated gates wherever practical. A rule that can be checked by a machine should not depend on memory.
