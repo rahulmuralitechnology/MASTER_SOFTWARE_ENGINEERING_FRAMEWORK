@@ -13,6 +13,9 @@ All notable changes to this framework are documented here. This project follows 
 - **Governance tests** (Section 30.4). `tests/scripts/test_governance_enforcement.py` runs the real commands against real Git history and a local stand-in for the GitHub API, and proves that a high-impact change cannot merge without a non-author approval, that self-approval and withdrawn approvals block, that schema changes need real backup and rollback evidence, that verification cannot be skipped, self-issued, stale or edited by the builder, that never-change files are refused, and that a hand-deleted Claude Code deny rule is restored. Two new negative cases run the full Python gate pipeline: `py-verification-bypass` and `py-verification-self-verified`, both rejected at `independent-verification`.
 - `approvals.py` honours `GITHUB_API_URL` (set by GitHub Actions; needed for GitHub Enterprise Server), accepting only https or a local test address. `merge_authority.py check` fails closed with a clear message when it cannot reach the API.
 
+### Security
+- Node starter and `examples/node-service`: `minimatch` updated from 11.0.13 to 11.0.31 in the lock files (development dependency of ESLint), which fixes GHSA-p9q2-3w37-w9wr.
+
 ## [2.10.1] – 2026-12-27
 
 ### Fixed
